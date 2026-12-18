@@ -1,32 +1,6 @@
 {
   "modules": [
     {
-      "model": "M752R",
-      "name": "Timecode Reader",
-      "does": "READS LTC, SENDS IT AGAIN AS LTC AND ANC",
-      "view": "clocks",
-      "archive": null,
-      "from": "M752",
-      "core": {
-        "repo": "WardBeckSystems/M752C-Studio-Clock.WBSps.ca",
-        "path": "rust/src",
-        "crate": "wbs-clocks"
-      },
-      "engine": {
-        "plugin": "clocks",
-        "device": "clocks-r1"
-      },
-      "io": {
-        "in": "audio",
-        "out": "audio"
-      },
-      "guide": [
-        "PICK the source at RECEIVER.",
-        "WATCH the RATE: NO LTC means no timecode.",
-        "WATCH LOCK light and the TIMECODE run."
-      ]
-    },
-    {
       "model": "M752C-L",
       "name": "LED Studio Clock",
       "does": "THE TIME OF DAY ON RED LEDS, SENT AS LTC AND ANC",
@@ -312,7 +286,7 @@
         "PICK UP or DOWN.",
         "PUSH the dial to set the minutes.",
         "PUSH START, then STOP to hold it.",
-        "WATCH the LED blink at the end."
+        "WATCH the red light blink at the end."
       ]
     },
     {
@@ -338,6 +312,30 @@
         "PUSH SYNC for the metric hours left today.",
         "WATCH the hands: blue hour, orange minute.",
         "WATCH red seconds, green the 20 s pace."
+      ]
+    },
+    {
+      "model": "M752C-M",
+      "name": "Metric Day Math",
+      "does": "THE METRIC DAY WORKED OUT LIVE, AND ITS CONVERSION FACTORS",
+      "view": "clocks",
+      "archive": null,
+      "from": "M752",
+      "core": {
+        "repo": "WardBeckSystems/M752C-Studio-Clock.WBSps.ca",
+        "path": "web",
+        "crate": null
+      },
+      "engine": null,
+      "io": {
+        "in": "none",
+        "out": "none"
+      },
+      "guide": [
+        "WATCH COMPUTER: this computer's time of day.",
+        "WATCH SECONDS OF THE DAY count up.",
+        "WATCH METRIC TIME: those seconds ÷ 8 640.",
+        "WATCH the factors: 1 MH is 2.4 H."
       ]
     },
     {
