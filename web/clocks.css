@@ -1,0 +1,55 @@
+/*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
+/* The LEITCH CLOCKS bucket (Studio-Clock.WBSps.ca/web/index.ts). The clocks are the clocks themselves in every theme:
+   red LEDs on black glass, a white dial with black and red figures (the user's pictures, 2026-12-17). */
+.stc-mod { display: flex; flex-direction: column; gap: 4px; }
+/* the face fills the module between its top and its foot, square, centred */
+.stc-face { flex: 1 1 auto; min-height: 0; display: flex; align-items: center; justify-content: center; }
+.stc-face svg { width: 100%; height: 100%; max-height: 100%; aspect-ratio: 1; display: block; }
+
+/* M752C-L: the LED clock */
+.stc-led-glass { fill: #060607; stroke: #000; stroke-width: 1.5; }
+.stc-bar { stroke: #3a0c0a; stroke-linecap: round; }
+.stc-bar.stc-past { stroke: #e8201a; }
+.stc-bar.stc-now { stroke: #ffb4ad; }
+.stc-digit-box { fill: #121214; }
+.stc-digits rect { fill: #2a0a08; }
+.stc-digits rect.stc-on { fill: #ff2a1f; }
+.stc-colons circle { fill: #ff2a1f; }
+.stc-zone { fill: #9aa3ad; font: 800 13px 'Helvetica Neue', Helvetica, Arial, sans-serif; text-anchor: middle; dominant-baseline: central; cursor: pointer; }
+.stc-zone:focus-visible { outline: none; fill: #fff; }
+
+/* M752C-A and M752C-D: the dial */
+.stc-bezel { fill: #2c2f34; stroke: #000; stroke-width: 1; }
+.stc-dial { fill: #efefeb; }
+.stc-ticks line { stroke: #141414; }
+.stc-n12, .stc-n24, .stc-brand { text-anchor: middle; dominant-baseline: central; font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; }
+.stc-n12 { fill: #141414; font-weight: 500; }
+.stc-n24 { fill: #d8261f; font-weight: 500; }
+.stc-brand { fill: #141414; font-weight: 900; letter-spacing: 0.08em; }
+.stc-zone-red { fill: #d8261f; font-size: 9px; }
+.stc-hour polygon, .stc-min polygon { fill: #111; }
+.stc-sec polygon, .stc-sec rect { fill: #d92626; }
+.stc-pin { fill: #23262b; stroke: #8b929c; stroke-width: 0.6; }
+.stc-cap { fill: #d92626; }
+/* the shadow the hands throw on the dial */
+.stc-hand { filter: drop-shadow(0 1.2px 1px rgba(0, 0, 0, 0.35)); }
+.stc-rim { pointer-events: none; }
+/* the motor legend under the brand: grey, a key (1 or 3 motors) */
+.stc-motor { fill: #6b717a; font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; font-weight: 700; letter-spacing: 0.06em; text-anchor: middle; dominant-baseline: central; cursor: pointer; }
+.stc-desk .stc-motor { display: none; }
+.stc-analog svg { cursor: pointer; }
+
+/* M752C-D: the open module, its space a dark well with depth, the desk clock standing in it */
+.stc-well {
+  flex: 1 1 auto; min-height: 0; margin: 2px 0; border-radius: 3px; display: flex; align-items: center; justify-content: center;
+  background: linear-gradient(180deg, #050506 0%, #121315 55%, #1c1d20 100%);
+  box-shadow: inset 0 6px 10px rgba(0, 0, 0, 0.95), inset 0 -2px 4px rgba(255, 255, 255, 0.06), inset 4px 0 8px rgba(0, 0, 0, 0.8), inset -4px 0 8px rgba(0, 0, 0, 0.8);
+}
+.stc-well svg { width: 100%; height: auto; max-height: 100%; display: block; }
+.stc-floor { fill: rgba(0, 0, 0, 0.6); }
+.stc-case-side { fill: #050506; }
+.stc-case-edge { stroke: #55585d; stroke-width: 0.7; }
+.stc-recess { fill: #050505; }
+
+/* the readers: one receiver each, 1 wide */
+.stc-tcr .ltc-split { display: flex; gap: 2px; }

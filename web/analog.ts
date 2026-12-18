@@ -1,0 +1,30 @@
+/*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
+/**
+ * M752C-A, the analog studio clock, 3 wide: a white dial, 1-12 in black and 13-24 in red, black hour and minute hands
+ * and a red second hand, pointed as the Leitch clocks' hands. The second hand steps on the second (touch the dial for SMOOTH,
+ * user, 2026-12-17: "SMOOTH HANDS", then "these pointy ones MOVE on the second"). The zone above the centre, the
+ * brand below it; a touch on the zone steps the zone.
+ *
+ * Why a separate file: one face, one file. index.ts puts it in the LEITCH CLOCKS bucket.
+ */
+
+import { dialHtml, handsHtml, type Dial } from './hands';
+
+/** The id of this face (its zone is kept under it). */
+export const ANALOG_ID = 'm752c-a';
+/** The sizes of the big dial. */
+const BIG: Dial = { face: 93, tick: 90, n12: 70, f12: 20, n24: 49, f24: 11, hour: 46, min: 74, sec: 80, w: 1.9 };
+
+/** Gives the HTML of the M752C-A module. */
+export function analogHtml(): string {
+  return `<section class="wbs-mod stc-mod stc-analog" data-rack-units="3" style="--rack-units:3" data-stc="${ANALOG_ID}" aria-label="M752C-A analog studio clock" title="M752C-A: the analog studio clock, smooth hands, the time of day in its zone (touch the zone to change it)">
+    <div class="wbs-mod-top"><span>WBS</span><i class="wbs-screw"></i><span data-homage="DAC-5000">M752C-A</span></div>
+    <div class="stc-face"><svg viewBox="-105 -105 210 210" role="img" aria-label="Analog studio clock" data-stc-dial="${ANALOG_ID}" data-stc-motor="${ANALOG_ID}" data-stc-motor-default="3">
+      <circle r="103" class="stc-bezel"/><circle r="${BIG.face}" class="stc-dial"/>
+      ${dialHtml(BIG)}
+      <text class="stc-zone stc-zone-red" y="-25" role="button" tabindex="0" data-stc-zone="${ANALOG_ID}"></text>
+      ${handsHtml(BIG)}
+    </svg></div>
+    <div class="wbs-mod-does">Analog Studio Clock · LTC · ANC</div>
+  </section>`;
+}

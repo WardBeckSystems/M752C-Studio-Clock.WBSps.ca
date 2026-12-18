@@ -1,0 +1,187 @@
+/*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
+/**
+ * The dial of a hand clock: the minute ticks, 1-12 in black, 13-24 in red within them, and the hands, which sweep
+ * smoothly (user, 2026-12-17: "SMOOTH HANDS"). The analog face (M752C-A) and the desk clock (M752C-D) draw it, each at
+ * its own size. The hands are pointed, as the Leitch clocks' (user, 2026-12-17), and the second hand steps on each second
+ * (STEP, the default) or sweeps (SMOOTH): a touch on the dial switches it.
+ *
+ * The hands are driven as a Leitch slave clock's (user, 2026-12-17, his mock-up of the two mechanisms: "this is how the
+ * LEITCH clocks should move and react", "1 motor and 3 motor"). On power-up (the first show) and on a jump of the
+ * time (a zone change, a correction) the hands catch up as the clock's motors do, then lock:
+ *   3-MOTOR  three steppers, each with an optical home at 12:00 (top dead centre): each hand runs back to 12 on its
+ *            own (2.2 s), then slews to the time with an ease-out (2 s), then runs locked.
+ *   1-MOTOR  one stepper through the gear train: the three hands wind forward together, in the train's ratio
+ *            (second 720° : minute 12° : hour 1°), steadily, then settle slowly into the time (8.5 s).
+ * The analog clock has three motors, the desk clock one; a touch on the motor legend switches it (and catches up again).
+ *
+ * Why a separate file: two faces share one dial.
+ */
+
+import { wall } from './zone';
+
+/** The sizes of one dial: the radius of the face, of the numbers, of the hands. */
+export interface Dial { face: number; tick: number; n12: number; f12: number; n24: number; f24: number; hour: number; min: number; sec: number; w: number }
+
+/** A count for the ids of the dials' gradients. Why: two dials on one page must not share an id. */
+let glowN = 0;
+/** Gives the dial (ticks and numbers) of radius `d.face`, centre 0,0: the off-white face lit from its rim (the cold
+ *  light behind the dial, a faint blue), the ticks, the numbers, the brand and the motor legend. */
+export function dialHtml(d: Dial): string {
+  const g = `stcRim${++glowN}`;
+  const rim = `<defs><radialGradient id="${g}" r="50%"><stop offset="0%" stop-color="#fff" stop-opacity="0"/><stop offset="78%" stop-color="#d8f0ff" stop-opacity="0.14"/><stop offset="100%" stop-color="#9fd4f5" stop-opacity="0.34"/></radialGradient></defs><circle r="${d.face}" fill="url(#${g})" class="stc-rim"/>`;
+  const ticks = Array.from({ length: 60 }, (_, i) => {
+    const a = (i * 6 * Math.PI) / 180, five = i % 5 === 0, r1 = five ? d.tick - d.face * 0.11 : d.tick - d.face * 0.05;
+    return `<line x1="${(r1 * Math.sin(a)).toFixed(2)}" y1="${(-r1 * Math.cos(a)).toFixed(2)}" x2="${(d.tick * Math.sin(a)).toFixed(2)}" y2="${(-d.tick * Math.cos(a)).toFixed(2)}" stroke-width="${(five ? d.w * 1.6 : d.w * 0.7).toFixed(2)}"/>`;
+  }).join('');
+  const nums = (r: number, f: number, cls: string, add: number) => Array.from({ length: 12 }, (_, i) => {
+    const n = i + 1, a = (n * 30 * Math.PI) / 180;
+    return `<text class="${cls}" x="${(r * Math.sin(a)).toFixed(1)}" y="${(-r * Math.cos(a)).toFixed(1)}" font-size="${f}">${n + add}</text>`;
+  }).join('');
+  // the brand under the centre, as LEITCH is printed on its dials
+  return `${rim}<g class="stc-ticks">${ticks}</g>${nums(d.n12, d.f12, 'stc-n12', 0)}${nums(d.n24, d.f24, 'stc-n24', 12)}<text class="stc-brand" y="${(d.face * 0.3).toFixed(1)}" font-size="${(d.face * 0.12).toFixed(1)}"></text>
+    <text class="stc-motor" y="${(d.face * 0.645).toFixed(1)}" font-size="${(d.face * 0.054).toFixed(2)}" role="button" tabindex="0" data-stc-motor-key></text>`;
+}
+
+/**
+ * Gives a pointed hand, up: a long narrow taper from its base at the centre to its tip, a short tail behind (user,
+ * 2026-12-17, the pictures of the Leitch clocks: "LEITCH pointy").
+ */
+function pointy(len: number, base: number, tail: number): string {
+  return `${(-base).toFixed(2)},0 0,${(-len).toFixed(1)} ${base.toFixed(2)},0 ${(base * 0.75).toFixed(2)},${tail.toFixed(1)} ${(-base * 0.75).toFixed(2)},${tail.toFixed(1)}`;
+}
+/** Gives the three hands, pointing up (paintHands turns them): black hour and minute, the red second with its
+ *  counterweight, a red cap on the black centre. */
+export function handsHtml(d: Dial): string {
+  const t = d.sec * 0.3, cw = d.w * 1.3;
+  return `<g class="stc-hand stc-hour" data-stc-hand="h"><polygon points="${pointy(d.hour, d.w * 3.4, d.hour * 0.22)}"/></g>
+    <g class="stc-hand stc-min" data-stc-hand="m"><polygon points="${pointy(d.min, d.w * 2.7, d.min * 0.16)}"/></g>
+    <g class="stc-hand stc-sec" data-stc-hand="s"><polygon points="${pointy(d.sec, d.w * 1.9, t)}"/><rect x="${(-cw).toFixed(2)}" y="${(t * 0.35).toFixed(2)}" width="${(cw * 2).toFixed(2)}" height="${(t * 0.65).toFixed(2)}" rx="${(cw * 0.6).toFixed(2)}"/></g>
+    <circle class="stc-pin" r="${(d.w * 2.6).toFixed(2)}"/><circle class="stc-cap" r="${(d.w * 1).toFixed(2)}"/>`;
+}
+
+/** The two movements. */
+export type Motor = 1 | 3;
+/** The key of the motor of dial `face` (data-stc-motor). */
+const motorKey = (face: string) => `xtm.clock.${face}.motor`;
+/** Gives the motor of dial `face`: the kept pick, else `dflt`. */
+export function motorOf(face: string, dflt: Motor): Motor {
+  try { const v = localStorage.getItem(motorKey(face)); return v === '1' ? 1 : v === '3' ? 3 : dflt; } catch { return dflt; }
+}
+/** Switches dial `face` between 1 and 3 motors, keeps it, and makes it catch up again. Why: a touch on the legend. */
+export function toggleMotor(svg: SVGSVGElement): void {
+  const face = svg.dataset.stcMotor!, now = motorOf(face, dfltOf(svg));
+  try { localStorage.setItem(motorKey(face), now === 3 ? '1' : '3'); } catch { /* storage blocked */ }
+  const m = moves.get(svg);
+  if (m) moves.set(svg, { ...m, start: -1 }); // a power-up from where the hands stand
+}
+const dfltOf = (svg: SVGSVGElement): Motor => (svg.dataset.stcMotorDefault === '1' ? 1 : 3);
+
+/** Angles of the three hands, in degrees (they may run past 360 while catching up). */
+interface Hands { h: number; m: number; s: number }
+/** One dial's movement: the target it last locked to (in seconds of 12 h), the catch-up's start and where it began. */
+interface Move { start: number; from: Hands; last: number; shown: Hands; motor: Motor; status: string }
+/** The movement of each dial. Why: each frame continues the catch-up where it is. */
+const moves = new WeakMap<SVGSVGElement, Move>();
+
+/** The 3-motor times: home to 12 (s), then slew (s). The 1-motor wind (s). */
+const HOME = 2.2, SLEW = 2.0, WIND = 8.5;
+/** The seconds in 12 hours. */
+const HALF_DAY = 43_200;
+/** The power-up angles of a 3-motor clock: where its hands stood (they run back to 12 from here). From the mock-up. */
+const PARKED: Hands = { h: 220, m: 540, s: 1080 };
+
+/** Gives the hand angles of a time in seconds of 12 h. Why: the second hand's angle is the seconds' (it may step). */
+const anglesOf = (t: number, sec: number): Hands => ({ h: (t / HALF_DAY) * 360, m: ((t / 60) % 60) * 6, s: sec * 6 });
+
+/** The 1-motor's ease: steady to 97 % at 85 % of the time, then a slow settle (the train taking up its slack). */
+function windEase(p: number): number {
+  if (p >= 1) return 1;
+  if (p < 0.85) return (0.97 * p) / 0.85;
+  const q = (p - 0.85) / 0.15;
+  return 0.97 + 0.03 * (1 - (1 - q) * (1 - q));
+}
+
+/**
+ * Gives where the hands of `svg` stand at `ms` (performance time) for the target time `t` (seconds of 12 h, the second
+ * hand at `sec`), moving it on: a first show or a jump starts a catch-up; a catch-up runs; else the hands are the time.
+ */
+function drive(svg: SVGSVGElement, t: number, sec: number, ms: number): Hands {
+  const target = anglesOf(t, sec), motor = motorOf(svg.dataset.stcMotor ?? '', dfltOf(svg));
+  let m = moves.get(svg);
+  // A jump: more than 2 s from where the time ran (not the wrap at 12).
+  const jumped = m && m.start === 0 && Math.min(Math.abs(t - m.last), HALF_DAY - Math.abs(t - m.last)) > 2;
+  if (!m || jumped || m.start === -1 || m.motor !== motor) {
+    const from = !m ? (motor === 3 ? PARKED : { h: target.h - 1, m: target.m - 12, s: target.s - 720 }) : m.shown;
+    m = { start: ms, from, last: t, shown: from, motor, status: '' };
+    moves.set(svg, m);
+  }
+  m.last = t;
+  let at: Hands = target, status = 'LOCKED';
+  const e = (ms - m.start) / 1000;
+  if (m.start > 0 && motor === 3) {
+    if (e < HOME) {
+      // each hand back to its home at 12, the shortest way down from where it stands
+      const p = e / HOME, back = (a: number) => (((a % 360) + 360) % 360 || 360) * (1 - p);
+      at = { h: back(m.from.h), m: back(m.from.m), s: back(m.from.s) };
+      status = 'HOMING TO 12';
+    } else if (e < HOME + SLEW) {
+      const p = (e - HOME) / SLEW, k = 1 - (1 - p) * (1 - p);
+      at = { h: target.h * k, m: target.m * k, s: target.s * k };
+      status = 'SLEWING';
+    } else m.start = 0;
+  } else if (m.start > 0 && motor === 1) {
+    if (e < WIND) {
+      // the train winds forward: its deficit, in the train's ratio, from where it stood
+      const p = windEase(e / WIND);
+      const def = (((target.s - m.from.s) % 21_600) + 21_600) % 21_600 || 0; // degrees of the second hand behind, forward only
+      const lag = def * (1 - p);
+      at = { h: target.h - lag / 720, m: target.m - lag / 60, s: target.s - lag };
+      status = 'WINDING';
+    } else m.start = 0;
+  }
+  m.shown = at;
+  m.status = `${motor}-MOTOR · ${status}`;
+  return at;
+}
+
+/** The brand printed on a dial: the theme's (--mod-brand: LEITCH, WBS, MXL …). Why: the dial wears the brand of the faces. */
+let brandFor = '', brandWas = 'WBS';
+function brand(): string {
+  // read again only when the theme changes (the body's classes), not each frame
+  if (document.body.className === brandFor) return brandWas;
+  brandFor = document.body.className;
+  brandWas = getComputedStyle(document.body).getPropertyValue('--mod-brand').trim().replace(/^['"]|['"]$/g, '') || 'WBS';
+  return brandWas;
+}
+
+/** The key of the hand mode of face `id`: STEP (the second hand moves on the second) or SMOOTH. */
+const modeKey = (id: string) => `xtm.clock.${id}.hands`;
+/** True when the hands of face `id` sweep; false (the default) when the second hand steps (user, 2026-12-17: "these
+ *  pointy ones MOVE on the second and are not smooth"). */
+export function smooth(id: string): boolean {
+  try { return localStorage.getItem(modeKey(id)) === 'smooth'; } catch { return false; }
+}
+/** Steps face `id` between STEP and SMOOTH and keeps it. Why: a touch on the dial. */
+export function toggleSmooth(id: string): void {
+  try { localStorage.setItem(modeKey(id), smooth(id) ? 'step' : 'smooth'); } catch { /* storage blocked */ }
+}
+
+/** Turns the hands of every dial in `root` (the faces carry data-stc-dial with their zone's face id). Each frame: smooth. */
+export function paintHands(root: Element, zoneOfFace: (id: string) => string, now = Date.now()): void {
+  root.querySelectorAll<SVGSVGElement>('svg[data-stc-dial]').forEach((svg) => {
+    const w = wall(zoneOfFace(svg.dataset.stcDial!), now);
+    // STEP: the second hand jumps to each second and rests (a slave clock on its pulse); SMOOTH: it sweeps.
+    const sec = smooth(svg.dataset.stcDial!) ? w.s + w.ms / 1000 : w.s;
+    const at = drive(svg, (w.h % 12) * 3600 + w.m * 60 + sec, sec, performance.now());
+    const turn = (k: string, deg: number) => svg.querySelector(`[data-stc-hand="${k}"]`)?.setAttribute('transform', `rotate(${deg.toFixed(2)})`);
+    turn('h', at.h);
+    turn('m', at.m);
+    turn('s', at.s);
+    const mo = svg.querySelector('.stc-motor'), st = moves.get(svg)?.status ?? '';
+    if (mo && mo.textContent !== st) mo.textContent = st;
+    const z = svg.querySelector('.stc-zone');
+    if (z && z.textContent !== w.name) z.textContent = w.name;
+    const b = svg.querySelector('.stc-brand'), name = brand();
+    if (b && b.textContent !== name) b.textContent = name;
+  });
+}
