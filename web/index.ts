@@ -32,7 +32,7 @@ import { ltc } from '../../LTC.WBSps.ca/web/ltc';
 import { ledHtml, paintLed } from './led';
 import { analogHtml } from './analog';
 import { deskHtml } from './desk';
-import { boxHtml, paintBox } from './box';
+import { boxHtml, paintBox, wireBox } from './box';
 import { driverHtml, paintDriver } from './driver';
 import { spgHtml, paintSpg } from './spg';
 import { udcHtml, paintUdc } from './udc';
@@ -111,6 +111,7 @@ export class ClocksView {
       else if (t.closest('.stc-analog')) toggleSmooth(dial.dataset.stcDial!);
     };
     this.el.addEventListener('click', touch);
+    wireBox(this.el);
     // a clock's key in the TIMING drop-up: once its view is open, the bucket that holds it, the clock lit a moment
     const pickNow = (field: string) => {
       const c = clockAt(`/${field}`) ?? clockAt(`/${field.toUpperCase()}`);

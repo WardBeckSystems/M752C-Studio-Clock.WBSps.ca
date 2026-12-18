@@ -34,6 +34,21 @@ const settle = (now: number) => { p.left = leftAt(now); p.at = now; };
 const HANDS = ['blue', 'orange', 'green', 'red'] as const;
 
 /** Gives the HTML of the M752C-P module. */
+/**
+ * The maker's name on the dial, the brand of the theme (user, 2026-12-17: "should not be ward beck should be brand
+ * specific"): LEITCH, McCURDY, MXL, BRITISH WARD-BECK, APK, else WARD-BECK. Why: paintParliament keeps it in step.
+ */
+function brandWord(): string {
+  const c = document.body?.classList;
+  if (!c) return 'WARD-BECK';
+  if (c.contains('theme-leitch')) return 'LEITCH';
+  if ([...c].some((k) => k.startsWith('theme-mccurdy'))) return 'McCURDY';
+  if (c.contains('theme-mxl')) return 'MXL';
+  if (c.contains('theme-wbs-uk')) return 'BRITISH WARD-BECK';
+  if (c.contains('theme-apk') || document.documentElement.classList.contains('xtm-apk-layout')) return 'APK';
+  return 'WARD-BECK';
+}
+
 export function parliamentHtml(): string {
   const ticks = Array.from({ length: 100 }, (_, i) => {
     const major = i % 10 === 0, half = i % 5 === 0 && !major;
@@ -76,7 +91,7 @@ export function parliamentHtml(): string {
       <g class="stc-parl-metric">${metric}</g>
       <path transform="translate(300 234) scale(0.95)" fill="#d80621" d="M0,-28 L4,-17 L10,-19 L8,-7 L18,-13 L16,-8 L26,-6 L20,1 L23,5 L11,9 L12,15 L2,13 L2,24 L-2,24 L-2,13 L-12,15 L-11,9 L-23,5 L-20,1 L-26,-6 L-16,-8 L-18,-13 L-8,-7 L-10,-19 L-4,-17 Z"/>
       <text x="${C}" y="360" class="stc-parl-w" fill="#b91c1c" font-size="9.5" letter-spacing="1.8">PARLIAMENTARY PROTOTYPE</text>
-      <text x="${C}" y="378" class="stc-parl-w" fill="#1e2228" font-size="18" letter-spacing="2.4">WARD-BECK</text>
+      <text x="${C}" y="378" class="stc-parl-w" data-parl-brand fill="#1e2228" font-size="18" letter-spacing="2.4">${brandWord()}</text>
       <text x="${C}" y="396" class="stc-parl-w" fill="#4b5563" font-size="8.5" letter-spacing="1.3">METRIC DAY HOUR • 0–9</text>
       <text x="${C}" y="519" class="stc-parl-w" fill="#5e6266" font-size="6.5" letter-spacing="0.9">MADE IN CANADA</text>
       <circle cx="249" cy="306" r="2.8" fill="#52565a"/><circle cx="352" cy="296" r="2.8" fill="#52565a"/>
@@ -115,6 +130,8 @@ export function parliamentTouch(target: Element): boolean {
 export function paintParliament(root: Element, now = Date.now()): void {
   const mods = root.querySelectorAll<HTMLElement>('.stc-parl');
   if (!mods.length) return;
+  const word = brandWord();
+  mods.forEach((m) => { const t = m.querySelector('[data-parl-brand]'); if (t && t.textContent !== word) t.textContent = word; });
   const sec = leftAt(now);
   if (p.run && sec <= 0) { settle(now); p.run = false; save(); }
   const mh = Math.min(10, sec / MH);

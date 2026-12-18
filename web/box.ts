@@ -42,16 +42,49 @@ export function boxHtml(): string {
     </svg>`;
   return `<section class="wbs-mod stc-mod stc-box" data-rack-units="6" style="--rack-units:6" data-stc="m752c-b" aria-label="M752C-B desk-top digital clock" title="M752C-B: the desk-top digital clock, in an open module (the LED clock's time and zone)">
     <div class="wbs-mod-top"><span>WBS</span><i class="wbs-screw"></i><span data-homage="CSD-5300N">M752C-B</span></div>
-    <div class="stc-well stc-box-well"><div class="stc-box-scene" role="img" aria-label="Desk-top digital clock">
+    <div class="stc-well stc-box-well"><div class="stc-box-scene" role="img" aria-label="Desk-top digital clock: drag to turn it, double-click to set it back" title="Drag to turn the clock; double-click sets it back">
       <div class="stc-box-floor"></div>
-      <div class="stc-box-3d">
+      <div class="stc-box-3d" style="--rx:${turn.rx}deg;--ry:${turn.ry}deg">
         <div class="stc-box-face stc-box-front">${front}</div>
         <div class="stc-box-face stc-box-top"></div>
         <div class="stc-box-face stc-box-left"></div>
+        <div class="stc-box-face stc-box-right"></div>
+        <div class="stc-box-face stc-box-bottom"><i></i><i></i><i></i><i></i></div>
+        <div class="stc-box-face stc-box-back"><span class="stc-box-plate"><b>LEITCH</b><small>CSD-5300N · 120 V 60 Hz</small></span><i class="stc-box-jack"></i><i class="stc-box-cord"></i></div>
       </div>
     </div></div>
     <div class="wbs-mod-does">Desk-top Digital Clock</div>
   </section>`;
+}
+
+/** How the box is turned, degrees (user, 2026-12-17: "i should be able to grab this and rotate the front in 3d space").
+ *  Why module-wide: a new drawing of the bucket keeps the turn. */
+const HOME = { rx: -16, ry: 22 };
+const turn = { ...HOME };
+const setTurn = (root: Element) => root.querySelectorAll<HTMLElement>('.stc-box-3d').forEach((b) => { b.style.setProperty('--rx', `${turn.rx}deg`); b.style.setProperty('--ry', `${turn.ry}deg`); });
+
+/**
+ * Grab the box and turn it in 3D: across turns it about its upright, up and down tips it, 0.4° a pixel, all the way
+ * round both ways; a double-click sets it back as in the photo. Why here: index.ts calls it once on its element.
+ */
+export function wireBox(el: HTMLElement): void {
+  let from: { x: number; y: number; rx: number; ry: number; id: number } | null = null;
+  el.addEventListener('pointerdown', (e) => {
+    const scene = (e.target as Element).closest<HTMLElement>('.stc-box-scene');
+    if (!scene || e.button !== 0) return;
+    from = { x: e.clientX, y: e.clientY, rx: turn.rx, ry: turn.ry, id: e.pointerId };
+    scene.setPointerCapture(e.pointerId); scene.classList.add('grab'); e.preventDefault();
+  });
+  el.addEventListener('pointermove', (e) => {
+    if (!from || e.pointerId !== from.id) return;
+    turn.ry = from.ry + (e.clientX - from.x) * 0.4;
+    turn.rx = from.rx - (e.clientY - from.y) * 0.4;
+    setTurn(el);
+  });
+  const end = (e: PointerEvent) => { if (from && e.pointerId === from.id) { from = null; el.querySelectorAll('.stc-box-scene.grab').forEach((s) => s.classList.remove('grab')); } };
+  el.addEventListener('pointerup', end);
+  el.addEventListener('pointercancel', end);
+  el.addEventListener('dblclick', (e) => { if ((e.target as Element).closest('.stc-box-scene')) { Object.assign(turn, HOME); setTurn(el); } });
 }
 
 /** The digits each box shows now. Why: a frame draws only what changed. */
