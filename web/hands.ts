@@ -23,12 +23,18 @@ import { wall } from './zone';
 /** The sizes of one dial: the radius of the face, of the numbers, of the hands. */
 export interface Dial { face: number; tick: number; n12: number; f12: number; n24: number; f24: number; hour: number; min: number; sec: number; w: number }
 
-/** A count for the ids of the dials' gradients. Why: two dials on one page must not share an id. */
-let glowN = 0;
+/**
+ * The number of each dial's gradients, by the dial's sizes. Why: two dials on one page must not share an id, and one dial
+ * drawn again keeps its ids: with a new id at each draw, the rack's patch saw a new module each time and built it again
+ * (XTM#178, 2026-12-18: the analog and desk clocks were rebuilt at each draw, losing focus and an open board).
+ */
+const glowOf = new Map<string, number>();
 /** Gives the dial (ticks and numbers) of radius `d.face`, centre 0,0: the off-white face lit from its rim (the cold
  *  light behind the dial, a faint blue), the ticks, the numbers, the brand and the motor legend. */
 export function dialHtml(d: Dial): string {
-  const g = `stcRim${++glowN}`;
+  const key = JSON.stringify(d);
+  const glowN = glowOf.get(key) ?? glowOf.set(key, glowOf.size + 1).get(key)!;
+  const g = `stcRim${glowN}`;
   const face = `stcFace${glowN}`;
   const rim = `<defs><radialGradient id="${face}" cx="50%" cy="45%" r="55%"><stop offset="0%" stop-color="#f7f7f5"/><stop offset="82%" stop-color="#e8e8e4"/><stop offset="100%" stop-color="#d5d6d1"/></radialGradient><radialGradient id="${g}" r="50%"><stop offset="0%" stop-color="#fff" stop-opacity="0"/><stop offset="78%" stop-color="#d8f0ff" stop-opacity="0.14"/><stop offset="100%" stop-color="#9fd4f5" stop-opacity="0.34"/></radialGradient></defs><circle r="${d.face}" fill="url(#${face})"/><circle r="${d.face}" fill="url(#${g})" class="stc-rim"/>`;
   const ticks = Array.from({ length: 60 }, (_, i) => {
