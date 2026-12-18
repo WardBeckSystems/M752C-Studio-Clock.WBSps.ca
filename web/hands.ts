@@ -13,6 +13,8 @@
  *   1-MOTOR  one stepper through the gear train: the three hands wind forward together, in the train's ratio
  *            (second 720° : minute 12° : hour 1°), steadily, then settle slowly into the time (8.5 s).
  * The analog clock has three motors, the desk clock one; a touch on the motor legend switches it (and catches up again).
+ * Frames that stop (a hidden tab, a parked view) are no jump: back, the hands are on the time. Hands that jumps keep
+ * from resting lock on the time after 15 s (the watchdog) and follow further jumps locked until 10 s of quiet.
  *
  * Why a separate file: two faces share one dial.
  */
@@ -88,13 +90,24 @@ const dfltOf = (svg: SVGSVGElement): Motor => (svg.dataset.stcMotorDefault === '
 
 /** Angles of the three hands, in degrees (they may run past 360 while catching up). */
 interface Hands { h: number; m: number; s: number }
-/** One dial's movement: the target it last locked to (in seconds of 12 h), the catch-up's start and where it began. */
-interface Move { start: number; from: Hands; last: number; shown: Hands; motor: Motor; status: string }
+/**
+ * One dial's movement: the catch-up's start (performance ms; 0 locked, -1 asked for), where it began, the time it last
+ * showed (seconds of 12 h) and when (performance ms), the 1-motor's deficit (degrees of the second hand, fixed at the
+ * start), when the hands last left the lock for a jump (0: at rest) and when they last locked.
+ */
+interface Move { start: number; from: Hands; last: number; lastMs: number; shown: Hands; motor: Motor; status: string; def: number; unsettled: number; lockedAt: number }
 /** The movement of each dial. Why: each frame continues the catch-up where it is. */
 const moves = new WeakMap<SVGSVGElement, Move>();
 
 /** The 3-motor times: home to 12 (s), then slew (s). The 1-motor wind (s). */
 const HOME = 2.2, SLEW = 2.0, WIND = 8.5;
+/**
+ * The watchdog (s): hands that jumps keep from resting for this long lock on the time at once, and follow further jumps
+ * locked (as a slave clock's impulse correction) until the time has run quiet for REARM. Why: the user, 2026-12-18: "the
+ * leitch clock reset sometimes gets stuck aligning its hands": with a time that jumps more often than a catch-up lasts,
+ * the hands homed and slewed again and again and never came to rest.
+ */
+const WATCHDOG = 15, REARM = 10;
 /** The seconds in 12 hours. */
 const HALF_DAY = 43_200;
 /** The power-up angles of a 3-motor clock: where its hands stood (they run back to 12 from here). From the mock-up. */
@@ -118,17 +131,32 @@ function windEase(p: number): number {
 function drive(svg: SVGSVGElement, t: number, sec: number, ms: number): Hands {
   const target = anglesOf(t, sec), motor = motorOf(svg.dataset.stcMotor ?? '', dfltOf(svg));
   let m = moves.get(svg);
-  // A jump: more than 2 s from where the time ran (not the wrap at 12).
-  const jumped = m && m.start === 0 && Math.min(Math.abs(t - m.last), HALF_DAY - Math.abs(t - m.last)) > 2;
+  // A jump: the time is more than 2 s from where it should have run to since the last frame (by the frames' own clock,
+  // so frames that stop, a tab hidden or a view parked, are no jump), the shorter way round 12.
+  let jumped = false;
+  if (m && m.start === 0) {
+    const off = Math.abs(t - (m.last + Math.max(0, ms - m.lastMs) / 1000)) % HALF_DAY;
+    jumped = Math.min(off, HALF_DAY - off) > 2;
+  }
+  // the watchdog: jumps that came while the hands were not yet at rest for long are followed locked
+  if (jumped && m!.unsettled && (ms - m!.unsettled) / 1000 > WATCHDOG) { jumped = false; m!.lockedAt = ms; }
   if (!m || jumped || m.start === -1 || m.motor !== motor) {
     const from = !m ? (motor === 3 ? PARKED : { h: target.h - 1, m: target.m - 12, s: target.s - 720 }) : m.shown;
-    m = { start: ms, from, last: t, shown: from, motor, status: '' };
+    // a jump keeps the time the hands left the lock; a power-up or a motor key is a fresh start
+    const unsettled = jumped && m!.unsettled ? m!.unsettled : ms;
+    // the 1-motor's deficit: the degrees of the second hand behind, forward only (fixed: the time runs on under it)
+    const def = (((target.s - from.s) % 21_600) + 21_600) % 21_600 || 0;
+    m = { start: ms, from, last: t, lastMs: ms, shown: from, motor, status: '', def, unsettled, lockedAt: 0 };
     moves.set(svg, m);
   }
   m.last = t;
+  m.lastMs = ms;
   // the status lines of the user's mock-up (2026-12-17, gemini-code-1797553200043.html)
   let at: Hands = target, status = motor === 3 ? '3-MOTOR: LOCKED TO TIMECODE' : '1-MOTOR GEARED: LOCKED TO TIMECODE';
   const e = (ms - m.start) / 1000;
+  // the watchdog: hands not at rest WATCHDOG s after they left the lock (jump after jump, or a start the frames' clock
+  // never reaches) lock on the time now
+  if (m.start > 0 && !(e >= 0 && (ms - m.unsettled) / 1000 < WATCHDOG)) { m.start = 0; m.lockedAt = ms; }
   if (m.start > 0 && motor === 3) {
     if (e < HOME) {
       // each hand back to its home at 12, the shortest way down from where it stands
@@ -139,17 +167,17 @@ function drive(svg: SVGSVGElement, t: number, sec: number, ms: number): Hands {
       const p = (e - HOME) / SLEW, k = 1 - (1 - p) * (1 - p);
       at = { h: target.h * k, m: target.m * k, s: target.s * k };
       status = '3-MOTOR: SLEWING TO TIMECODE...';
-    } else m.start = 0;
+    } else { m.start = 0; m.lockedAt = ms; }
   } else if (m.start > 0 && motor === 1) {
     if (e < WIND) {
       // the train winds forward: its deficit, in the train's ratio, from where it stood
-      const p = windEase(e / WIND);
-      const def = (((target.s - m.from.s) % 21_600) + 21_600) % 21_600 || 0; // degrees of the second hand behind, forward only
-      const lag = def * (1 - p);
+      const lag = m.def * (1 - windEase(e / WIND));
       at = { h: target.h - lag / 720, m: target.m - lag / 60, s: target.s - lag };
       status = '1-MOTOR GEARED: WINDING TO TIME...';
-    } else m.start = 0;
+    } else { m.start = 0; m.lockedAt = ms; }
   }
+  // at rest: quiet for REARM after the last lock, the next jump catches up again as the motors do
+  if (m.start === 0 && m.unsettled && m.lockedAt && (ms - m.lockedAt) / 1000 > REARM) m.unsettled = 0;
   m.shown = at;
   m.status = status;
   return at;

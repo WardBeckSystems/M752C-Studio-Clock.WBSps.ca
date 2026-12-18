@@ -3,6 +3,7 @@
     {"view": "clocks", "minModules": 3, "models": ["M752C-L", "M752C-D", "M752C-A"], "selectors": {"[data-stc-bar]": 60, "svg[data-stc-motor]": 2, "[data-stc-hand]": 6}}
   ],
   "rust": {"crates": ["wbs-clocks"]},
+  "checks": ["node Studio-Clock.WBSps.ca/test/check-hands.mjs"],
   "api": [
     {"path": "/api/clocks", "keys": ["running", "outputs"]}
   ]

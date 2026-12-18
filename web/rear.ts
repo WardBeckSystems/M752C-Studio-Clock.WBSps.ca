@@ -67,11 +67,25 @@ export function sources(): Source[] {
 /** The glow of each timecode's reference. */
 const GLOW: Record<string, string> = { utc: '#7cc4ff', computer: '#7dffb0', offset: '#ffc46b', tai: '#c49bff', internal: '#eef6ff' };
 
-/** Gives the source clock `id` runs on, when its leads are in and the generator runs. */
-export function sourceOf(id: string): Source | undefined {
+/** The timecode each patched clock last heard, and when (ms). Why: holdover, sourceOf. */
+const heard = new Map<string, { s: Source; at: number }>();
+/** How long a patched clock runs on the timecode it last heard while the Tap does not answer (ms). */
+const HOLDOVER_MS = 30_000;
+/**
+ * Gives the source clock `id` runs on, when its leads are in and the generator runs. While the Tap does not answer
+ * (its LTC state gone: one missed poll of ten a second), the clock runs on the timecode it last heard for 30 s, as a
+ * slave clock flywheels through a dropout. Why: before, each missed poll put the clock on this computer's zone for
+ * 100 ms, hours from UTC: a jump, and the hands went home and slewed again, over and over (user, 2026-12-18: "the
+ * leitch clock reset sometimes gets stuck aligning its hands"). A generator the Tap says is stopped drops at once.
+ */
+export function sourceOf(id: string, now = Date.now()): Source | undefined {
   const l = leadsOf(id);
-  if (!l.src || !l.black || l.dips[3]) return undefined;
-  return sources().find((x) => x.id === l.src);
+  if (!l.src || !l.black || l.dips[3]) { heard.delete(id); return undefined; }
+  const s = sources().find((x) => x.id === l.src);
+  if (s) { heard.set(id, { s, at: now }); return s; }
+  const h = heard.get(id);
+  if (!ltc.state && h && h.s.id === l.src && now - h.at < HOLDOVER_MS) return h.s;
+  return undefined;
 }
 /** Gives the glow of clock `id`: its colour (the timecode on its lead) and its strength, 0 … 1 (GLOW). */
 export function glowOf(id: string): { colour: string; level: number } {
@@ -105,7 +119,7 @@ const esc = (t: string) => t.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&l
  * generator stopped. Why: the hands follow it.
  */
 export function ltcDayMs(id: string, now = Date.now()): number | null {
-  const s = sourceOf(id);
+  const s = sourceOf(id, now);
   if (!s) return null;
   return (((now + s.shift * 1000) % 86_400_000) + 86_400_000) % 86_400_000;
 }
@@ -118,9 +132,10 @@ export function ltcDayMs(id: string, now = Date.now()): number | null {
  * same leads on their back.
  */
 export function clockWall(id: string, zone: string, now = Date.now()): Wall {
+  const src = sourceOf(id, now);
   const lt = ltcDayMs(id, now);
-  if (lt === null) return wall(zone, now);
-  return { h: Math.floor(lt / 3_600_000), m: Math.floor(lt / 60_000) % 60, s: Math.floor(lt / 1000) % 60, ms: lt % 1000, name: sourceOf(id)!.rate };
+  if (lt === null || !src) return wall(zone, now);
+  return { h: Math.floor(lt / 3_600_000), m: Math.floor(lt / 60_000) % 60, s: Math.floor(lt / 1000) % 60, ms: lt % 1000, name: src.rate };
 }
 /** Patches clock `id` to the next running timecode, then back to COMPUTER. */
 export function patchNext(id: string): void {

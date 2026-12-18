@@ -165,22 +165,31 @@ export class ClocksView {
 
   /** The stamp of the Tap's last reply drawn. */
   private stamp = -1;
-  /** Draws the clocks each frame and the readers' new replies. */
+  /** A face's painter threw: told once in the console. */
+  private told = false;
+  /**
+   * Draws the clocks each frame and the readers' new replies. Each face draws on its own: one that throws does not
+   * stop the others. Why: the hands are drawn last; a fault in a face before them froze them mid-catch-up, the status
+   * line left on HOMING / SLEWING / WINDING (user, 2026-12-18: "gets stuck aligning its hands").
+   */
   private paint(): void {
-    const now = Date.now();
-    paintLed(this.el, now);
-    paintBox(this.el, now);
-    driftDesk(this.el);
-    paintDriver(this.el, now);
-    paintSpg(this.el);
-    paintUdc(this.el, now);
-    paintDtd(this.el, now);
-    paintDtd5200v(this.el, now);
-    paintWall14(this.el, now);
-    paintApk4483(this.el, now);
-    paintParliament(this.el, now);
-    paintHands(this.el, zoneOf, now);
-    if (ltc.stamp !== this.stamp) { this.stamp = ltc.stamp; paintPatches(this.el); }
+    const now = Date.now(), el = this.el;
+    const each = (f: () => void) => {
+      try { f(); } catch (e) { if (!this.told) { this.told = true; console.error('LEITCH CLOCKS: a face did not draw', e); } }
+    };
+    each(() => paintHands(el, zoneOf, now));
+    each(() => paintLed(el, now));
+    each(() => paintBox(el, now));
+    each(() => driftDesk(el));
+    each(() => paintDriver(el, now));
+    each(() => paintSpg(el));
+    each(() => paintUdc(el, now));
+    each(() => paintDtd(el, now));
+    each(() => paintDtd5200v(el, now));
+    each(() => paintWall14(el, now));
+    each(() => paintApk4483(el, now));
+    each(() => paintParliament(el, now));
+    if (ltc.stamp !== this.stamp) { this.stamp = ltc.stamp; each(() => paintPatches(el)); }
   }
 }
 

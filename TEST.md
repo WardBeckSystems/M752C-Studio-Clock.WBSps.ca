@@ -13,6 +13,7 @@ The command uses [test/module-test.json](test/module-test.json). It checks these
 | Check | What it checks |
 |---|---|
 | `cargo test -p wbs-clocks` | The four outputs and their devices. The real frame of a drop-frame label. A reader's anchor runs on, stays while the reads agree, moves on a jump. |
+| `node Studio-Clock.WBSps.ca/test/check-hands.mjs` | The hands come to rest on the time: power-up, a missed poll of the Tap while patched to timecode (holdover), a minute without frames, the watchdog (jump after jump), a second reset during the first, 12:00 and midnight. |
 | The XTM, headless, on TIMING ▸ LEITCH CLOCKS | Five modules, 60 LED bars, two motor dials, six hands |
 | `GET /api/clocks` (only when the Tap answers) | The keys `running`, `outputs` |
 
