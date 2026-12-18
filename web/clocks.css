@@ -212,3 +212,20 @@
 
 /* a clock picked in the TIMING drop-up: lit a moment where it stands (index.ts xtm-pick) */
 .stc-mod.stc-picked, .stc-tcr.stc-picked { outline: 3px solid var(--accent-green, #3fb950); outline-offset: -3px; transition: outline-color 0.3s; }
+
+/* M752C-H: the digital time display stood on end (dtd5200v.ts): black plate, black glass, red digits; its back */
+.stc-dtdv svg[data-dtdv] { cursor: pointer; }
+.stc-dtdv-digits polygon { fill: #3a0808; opacity: 0.55; }
+.stc-dtdv-digits polygon.on { fill: #ff1e1e; opacity: 1; stroke: #ffb8b8; stroke-width: 1.4; }
+.stc-dtdv-digits circle { fill: #3a0808; }
+.stc-dtdv-digits.stc-dtdv-live circle { fill: #ff1e1e; }
+.stc-dtdv-dim .stc-dtdv-digits polygon.on, .stc-dtdv-dim .stc-dtdv-digits.stc-dtdv-live circle { opacity: 0.5; }
+.stc-dtdv-brand, .stc-dtdv-silk text, .stc-dtdv-small, .stc-dtdv-leg, .stc-dtdv-src { font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; text-anchor: middle; fill: #eceff2; }
+.stc-dtdv-brand { font-size: 17px; font-weight: 900; letter-spacing: 1.6px; }
+.stc-dtdv-silk text { font-weight: 600; }
+.stc-dtdv-small { font-size: 7px; font-weight: 700; letter-spacing: 0.4px; }
+.stc-dtdv-src { font-size: 8px; font-weight: 700; fill: #6fe39a; }
+.stc-dtdv-leg { font-size: 7.6px; font-weight: 700; text-anchor: end; }
+.stc-dtdv-n { font: 700 5.4px 'Helvetica Neue', Helvetica, Arial, sans-serif; fill: #ffd9d9; }
+.stc-dtdv-bcd { font: 700 5.6px ui-monospace, 'SF Mono', Menlo, monospace; fill: #ff3b2f; text-anchor: middle; }
+.stc-dtdv-dip:focus-visible rect:first-child { stroke: #fff; stroke-width: 0.8; }

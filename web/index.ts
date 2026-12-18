@@ -20,6 +20,7 @@
  *   M752C-B (6)   box.ts      the desk-top digital clock (the "hamburger"), tilted in an open module: bucket 2
  *   M752C-T (3)   apk4483.ts  the one-hour up/down timer, a made-up Leitch (APK-4483), FAT hands: the last bucket
  *   M752C-P (3)   parliament.ts the Ward-Beck parliamentary prototype, metric day-hour countdown: the last bucket
+ *   M752C-H (1)   dtd5200v.ts the digital time display stood on end (DTD-5200V), receiver 1's timecode, switches on its back
  *
  * Each clock shows the time of day of its zone (zone.ts; local first). A touch on the zone steps it.
  */
@@ -39,6 +40,7 @@ import { dtdHtml, paintDtd } from './dtd';
 import { wall14Html, paintWall14 } from './wall14';
 import { apk4483Html, apk4483Touch, paintApk4483 } from './apk4483';
 import { parliamentHtml, parliamentTouch, paintParliament } from './parliament';
+import { dtd5200vHtml, dtd5200vTouch, paintDtd5200v } from './dtd5200v';
 
 /** How many 14-inch wall clocks: one in bucket 3, then two buckets of three. */
 const WALLS = 7;
@@ -58,7 +60,7 @@ function clockHtml(c: ClockEntry): string {
   const one: Record<string, () => string> = {
     'm752r-1': () => readerHtml(0), 'm752c-l': ledHtml, 'm752c-d': deskHtml, 'm752c-a': analogHtml, 'm752r-2': () => readerHtml(1),
     'm752c-b': boxHtml, 'm752c-s': driverHtml, 'm752g-a': spgHtml, 'm752c-u': () => udcHtml('white'), 'm752c-ub': () => udcHtml('black'),
-    'm752c-v': dtdHtml, 'm752c-t': apk4483Html, 'm752c-p': parliamentHtml,
+    'm752c-v': dtdHtml, 'm752c-h': dtd5200vHtml, 'm752c-t': apk4483Html, 'm752c-p': parliamentHtml,
   };
   return one[c.key]?.() ?? '';
 }
@@ -135,7 +137,7 @@ export class ClocksView {
     // picked before this view had loaded: its bucket now
     const first = takePick();
     if (first) pickNow(first);
-    this.el.addEventListener('keydown', (e) => { if ((e.key === 'Enter' || e.key === ' ') && (e.target as Element).closest('[data-stc-zone], [data-stc-motor-key], [data-stc-post], [data-stc-btn], [data-stc-dip]')) { e.preventDefault(); touch(e); } });
+    this.el.addEventListener('keydown', (e) => { if ((e.key === 'Enter' || e.key === ' ') && (e.target as Element).closest('[data-stc-zone], [data-stc-motor-key], [data-stc-post], [data-stc-btn], [data-stc-dip], [data-dtdv-dip]')) { e.preventDefault(); touch(e); } });
     shownFrames(this.el, () => this.paint());
     return this;
   }
@@ -144,7 +146,7 @@ export class ClocksView {
   private render(): void {
     this.stamp = -1;
     if (SOLO) { patchRack(this.el, `<div class="wbs-bay stc-bay">${clockHtml(SOLO)}</div>`); this.paint(); return; }
-    patchRack(this.el, `<div class="wbs-bay stc-bay">${readerHtml(0)}${ledHtml()}${deskHtml()}${analogHtml()}${readerHtml(1)}${boxHtml()}${driverHtml()}${spgHtml()}${udcHtml('white')}${udcHtml('black')}${dtdHtml()}${Array.from({ length: WALLS }, (_, i) => wall14Html(i + 1)).join('')}${apk4483Html()}${parliamentHtml()}</div>`);
+    patchRack(this.el, `<div class="wbs-bay stc-bay">${readerHtml(0)}${ledHtml()}${deskHtml()}${analogHtml()}${readerHtml(1)}${boxHtml()}${driverHtml()}${spgHtml()}${udcHtml('white')}${udcHtml('black')}${dtdHtml()}${dtd5200vHtml()}${Array.from({ length: WALLS }, (_, i) => wall14Html(i + 1)).join('')}${apk4483Html()}${parliamentHtml()}</div>`);
     this.paint();
   }
 
@@ -159,6 +161,7 @@ export class ClocksView {
     paintSpg(this.el);
     paintUdc(this.el, now);
     paintDtd(this.el, now);
+    paintDtd5200v(this.el, now);
     paintWall14(this.el, now);
     paintApk4483(this.el, now);
     paintParliament(this.el, now);
@@ -168,5 +171,5 @@ export class ClocksView {
   }
 }
 
-/** A touch the timer (M752C-T) or the prototype (M752C-P) takes. */
-const apkTouchOr = (t: Element, e: Event) => apk4483Touch(t, e) || parliamentTouch(t);
+/** A touch the timer (M752C-T), the prototype (M752C-P) or the vertical display (M752C-H) takes. */
+const apkTouchOr = (t: Element, e: Event) => apk4483Touch(t, e) || parliamentTouch(t) || dtd5200vTouch(t);

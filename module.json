@@ -369,6 +369,33 @@
       "guide": [
         "READ the time."
       ]
+    },
+    {
+      "model": "M752C-H",
+      "name": "Vertical Digital Time Display",
+      "does": "RECEIVER 1'S TIMECODE, HH / MM / SS STACKED, SWITCHES ON ITS BACK",
+      "view": "clocks",
+      "archive": null,
+      "from": "M752",
+      "core": {
+        "repo": "WardBeckSystems/M752C-Studio-Clock.WBSps.ca",
+        "path": "rust/src",
+        "crate": "wbs-clocks"
+      },
+      "engine": {
+        "plugin": "ltc",
+        "device": "tc-r1"
+      },
+      "io": {
+        "in": "LTC (receiver 1)",
+        "out": "none"
+      },
+      "guide": [
+        "PICK the timecode at RECEIVER 1.",
+        "READ the time.",
+        "TOUCH the display to turn it round.",
+        "TOUCH a switch to set it."
+      ]
     }
   ]
 }

@@ -28,6 +28,7 @@ export const CLOCK_LIST: ClockEntry[] = [
   e('m752c-u', 'M752C-U', 'UDC-5212', '12" DIGITAL WHITE', 'DIGITAL', 'LED ring to the second, white front'),
   e('m752c-ub', 'M752C-UB', 'UDC-5212B', '12" DIGITAL BLACK', 'DIGITAL', 'LED ring to the second, black front'),
   e('m752c-v', 'M752C-V', 'DTD-5200', 'TIME DISPLAY', 'DIGITAL', 'the 1 RU digital time display'),
+  e('m752c-h', 'M752C-H', 'DTD-5200V', 'VERTICAL DISPLAY', 'DIGITAL', 'the time display on end, its switches on its back'),
   e('m752c-w', 'M752C-W', 'ADC-5110', '14" WALL CLOCK', 'ANALOG', 'chunky hands, LTC on its back'),
   e('m752c-t', 'M752C-T', 'APK-4483', 'UP/DOWN TIMER', 'ANALOG', 'the one-hour up/down timer'),
   e('m752c-p', 'M752C-P', 'M752C-P', 'PARLIAMENTARY', 'ANALOG', 'the Ward-Beck parliamentary prototype'),
