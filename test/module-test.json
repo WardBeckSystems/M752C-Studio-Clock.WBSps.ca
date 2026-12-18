@@ -1,6 +1,6 @@
 {
   "views": [
-    {"view": "clocks", "minModules": 5, "models": ["M752R", "M752C-L", "M752C-D", "M752C-A"], "selectors": {"[data-stc-bar]": 60, "svg[data-stc-motor]": 2, "[data-stc-hand]": 6}}
+    {"view": "clocks", "minModules": 3, "models": ["M752C-L", "M752C-D", "M752C-A"], "selectors": {"[data-stc-bar]": 60, "svg[data-stc-motor]": 2, "[data-stc-hand]": 6}}
   ],
   "rust": {"crates": ["wbs-clocks"]},
   "api": [
