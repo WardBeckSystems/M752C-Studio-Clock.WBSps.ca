@@ -9,6 +9,7 @@
  * Why a separate file: one face, one file.
  */
 
+import { clockWall } from './rear';
 import { LED_ID } from './led';
 import { wall, zoneOf } from './zone';
 
@@ -70,7 +71,7 @@ const shown = new WeakMap<Element, string>();
 /** Draws the ring, the digits and AM / PM of every clock in `root`. Why: index.ts calls it each frame. */
 export function paintUdc(root: Element, now = Date.now()): void {
   root.querySelectorAll<HTMLElement>('.stc-udc').forEach((mod) => {
-    const w = wall(zoneOf(LED_ID), now);
+    const w = clockWall(mod.dataset.stc ?? 'm752c-u', zoneOf(LED_ID), now);
     const h12 = w.h % 12 || 12;
     const d = `${h12 < 10 ? ' ' : String(h12)[0]}${h12 % 10}${String(w.m).padStart(2, '0')}${String(w.s).padStart(2, '0')}`;
     const key = `${d}|${w.h >= 12}`;

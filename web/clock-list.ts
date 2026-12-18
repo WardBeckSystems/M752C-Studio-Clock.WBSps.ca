@@ -17,11 +17,9 @@ const e = (key: string, model: string, homage: string, name: string, col: string
 
 /** In the order of the buckets. */
 export const CLOCK_LIST: ClockEntry[] = [
-  e('m752r-1', 'M752R-1', '5300RI-1', 'READER 1', 'SYSTEM', 'reads LTC from any flow', '[data-stc-rx="0"]'),
   e('m752c-l', 'M752C-L', '5300CD', 'LED CLOCK', 'DIGITAL', 'the time of day on red LEDs'),
   e('m752c-d', 'M752C-D', 'ADC-5112', 'DESK CLOCK', 'ANALOG', 'a little clock in an open module'),
   e('m752c-a', 'M752C-A', 'DAC-5000', 'STUDIO CLOCK', 'ANALOG', 'pointed hands, 13-24 in red'),
-  e('m752r-2', 'M752R-2', '5300RI-2', 'READER 2', 'SYSTEM', 'reads LTC from any flow', '[data-stc-rx="1"]'),
   e('m752c-b', 'M752C-B', 'CSD-5300N', 'DESK-TOP DIGITAL', 'DIGITAL', 'the beige desk-top box'),
   e('m752c-s', 'M752C-S', 'CSD-5300', 'SYSTEM DRIVER', 'SYSTEM', 'the clock system driver'),
   e('m752g-a', 'M752G', 'SPG-120N', 'SYNC PULSE GEN', 'SYSTEM', 'the sync pulse generator, three modules'),

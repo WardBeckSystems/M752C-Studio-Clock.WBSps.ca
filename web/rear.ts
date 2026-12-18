@@ -30,7 +30,7 @@
  */
 
 import { ltc } from '../../LTC.WBSps.ca/web/ltc';
-import { cityOf, wall } from './zone';
+import { cityOf, wall, type Wall } from './zone';
 
 /** The back of one clock: the generator's flow on the red terminal ('' = none), the ground, the six DIP switches
  *  (true = to the right), the manual shift (minutes) and MANUAL SET. */
@@ -109,6 +109,28 @@ export function ltcDayMs(id: string, now = Date.now()): number | null {
   if (!s) return null;
   return (((now + s.shift * 1000) % 86_400_000) + 86_400_000) % 86_400_000;
 }
+
+/**
+ * LTC IN of every clock (user, 2026-12-17: "reduce the LTC readers to as needed", "if it's a clock it should be able to
+ * receive", "cheap WITH the capability to patch to it", "more computer", "all clock modules have it"): a clock runs on
+ * this computer's clock, which costs nothing, until it is patched to a running timecode. Patched, it takes that
+ * generator's time (its offset from this clock), not a decoded signal: no reader, no CPU. The wall clocks patch the
+ * same leads on their back.
+ */
+export function clockWall(id: string, zone: string, now = Date.now()): Wall {
+  const lt = ltcDayMs(id, now);
+  if (lt === null) return wall(zone, now);
+  return { h: Math.floor(lt / 3_600_000), m: Math.floor(lt / 60_000) % 60, s: Math.floor(lt / 1000) % 60, ms: lt % 1000, name: sourceOf(id)!.rate };
+}
+/** Patches clock `id` to the next running timecode, then back to COMPUTER. */
+export function patchNext(id: string): void {
+  const l = leadsOf(id), ids = ['', ...sources().map((s) => s.id)];
+  const src = ids[(ids.indexOf(sourceOf(id)?.id ?? '') + 1) % ids.length]!;
+  l.src = src; l.black = !!src; l.dips[3] = false;
+  keep(id, l);
+}
+/** What clock `id` runs on, for its LTC IN key: the timecode's name, or COMPUTER. */
+export const patchName = (id: string): string => sourceOf(id)?.label ?? 'COMPUTER';
 
 /** Gives the manual shift of clock `id` in ms (CW / CCW), for its internal time. */
 export const shiftMs = (id: string) => leadsOf(id).shift * 60_000;

@@ -8,6 +8,7 @@
  * Why a separate file: one face, one file.
  */
 
+import { clockWall } from './rear';
 import { maskingTape, tapeStore } from '../../src/modules/masking-tape';
 import { cityOf, wall, zoneOf } from './zone';
 
@@ -68,7 +69,7 @@ const shown = new WeakMap<Element, string>();
 /** Draws the digits and AM / PM of every display in `root`. Why: index.ts calls it each frame. */
 export function paintDtd(root: Element, now = Date.now()): void {
   root.querySelectorAll<HTMLElement>('.stc-dtd-row').forEach((mod) => {
-    const id = mod.dataset.dtd!, w = wall(zoneOf(id, DTD_ROWS.find((r) => r[0] === id)?.[1]), now);
+    const id = mod.dataset.dtd!, w = clockWall('m752c-v', zoneOf(id, DTD_ROWS.find((r) => r[0] === id)?.[1]), now);
     const h12 = w.h % 12 || 12;
     const d = `${h12 < 10 ? ' ' : String(h12)[0]}${h12 % 10}${String(w.m).padStart(2, '0')}${String(w.s).padStart(2, '0')}`;
     const key = `${d}|${w.h >= 12}`;

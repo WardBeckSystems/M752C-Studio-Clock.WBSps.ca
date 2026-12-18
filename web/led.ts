@@ -6,6 +6,7 @@
  * Why a separate file: one face, one file (module-folders). index.ts puts it in the LEITCH CLOCKS bucket.
  */
 
+import { clockWall } from './rear';
 import { wall, zoneOf, type Wall } from './zone';
 
 /** The id of this face (its zone is kept under it). */
@@ -52,7 +53,7 @@ const shown = new WeakMap<Element, { s: number; d: string; zone: string }>();
 /** Draws the ring and the digits of every LED face in `root`. Why: index.ts calls it each frame. */
 export function paintLed(root: Element, now = Date.now()): void {
   root.querySelectorAll<SVGSVGElement>('.stc-led svg').forEach((svg) => {
-    const w: Wall = wall(zoneOf(LED_ID), now);
+    const w: Wall = clockWall(LED_ID, zoneOf(LED_ID), now);
     const d = [w.h, w.m, w.s].map((v) => String(v).padStart(2, '0')).join('');
     const was = shown.get(svg);
     if (was && was.s === w.s && was.d === d && was.zone === w.name) return;

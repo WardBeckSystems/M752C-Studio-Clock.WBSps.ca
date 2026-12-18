@@ -99,7 +99,7 @@ export function spgHtml(): string {
 let shownKey = '';
 /** Lights the lamps from the readers of `root`: locked → PRES CLR SCH LCKD, else INT REF. Why: index.ts calls it each frame. */
 export function paintSpg(root: Element): void {
-  const locked = !!root.querySelector('[data-stc-lock].lit');
+  const locked = !!root.querySelector('.stc-patch.on'); // a clock patched to timecode (its LTC IN)
   const key = String(locked);
   if (key === shownKey && root.querySelector('.stc-spg-led.lit')) return;
   shownKey = key;

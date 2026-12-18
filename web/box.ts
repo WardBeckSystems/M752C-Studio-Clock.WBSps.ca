@@ -12,6 +12,7 @@
  * is full at nine).
  */
 
+import { clockWall } from './rear';
 import { digit, SEGS, LED_ID } from './led';
 import { wall, zoneOf } from './zone';
 
@@ -92,7 +93,7 @@ const shown = new WeakMap<Element, string>();
 /** Draws the digits of every box in `root`, in the LED clock's zone. Why: index.ts calls it each frame. */
 export function paintBox(root: Element, now = Date.now()): void {
   root.querySelectorAll<HTMLElement>('.stc-box').forEach((box) => {
-    const w = wall(zoneOf(LED_ID), now);
+    const w = clockWall(box.closest<HTMLElement>('.stc-mod')?.dataset.stc ?? 'm752c-b', zoneOf(LED_ID), now);
     const d = [w.h, w.m, w.s].map((v) => String(v).padStart(2, '0')).join('');
     if (shown.get(box) === d) return;
     shown.set(box, d);

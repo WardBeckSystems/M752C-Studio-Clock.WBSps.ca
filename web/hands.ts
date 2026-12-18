@@ -17,6 +17,7 @@
  * Why a separate file: two faces share one dial.
  */
 
+import { clockWall } from './rear';
 import { wall } from './zone';
 
 /** The sizes of one dial: the radius of the face, of the numbers, of the hands. */
@@ -173,7 +174,7 @@ export function toggleSmooth(id: string): void {
 /** Turns the hands of every dial in `root` (the faces carry data-stc-dial with their zone's face id). Each frame: smooth. */
 export function paintHands(root: Element, zoneOfFace: (id: string) => string, now = Date.now()): void {
   root.querySelectorAll<SVGSVGElement>('svg[data-stc-dial]').forEach((svg) => {
-    const w = wall(zoneOfFace(svg.dataset.stcDial!), now);
+    const w = clockWall(svg.closest<HTMLElement>('.stc-mod')?.dataset.stc ?? svg.dataset.stcDial!, zoneOfFace(svg.dataset.stcDial!), now);
     // STEP: the second hand jumps to each second and rests (a slave clock on its pulse); SMOOTH: it sweeps.
     const sec = smooth(svg.dataset.stcDial!) ? w.s + w.ms / 1000 : w.s;
     const at = drive(svg, (w.h % 12) * 3600 + w.m * 60 + sec, sec, performance.now());

@@ -5,11 +5,10 @@
  * 1 RU front turned on end: a black plate, LEITCH, the black glass held by four screws, the six red digits stacked in
  * pairs HH / MM / SS with a single round red LED between the pairs, DTD-5200V / DIGITAL TIME DISPLAY.
  *
- * TIMECODE IN is the timecode that receiver 1 (M752R-1) reads from the Tap. With no timecode in, the digits show
- * dashes, as the display itself does. The timecode runs on between the Tap's replies.
+ * TIMECODE IN is its LTC IN (rear.ts clockWall): a running timecode patched to it, else this computer's clock.
  *
  * A touch on the front turns the display round: the back, the black plate of the photo, MADE IN CANADA, the green
- * TIMECODE IN terminal (what receiver 1 reads), the red DIP switches, the PARALLEL BCD OUTPUT window. A touch on a
+ * TIMECODE IN terminal (what is patched to its LTC IN), the red DIP switches, the PARALLEL BCD OUTPUT window. A touch on a
  * switch moves it; a touch elsewhere on the back turns it to the front again. The switches work:
  *   1 HR 2 HR 4 HR 8 HR 16 HR 30 MIN   the OFFSET added to the timecode (their sum)
  *   UP=MINUS                           the offset taken away
@@ -21,7 +20,10 @@
  * Why a separate file: one face, one file. Used by: index.ts.
  */
 
-import { ltc, readerOf, daySecOf, RATES, type Rate } from '../../LTC.WBSps.ca/web/ltc';
+import { clockWall, patchName } from './rear';
+
+/** The face id of the M752C-H (its LTC IN). */
+const ID = 'm752c-h';
 
 /** The seven segments of a digit 60 × 88 (the M752C-V's drawing), leaning 6°. */
 const SEG: Record<string, string> = {
@@ -66,8 +68,7 @@ function front(): string {
 
 /** The back: the plate of the photo, the terminal, the switches, the BCD window. */
 function back(): string {
-  const src = readerOf(ltc.state, 0);
-  const tcIn = !ltc.online ? 'NO TAP' : src?.label || src?.source || 'NOTHING';
+  const tcIn = patchName(ID);
   const dips = DIPS.map((name, i) => {
     const y = 132 + i * 19, up = st.dips[i];
     return `<g data-dtdv-dip="${i}" class="stc-dtdv-dip" role="button" tabindex="0" aria-pressed="${up}"><title>${name}: touch to switch</title>
@@ -100,7 +101,7 @@ const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&l
 
 /** Gives the HTML of the M752C-H module. */
 export function dtd5200vHtml(): string {
-  return `<section class="wbs-mod stc-mod stc-dtdv${st.dips[DIM] ? ' stc-dtdv-dim' : ''}" data-stc="m752c-h" aria-label="M752C-H vertical digital time display" title="M752C-H: the digital time display stood on end. TIMECODE IN: receiver 1. Touch it to turn it round (the switches on its back)">
+  return `<section class="wbs-mod stc-mod stc-dtdv${st.dips[DIM] ? ' stc-dtdv-dim' : ''}" data-stc="m752c-h" aria-label="M752C-H vertical digital time display" title="M752C-H: the digital time display stood on end. TIMECODE IN: its LTC IN key. Touch it to turn it round (the switches on its back)">
     <div class="wbs-mod-top"><span>WBS</span><i class="wbs-screw"></i><span data-homage="DTD-5200V">M752C-H</span></div>
     <div class="stc-well"><svg viewBox="0 0 120 440" role="img" aria-label="${st.back ? 'The back: the switches' : 'Digital time display'}" data-dtdv="1">
       <defs>
@@ -137,23 +138,11 @@ function redraw(mod: Element | null): void {
   shown.delete(mod);
 }
 
-/** The last word of receiver 1 and when it came (the timecode runs on between the replies). */
-let anchor: { rate: Rate; sec: number; at: number } | null = null;
-let stamp = -1;
 
 /** Gives the six characters the display shows now: HHMMSS, the date, or dashes with no timecode in. */
 function text(now: number): string {
-  if (ltc.stamp !== stamp) {
-    stamp = ltc.stamp;
-    const r = readerOf(ltc.state, 0);
-    const rate = RATES.find((x) => x.name === r?.rate);
-    if (r?.locked && rate && r.tc) {
-      const sec = daySecOf(rate, r.tc), t = performance.now();
-      const guess = anchor && anchor.rate === rate ? anchor.sec + (t - anchor.at) / 1000 : NaN;
-      if (!(Math.abs(guess - sec) < (2 * rate.den) / rate.num)) anchor = { rate, sec, at: t };
-    } else anchor = null;
-  }
-  if (!anchor) return '------';
+  // its LTC IN: the patched timecode, else this computer's clock (no reader: user, 2026-12-17 "more computer")
+  const w = clockWall(ID, 'local', now), base = w.h * 3600 + w.m * 60 + w.s;
   const d = st.dips;
   if (d[DATE]) {
     const t = new Date(now), p = (n: number) => String(n).padStart(2, '0');
@@ -161,7 +150,7 @@ function text(now: number): string {
     return d[H12] ? `${day}${m}${y}` : `${m}${day}${y}`;
   }
   const off = ([1, 2, 4, 8, 16].reduce((s, h, i) => s + (d[i] ? h : 0), 0) + (d[MIN30] ? 0.5 : 0)) * 3600 * (d[MINUS] ? -1 : 1);
-  const sec = Math.floor((((anchor.sec + (performance.now() - anchor.at) / 1000 + off) % 86400) + 86400) % 86400);
+  const sec = Math.floor((((base + off) % 86400) + 86400) % 86400);
   let h = Math.floor(sec / 3600);
   const m = Math.floor(sec / 60) % 60, s = sec % 60;
   if (d[H12]) h = h % 12 || 12;

@@ -3,12 +3,13 @@
  * M752C-S, the clock system driver (user, 2026-12-17: "I would like another", their drawing and photo of the Leitch
  * CSD-5300 Clock System Driver front panel): an open module 4 wide, the 1 RU blue panel lying in it. Live:
  *   HH MM SS            the LED clock's time (its zone, zone.ts)
- *   EXTERNAL REFERENCE  lit while a reader of the bucket locks to timecode
+ *   EXTERNAL REFERENCE  lit while a clock of the bucket is patched to timecode (its LTC IN)
  *   IMPULSE CLOCK CORRECTION MODE   lit while a clock's hands catch up (hands.ts: homing, slewing, winding)
  *
  * Why a separate file: one face, one file. index.ts puts it in bucket 2 after the desk-top clock.
  */
 
+import { clockWall } from './rear';
 import { digit, SEGS, LED_ID } from './led';
 import { wall, zoneOf } from './zone';
 
@@ -21,7 +22,7 @@ const screw = (x: number, y: number, a: number) =>
 /** Gives the HTML of the M752C-S module. */
 export function driverHtml(): string {
   const digits = DIG_X.map((x, n) => `<g transform="translate(${x} 78) skewX(-6)">${digit(0, n)}</g>`).join('');
-  return `<section class="wbs-mod stc-mod stc-driver" data-rack-units="4" style="--rack-units:4" data-stc="m752c-s" aria-label="M752C-S clock system driver" title="M752C-S: the clock system driver; EXTERNAL REFERENCE lights while a reader locks, CORRECTION MODE while a clock's hands catch up">
+  return `<section class="wbs-mod stc-mod stc-driver" data-rack-units="4" style="--rack-units:4" data-stc="m752c-s" aria-label="M752C-S clock system driver" title="M752C-S: the clock system driver; EXTERNAL REFERENCE lights while a clock is patched to timecode, CORRECTION MODE while a clock's hands catch up">
     <div class="wbs-mod-top"><span>WBS</span><i class="wbs-screw"></i><span data-homage="CSD-5300">M752C-S</span></div>
     <div class="stc-well stc-driver-well"><svg viewBox="0 0 960 156" role="img" aria-label="Clock system driver front panel">
       <defs>
@@ -58,9 +59,9 @@ const shown = new WeakMap<Element, string>();
 /** Draws the digits and the two lamps of every panel in `root`. Why: index.ts calls it each frame. */
 export function paintDriver(root: Element, now = Date.now()): void {
   root.querySelectorAll<HTMLElement>('.stc-driver').forEach((mod) => {
-    const w = wall(zoneOf(LED_ID), now);
+    const w = clockWall(mod.dataset.stc ?? 'm752c-s', zoneOf(LED_ID), now);
     const d = [w.h, w.m, w.s].map((v) => String(v).padStart(2, '0')).join('');
-    const ref = !!root.querySelector('[data-stc-lock].lit');
+    const ref = !!root.querySelector('.stc-patch.on');
     const fix = [...root.querySelectorAll('[data-stc-status]')].some((s) => s.textContent?.endsWith('...'));
     const key = `${d}|${ref}|${fix}`;
     if (shown.get(mod) === key) return;

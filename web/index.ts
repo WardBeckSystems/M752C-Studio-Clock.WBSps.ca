@@ -46,7 +46,7 @@ import { dtd5200vHtml, dtd5200vTouch, paintDtd5200v } from './dtd5200v';
 /** How many 14-inch wall clocks: one in bucket 3, then two buckets of three. */
 const WALLS = 7;
 import { paintHands, toggleMotor, toggleSmooth } from './hands';
-import { readerHtml, paintReaders, runReaders } from './reader';
+import { patchName, patchNext } from './rear';
 import { rearTouch } from './rear';
 import { nextZone, zoneOf } from './zone';
 
@@ -59,7 +59,7 @@ function clockHtml(c: ClockEntry): string {
   const w = /^m752c-w(\d*)$/.exec(c.key);
   if (w) return wall14Html(+(w[1] || 1));
   const one: Record<string, () => string> = {
-    'm752r-1': () => readerHtml(0), 'm752c-l': ledHtml, 'm752c-d': deskHtml, 'm752c-a': analogHtml, 'm752r-2': () => readerHtml(1),
+    'm752c-l': ledHtml, 'm752c-d': deskHtml, 'm752c-a': analogHtml,
     'm752c-b': boxHtml, 'm752c-s': driverHtml, 'm752g-a': spgHtml, 'm752c-u': () => udcHtml('white'), 'm752c-ub': () => udcHtml('black'),
     'm752c-v': dtdHtml, 'm752c-h': dtd5200vHtml, 'm752c-t': apk4483Html, 'm752c-p': () => parliamentHtml() + parliamentMathHtml(),
   };
@@ -106,6 +106,9 @@ export class ClocksView {
       // a masking tape (the time displays'): write on it
       const tape = t.closest<HTMLElement>('.mtape[data-mtape]');
       if (tape) { editTape(tape, dtdTapes, () => this.render(), 12); return; }
+      // LTC IN: COMPUTER, or the next running timecode
+      const pk = t.closest<HTMLElement>('[data-stc-patch]');
+      if (pk) { patchNext(pk.dataset.stcPatch!); paintPatches(this.el); return; }
       const z = t.closest<SVGElement>('[data-stc-zone]');
       if (z) { nextZone(z.dataset.stcZone!, z.dataset.stcZoneDefault); if (z.closest('.stc-dtd')) this.render(); return; }
       // the status line under a clock (1-MOTOR / 3-MOTOR …) is its motor key; the dial itself is not labelled
@@ -153,8 +156,9 @@ export class ClocksView {
   private render(): void {
     if (tapeBusy(this.el)) return; // a tape is being written on: not under the pen
     this.stamp = -1;
-    if (SOLO) { patchRack(this.el, `<div class="wbs-bay stc-bay">${clockHtml(SOLO)}</div>`); this.paint(); return; }
-    patchRack(this.el, `<div class="wbs-bay stc-bay">${readerHtml(0)}${ledHtml()}${deskHtml()}${analogHtml()}${readerHtml(1)}${boxHtml()}${driverHtml()}${spgHtml()}${udcHtml('white')}${udcHtml('black')}${dtdHtml()}${dtd5200vHtml()}${Array.from({ length: WALLS }, (_, i) => wall14Html(i + 1)).join('')}${apk4483Html()}${parliamentHtml()}${parliamentMathHtml()}</div>`);
+    if (SOLO) { patchRack(this.el, `<div class="wbs-bay stc-bay">${clockHtml(SOLO)}</div>`); addPatches(this.el); this.paint(); return; }
+    patchRack(this.el, `<div class="wbs-bay stc-bay">${ledHtml()}${deskHtml()}${analogHtml()}${boxHtml()}${driverHtml()}${spgHtml()}${udcHtml('white')}${udcHtml('black')}${dtdHtml()}${dtd5200vHtml()}${Array.from({ length: WALLS }, (_, i) => wall14Html(i + 1)).join('')}${apk4483Html()}${parliamentHtml()}${parliamentMathHtml()}</div>`);
+    addPatches(this.el);
     this.paint();
   }
 
@@ -174,10 +178,38 @@ export class ClocksView {
     paintApk4483(this.el, now);
     paintParliament(this.el, now);
     paintHands(this.el, zoneOf, now);
-    if (ltc.stamp !== this.stamp) { this.stamp = ltc.stamp; paintReaders(this.el); }
-    runReaders(this.el);
+    if (ltc.stamp !== this.stamp) { this.stamp = ltc.stamp; paintPatches(this.el); }
   }
 }
 
 /** A touch the timer (M752C-T), the prototype (M752C-P) or the vertical display (M752C-H) takes. */
 const apkTouchOr = (t: Element, e: Event) => apk4483Touch(t, e) || parliamentTouch(t) || dtd5200vTouch(t);
+
+/**
+ * The clocks that tell the time of day: each has an LTC IN key under its face (user, 2026-12-17: "all clock modules
+ * have it"). COMPUTER until it is patched; a touch steps to the next running timecode (rear.ts patchNext). The timers
+ * and the metric clock run on their own.
+ */
+const TELLS_TIME = /^m752c-(l|d|a|b|s|u|ub|v|h|w\d*)$/;
+/** Puts the LTC IN key on each clock in `root` that has none (after a draw). */
+function addPatches(root: Element): void {
+  root.querySelectorAll<HTMLElement>('.stc-mod[data-stc]').forEach((m) => {
+    const id = m.dataset.stc!;
+    if (!TELLS_TIME.test(id) || m.querySelector('[data-stc-patch]')) return;
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'wbs-key stc-patch';
+    b.dataset.stcPatch = id;
+    b.title = 'LTC IN: this computer\'s clock, or a running timecode patched to it (touch: the next)';
+    (m.querySelector('.wbs-mod-does') ?? m).before(b);
+  });
+  paintPatches(root);
+}
+/** Writes what each clock runs on, on its LTC IN key; lit while patched to timecode. */
+function paintPatches(root: Element): void {
+  root.querySelectorAll<HTMLElement>('[data-stc-patch]').forEach((b) => {
+    const name = patchName(b.dataset.stcPatch!), t = `LTC IN · ${name}`, on = name !== 'COMPUTER';
+    if (b.textContent !== t) b.textContent = t;
+    if (b.classList.contains('on') !== on) { b.classList.toggle('on', on); b.classList.toggle('active', on); b.setAttribute('aria-pressed', String(on)); }
+  });
+}
