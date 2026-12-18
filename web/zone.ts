@@ -8,18 +8,20 @@
  */
 
 /** The zones a face steps through: this computer's own first, then UTC and the broadcast centres. */
-export const ZONES = ['local', 'UTC', 'America/New_York', 'America/Chicago', 'America/Denver', 'America/Los_Angeles', 'America/Halifax', 'America/St_Johns', 'Europe/London', 'Europe/Paris', 'Asia/Tokyo', 'Australia/Sydney'];
+export const ZONES = ['local', 'UTC', 'America/Toronto', 'America/New_York', 'America/Chicago', 'America/Denver', 'America/Los_Angeles', 'America/Halifax', 'America/St_Johns', 'America/Sao_Paulo', 'Europe/London', 'Europe/Paris', 'Europe/Berlin', 'Europe/Moscow', 'Africa/Johannesburg', 'Asia/Dubai', 'Asia/Kolkata', 'Asia/Singapore', 'Asia/Hong_Kong', 'Asia/Shanghai', 'Asia/Tokyo', 'Australia/Sydney'];
+/** Gives the city a zone is named for, as written on a tape: NEW YORK, HONG KONG; LOCAL, UTC. */
+export const cityOf = (z: string): string => (z === 'local' ? 'LOCAL' : z === 'UTC' ? 'UTC' : (z.split('/').pop() ?? z).replace(/_/g, ' ').toUpperCase());
 
 /** The key in localStorage of the zone of face `id`. Why: each face keeps its zone for the next visit. */
 const keyOf = (id: string) => `xtm.clock.${id}.zone`;
-/** Gives the zone of face `id` (local until one is picked). */
-export function zoneOf(id: string): string {
+/** Gives the zone of face `id` (`dflt`, local unless said, until one is picked). */
+export function zoneOf(id: string, dflt = 'local'): string {
   try { const z = localStorage.getItem(keyOf(id)); if (z && ZONES.includes(z)) return z; } catch { /* storage blocked */ }
-  return 'local';
+  return dflt;
 }
 /** Steps face `id` to the next zone and keeps it. Why: the touch on the zone name. */
-export function nextZone(id: string): string {
-  const z = ZONES[(ZONES.indexOf(zoneOf(id)) + 1) % ZONES.length]!;
+export function nextZone(id: string, dflt = 'local'): string {
+  const z = ZONES[(ZONES.indexOf(zoneOf(id, dflt)) + 1) % ZONES.length]!;
   try { localStorage.setItem(keyOf(id), z); } catch { /* storage blocked */ }
   offsets.delete(z);
   return z;

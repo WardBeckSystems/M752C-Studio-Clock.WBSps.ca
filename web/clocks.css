@@ -141,6 +141,12 @@
 .stc-udc-black .stc-udc-brand { fill: #eceae6; }
 
 /* M752C-T: the digital time display (dtd.ts, the user's drawing of the DTD-5200) */
+.stc-dtd-well { display: flex; flex-direction: column; justify-content: center; gap: 6px; padding: 0 4px; }
+.stc-dtd-row { position: relative; }
+.stc-dtd-row svg { display: block; width: 100%; height: auto; filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.7)); }
+.stc-dtd-win { cursor: pointer; }
+/* the tape on the blank of the panel, between the LEITCH badge and the screws of the window */
+.stc-dtd-row .stc-dtd-tape { position: absolute; left: 11%; top: 50%; width: 17%; height: 46%; padding: 1px 6px; transform: translateY(-50%) rotate(-1.5deg); }
 .stc-dtd-badge { font: 800 21px 'Helvetica Neue', Helvetica, Arial, sans-serif; letter-spacing: 4.2px; fill: #f2f7fa; text-anchor: middle; }
 .stc-dtd-digits polygon { fill: #821010; opacity: 0.45; }
 .stc-dtd-digits polygon.on { fill: #ff1e1e; opacity: 1; stroke: #ffb8b8; stroke-width: 1.2; }

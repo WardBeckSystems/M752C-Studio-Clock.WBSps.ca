@@ -30,6 +30,7 @@
  */
 
 import { ltc } from '../../LTC.WBSps.ca/web/ltc';
+import { cityOf, wall } from './zone';
 
 /** The back of one clock: the generator's flow on the red terminal ('' = none), the ground, the six DIP switches
  *  (true = to the right), the manual shift (minutes) and MANUAL SET. */
@@ -85,7 +86,8 @@ export function offsetName(s: Source): string {
 export function tapeOf(id: string, zone: string): string[] {
   const s = sourceOf(id), l = leadsOf(id);
   if (s) return [s.label, `${s.rate} · ${offsetName(s)}`];
-  return [l.dips[3] ? 'RUN ON SECONDARY' : 'INTERNAL', `${zone}${l.shift ? ` ${l.shift > 0 ? '+' : '−'}${Math.abs(l.shift)} MIN` : ''}`];
+  // on its own: the city of its zone, big, then what it runs on (user, 2026-12-17: "these should be major cities around the world")
+  return [cityOf(zone), `${l.dips[3] ? 'RUN ON SECONDARY' : 'INTERNAL'} · ${wall(zone).name}${l.shift ? ` ${l.shift > 0 ? '+' : '−'}${Math.abs(l.shift)} MIN` : ''}`];
 }
 
 /** Draws a strip of masking tape with lines of marker writing on it, centred at (x, y), turned `deg`. */

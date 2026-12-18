@@ -15,12 +15,11 @@
  * the case, glare on the glass (the user's drawing, 2026-12-17); as bright as GLOW, dark with GLOW off.
  * A touch on the case turns it to its back (rear.ts): the LTC terminals, MANUAL SET, the DIP switches, GLOW.
  * There are n of them (user, 2026-12-17: "the user should be able to have n clocks so make a few buckets of clocks"),
- * M752C-W 1 … n, each with its own leads; on its own each runs in the LED clock's zone.
+ * M752C-W 1 … n, each with its own leads; on its own each runs in its city's zone (New York … Sydney).
  *
  * Why a separate file: one face, one file.
  */
 
-import { LED_ID } from './led';
 import { wall, zoneOf } from './zone';
 import { rearHtml, isTurned, ltcDayMs, shiftMs, sweeps, glowOf, tapeOf, tape, warm } from './rear';
 
@@ -28,6 +27,10 @@ const C = 300;
 const pt = (deg: number, r: number) => [C + r * Math.sin((deg * Math.PI) / 180), C - r * Math.cos((deg * Math.PI) / 180)] as const;
 /** The id of wall clock `n` (1 … ). The first keeps the id it had before there were several. */
 export const wallId = (n: number) => (n === 1 ? 'm752c-w' : `m752c-w${n}`);
+/** The city each wall clock keeps on its own, W1 … W7: major cities round the world (user, 2026-12-17). */
+const CITIES = ['America/New_York', 'America/Los_Angeles', 'Europe/London', 'Europe/Paris', 'Asia/Dubai', 'Asia/Tokyo', 'Australia/Sydney'];
+/** Gives the zone of wall clock `id` on its own. */
+const zoneOfWall = (id: string) => zoneOf(id, CITIES[(+(/w(\d+)$/.exec(id)?.[1] ?? 1)) - 1] ?? 'local');
 
 /** Gives the HTML of M752C-W number `n`. */
 export function wall14Html(n = 1): string {
@@ -84,8 +87,8 @@ export function wall14Html(n = 1): string {
         <circle cx="${C}" cy="${C}" r="7" fill="#c8160e"/><circle cx="${C}" cy="${C}" r="3" fill="#7a0c07"/>
       </g>
       <ellipse cx="${C}" cy="${C - 165}" rx="200" ry="92" fill="url(#stcW14Glare${u})" clip-path="url(#stcW14Clip${u})" class="stc-w14-warm" pointer-events="none"/>
-      ${tape(C, 22, 300, tapeOf(id, zoneOf(LED_ID)), -1.5, 15)}
-    </svg>${rearHtml(id, zoneOf(LED_ID))}</div>
+      ${tape(C, 22, 300, tapeOf(id, zoneOfWall(id)), -1.5, 15)}
+    </svg>${rearHtml(id, zoneOfWall(id))}</div>
     <div class="wbs-mod-does">14-inch Wall Clock · LTC IN</div>
   </section>`;
 }
@@ -98,7 +101,7 @@ export function paintWall14(root: Element, now = Date.now()): void {
     const id = mod.dataset.stc!;
     // on the LTC of its leads (rear.ts), else on its own in the LED clock's zone, moved by CW / CCW
     const lt = ltcDayMs(id, now);
-    const w = lt === null ? wall(zoneOf(LED_ID), now + shiftMs(id)) : { h: Math.floor(lt / 3_600_000), m: Math.floor(lt / 60_000) % 60, s: Math.floor(lt / 1000) % 60, ms: lt % 1000 };
+    const w = lt === null ? wall(zoneOfWall(id), now + shiftMs(id)) : { h: Math.floor(lt / 3_600_000), m: Math.floor(lt / 60_000) % 60, s: Math.floor(lt / 1000) % 60, ms: lt % 1000 };
     const sweep = sweeps(id), g = glowOf(id), hot = warm(id);
     const look = `${g.colour}/${g.level}/${lt !== null}/${hot}`;
     if (mod.dataset.look !== look) {

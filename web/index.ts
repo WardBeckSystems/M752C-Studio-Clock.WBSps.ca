@@ -36,7 +36,8 @@ import { boxHtml, paintBox, wireBox } from './box';
 import { driverHtml, paintDriver } from './driver';
 import { spgHtml, paintSpg } from './spg';
 import { udcHtml, paintUdc } from './udc';
-import { dtdHtml, paintDtd } from './dtd';
+import { dtdHtml, dtdTapes, paintDtd } from './dtd';
+import { editTape, tapeBusy } from '../../src/modules/masking-tape';
 import { wall14Html, paintWall14 } from './wall14';
 import { apk4483Html, apk4483Touch, paintApk4483 } from './apk4483';
 import { parliamentHtml, parliamentTouch, paintParliament } from './parliament';
@@ -102,8 +103,11 @@ export class ClocksView {
       if (rearTouch(t)) { this.render(); return; }
       // the timer and the prototype: their keys (and the timer's dial) draw themselves next frame
       if (apkTouchOr(t, e)) return;
+      // a masking tape (the time displays'): write on it
+      const tape = t.closest<HTMLElement>('.mtape[data-mtape]');
+      if (tape) { editTape(tape, dtdTapes, () => this.render(), 12); return; }
       const z = t.closest<SVGElement>('[data-stc-zone]');
-      if (z) { nextZone(z.dataset.stcZone!); return; }
+      if (z) { nextZone(z.dataset.stcZone!, z.dataset.stcZoneDefault); if (z.closest('.stc-dtd')) this.render(); return; }
       // the status line under a clock (1-MOTOR / 3-MOTOR …) is its motor key; the dial itself is not labelled
       const st = t.closest('[data-stc-status]');
       const dial = st ? st.closest('.stc-mod')?.querySelector<SVGSVGElement>('svg[data-stc-dial]') : t.closest<SVGSVGElement>('svg[data-stc-dial]');
@@ -147,6 +151,7 @@ export class ClocksView {
 
   /** Draws the five modules again (only the ones that changed). Why: the readers' picks change with the Tap. */
   private render(): void {
+    if (tapeBusy(this.el)) return; // a tape is being written on: not under the pen
     this.stamp = -1;
     if (SOLO) { patchRack(this.el, `<div class="wbs-bay stc-bay">${clockHtml(SOLO)}</div>`); this.paint(); return; }
     patchRack(this.el, `<div class="wbs-bay stc-bay">${readerHtml(0)}${ledHtml()}${deskHtml()}${analogHtml()}${readerHtml(1)}${boxHtml()}${driverHtml()}${spgHtml()}${udcHtml('white')}${udcHtml('black')}${dtdHtml()}${dtd5200vHtml()}${Array.from({ length: WALLS }, (_, i) => wall14Html(i + 1)).join('')}${apk4483Html()}${parliamentHtml()}</div>`);
