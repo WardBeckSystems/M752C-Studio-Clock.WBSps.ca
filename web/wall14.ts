@@ -11,6 +11,8 @@
  * by the timecode on its lead and as bright as its GLOW trimmer says (rear.ts), and the red LED at six o'clock:
  * FREE RUN, lit while it runs on its own, whatever put it there (user, 2026-12-17), dark on LTC. A strip of masking tape on the case names what it runs on: the SDP of its timecode, or its zone.
  *
+ * DIP 6 (WARM GLOW, on the back) lights the dial warm instead: amber from behind, a cream ring, the glow bleeding onto
+ * the case, glare on the glass (the user's drawing, 2026-12-17); as bright as GLOW, dark with GLOW off.
  * A touch on the case turns it to its back (rear.ts): the LTC terminals, MANUAL SET, the DIP switches, GLOW.
  * There are n of them (user, 2026-12-17: "the user should be able to have n clocks so make a few buckets of clocks"),
  * M752C-W 1 … n, each with its own leads; on its own each runs in the LED clock's zone.
@@ -20,7 +22,7 @@
 
 import { LED_ID } from './led';
 import { wall, zoneOf } from './zone';
-import { rearHtml, isTurned, ltcDayMs, shiftMs, sweeps, glowOf, tapeOf, tape } from './rear';
+import { rearHtml, isTurned, ltcDayMs, shiftMs, sweeps, glowOf, tapeOf, tape, warm } from './rear';
 
 const C = 300;
 const pt = (deg: number, r: number) => [C + r * Math.sin((deg * Math.PI) / 180), C - r * Math.cos((deg * Math.PI) / 180)] as const;
@@ -52,6 +54,11 @@ export function wall14Html(n = 1): string {
         <radialGradient id="stcW14Glow${u}" cx="50%" cy="46%" r="52%"><stop offset="76%" class="stc-glow-stop" stop-opacity="0"/><stop offset="90%" class="stc-glow-stop" stop-opacity="0.32"/><stop offset="97%" class="stc-glow-stop" stop-opacity="0.72"/><stop offset="100%" class="stc-glow-stop" stop-opacity="0.95"/></radialGradient>
         <linearGradient id="stcW14Top${u}" x1="50%" y1="0%" x2="50%" y2="100%"><stop offset="0%" class="stc-glow-stop" stop-opacity="0.65"/><stop offset="35%" class="stc-glow-stop" stop-opacity="0.18"/><stop offset="100%" class="stc-glow-stop" stop-opacity="0"/></linearGradient>
         <radialGradient id="stcW14Led${u}"><stop offset="0%" stop-color="#ff4d5a" stop-opacity="0.95"/><stop offset="35%" stop-color="#ff1a2c" stop-opacity="0.55"/><stop offset="100%" stop-color="#ff0018" stop-opacity="0"/></radialGradient>
+        <radialGradient id="stcW14Warm${u}" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#fff0a6"/><stop offset="58%" stop-color="#ffe07a"/><stop offset="84%" stop-color="#ffc233"/><stop offset="96%" stop-color="#ff9d00"/><stop offset="100%" stop-color="#d97706"/></radialGradient>
+        <radialGradient id="stcW14Vig${u}" cx="50%" cy="46%" r="50%"><stop offset="70%" stop-color="#fff" stop-opacity="0"/><stop offset="94%" stop-color="#8a4b00" stop-opacity="0.18"/><stop offset="100%" stop-color="#422000" stop-opacity="0.35"/></radialGradient>
+        <radialGradient id="stcW14Ring${u}" cx="50%" cy="50%" r="50%"><stop offset="82%" stop-color="#f2e6c9"/><stop offset="90%" stop-color="#dcd2bd"/><stop offset="97%" stop-color="#9c9586"/><stop offset="100%" stop-color="#4a463e"/></radialGradient>
+        <radialGradient id="stcW14Bleed${u}" cx="50%" cy="48%" r="48%"><stop offset="55%" stop-color="#ffbb33" stop-opacity="0.18"/><stop offset="78%" stop-color="#d48817" stop-opacity="0.06"/><stop offset="100%" stop-color="#000" stop-opacity="0"/></radialGradient>
+        <linearGradient id="stcW14Glare${u}" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#fff" stop-opacity="0.35"/><stop offset="40%" stop-color="#fff" stop-opacity="0.05"/><stop offset="100%" stop-color="#fff" stop-opacity="0"/></linearGradient>
         <clipPath id="stcW14Clip${u}"><circle cx="${C}" cy="${C}" r="254"/></clipPath>
         <filter id="stcW14Sh${u}" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="6" dy="9" stdDeviation="4" flood-opacity="0.35"/></filter>
         <filter id="stcW14Halo${u}" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="9"/></filter>
@@ -59,9 +66,11 @@ export function wall14Html(n = 1): string {
         <g id="stcW14Screw${u}"><circle r="6.4" fill="#8f9297" opacity="0.5"/><circle r="5.4" fill="url(#stcW14Head${u})" stroke="#555" stroke-width="0.6"/>
           <g transform="rotate(20)"><rect x="-3.1" y="-0.8" width="6.2" height="1.6" fill="#3a3c3f"/><rect x="-0.8" y="-3.1" width="1.6" height="6.2" fill="#3a3c3f"/></g></g></defs>
       <rect width="600" height="600" rx="6" fill="url(#stcW14Case${u})" data-stc-flip="${id}" class="stc-flip"><title>Touch the case: the back, with the LTC terminals</title></rect>
+      <circle cx="${C}" cy="${C}" r="300" fill="url(#stcW14Bleed${u})" class="stc-w14-warm"/>
       <circle cx="${C}" cy="${C}" r="272" class="stc-w14-halo" filter="url(#stcW14Halo${u})"/>
       <circle cx="${C}" cy="${C}" r="262" fill="#050505"/><circle cx="${C}" cy="${C}" r="254" fill="url(#stcW14Dial${u})"/>
       <g class="stc-w14-lit"><circle cx="${C}" cy="${C}" r="254" fill="url(#stcW14Lit${u})"/><circle cx="${C}" cy="${C}" r="254" fill="url(#stcW14Core${u})"/></g>
+      <g class="stc-w14-warm"><circle cx="${C}" cy="${C}" r="266" fill="#ffb833" opacity="0.22" filter="url(#stcW14Halo${u})"/><circle cx="${C}" cy="${C}" r="262" fill="url(#stcW14Ring${u})" stroke="#2a2722" stroke-width="3"/><circle cx="${C}" cy="${C}" r="256" fill="#e6be5c"/><circle cx="${C}" cy="${C}" r="252" fill="url(#stcW14Warm${u})"/><circle cx="${C}" cy="${C}" r="252" fill="url(#stcW14Vig${u})"/></g>
       <g clip-path="url(#stcW14Clip${u})" class="stc-w14-glow"><circle cx="${C}" cy="${C}" r="254" fill="url(#stcW14Glow${u})"/>
         <circle cx="${C}" cy="${C}" r="254" fill="none" stroke="url(#stcW14Top${u})" stroke-width="29"/>
         <circle cx="${C}" cy="${C}" r="252.5" fill="none" class="stc-glow-line" stroke-width="3"/></g>
@@ -74,6 +83,7 @@ export function wall14Html(n = 1): string {
         <polygon data-w14="s" points="-20,76 20,76 5,-228 -5,-228" fill="#ff2418"/>
         <circle cx="${C}" cy="${C}" r="7" fill="#c8160e"/><circle cx="${C}" cy="${C}" r="3" fill="#7a0c07"/>
       </g>
+      <ellipse cx="${C}" cy="${C - 165}" rx="200" ry="92" fill="url(#stcW14Glare${u})" clip-path="url(#stcW14Clip${u})" class="stc-w14-warm" pointer-events="none"/>
       ${tape(C, 22, 300, tapeOf(id, zoneOf(LED_ID)), -1.5, 15)}
     </svg>${rearHtml(id, zoneOf(LED_ID))}</div>
     <div class="wbs-mod-does">14-inch Wall Clock · LTC IN</div>
@@ -89,13 +99,14 @@ export function paintWall14(root: Element, now = Date.now()): void {
     // on the LTC of its leads (rear.ts), else on its own in the LED clock's zone, moved by CW / CCW
     const lt = ltcDayMs(id, now);
     const w = lt === null ? wall(zoneOf(LED_ID), now + shiftMs(id)) : { h: Math.floor(lt / 3_600_000), m: Math.floor(lt / 60_000) % 60, s: Math.floor(lt / 1000) % 60, ms: lt % 1000 };
-    const sweep = sweeps(id), g = glowOf(id);
-    const look = `${g.colour}/${g.level}/${lt !== null}`;
+    const sweep = sweeps(id), g = glowOf(id), hot = warm(id);
+    const look = `${g.colour}/${g.level}/${lt !== null}/${hot}`;
     if (mod.dataset.look !== look) {
       mod.dataset.look = look;
       mod.style.setProperty('--stc-glow', g.colour);
       mod.style.setProperty('--stc-glow-level', String(g.level));
       mod.classList.toggle('stc-on-ltc', lt !== null);
+      mod.classList.toggle('stc-warm', hot);
     }
     const key = sweep ? `${now}` : `${w.h}:${w.m}:${w.s}`;
     if (shown.get(mod) === key) return;

@@ -15,6 +15,8 @@
  *   MANUAL SET  lit while setting; CW / CCW then step the internal time a minute on or back (STANDALONE TIME ADJUSTMENT)
  *   DIP 4       RUN ON SECONDARY: the internal time, LTC or not
  *   DIP 5       SWEEP SECONDS: the second hand sweeps; else it steps
+ *   DIP 6       WARM GLOW: the dial lit warm from behind, amber as an old lamp (user, 2026-12-17: "add this warm glow to
+ *               the lights of the clock dip switches", their drawing of the lit dial); off, the cold light of the GLOW
  *   DIP 1-3     EBU, LINE, USE OFFSET: set and kept, as the drawing has them
  *   GLOW        the trimmer in the top lip: how bright the blue glow round the dial is, off and four steps (user,
  *               2026-12-17: "Leitch has a GLOW to them ... the user should be able to adjust the intensity in the panel
@@ -110,6 +112,8 @@ export function ltcDayMs(id: string, now = Date.now()): number | null {
 export const shiftMs = (id: string) => leadsOf(id).shift * 60_000;
 /** Tells if clock `id` sweeps its second hand (DIP 5). */
 export const sweeps = (id: string) => leadsOf(id).dips[4]!;
+/** Says whether clock `id` glows warm (DIP 6). */
+export const warm = (id: string) => leadsOf(id).dips[5]!;
 
 /** Tells if face `id` shows its back. */
 export const isTurned = (id: string) => turned.has(id);
@@ -219,7 +223,7 @@ export function rearHtml(id: string, zone = ''): string {
         <g text-anchor="end"><text x="-4" y="5">PRIMARY REF - TIME CODE</text><text x="-4" y="10.2">TIME CODE FORMAT - SMPTE</text><text x="-4" y="15.4">SECONDARY REF - INTERNAL</text><text x="-4" y="20.6">NORMAL</text><text x="-4" y="25.8">NORMAL</text><text x="-4" y="31">STEP SECONDS</text></g>
         <rect width="13" height="33" rx="0.5" fill="#b81d18" stroke="#5e0d0a" stroke-width="0.6"/>
         <g transform="translate(2 2)">${l.dips.map((r, i) => `<g data-stc-dip="${i}" class="stc-rear-dip" role="button" tabindex="0"><title>DIP ${i + 1}: touch to switch</title><rect x="-1" y="${i * 5 - 0.9}" width="11" height="5" fill="transparent"/><rect y="${i * 5}" width="9" height="3.2" fill="#470a08"/><rect x="${r ? 5 : 0.5}" y="${i * 5 + 0.4}" width="3.5" height="2.4" fill="#f0f1f2"/></g>`).join('')}</g>
-        <g><text x="17" y="5">EBU</text><text x="17" y="10.2">LINE</text><text x="17" y="15.4">USE OFFSET</text><text x="17" y="20.6">RUN ON SECONDARY</text><text x="17" y="25.8">SWEEP SECONDS</text></g>
+        <g><text x="17" y="5">EBU</text><text x="17" y="10.2">LINE</text><text x="17" y="15.4">USE OFFSET</text><text x="17" y="20.6">RUN ON SECONDARY</text><text x="17" y="25.8">SWEEP SECONDS</text><text x="17" y="31">WARM GLOW</text></g>
       </g>
       <g transform="translate(0 74)" text-anchor="middle"><text x="24" y="10" font-size="11.5" fill="#fff" letter-spacing="1.2">LEITCH</text>
         <text x="24" y="20" font-size="4.8" font-weight="normal" fill="#d4d7d9">MADE IN USA</text>
