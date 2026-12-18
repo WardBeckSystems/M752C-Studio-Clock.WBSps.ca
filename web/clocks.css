@@ -209,3 +209,6 @@
 .stc-parl-green { fill: #16a34a; }
 .stc-parl-red { fill: #c8232c; }
 .stc-parl-read { font-variant-numeric: tabular-nums; text-align: center; font-weight: 800; }
+
+/* a clock picked in the TIMING drop-up: lit a moment where it stands (index.ts xtm-pick) */
+.stc-mod.stc-picked, .stc-tcr.stc-picked { outline: 3px solid var(--accent-green, #3fb950); outline-offset: -3px; transition: outline-color 0.3s; }

@@ -47,6 +47,38 @@ import { readerHtml, paintReaders, runReaders } from './reader';
 import { rearTouch } from './rear';
 import { nextZone, zoneOf } from './zone';
 
+import { clockAt, takePick, type ClockEntry } from './clock-list';
+
+/** The clock alone at its own address (clock-list.ts), or undefined: every bucket. */
+const SOLO = clockAt(location.pathname, location.search);
+/** Gives the HTML of one clock (its pick), or '' for none. Why: a clock at its own address is drawn alone. */
+function clockHtml(c: ClockEntry): string {
+  const w = /^m752c-w(\d*)$/.exec(c.key);
+  if (w) return wall14Html(+(w[1] || 1));
+  const one: Record<string, () => string> = {
+    'm752r-1': () => readerHtml(0), 'm752c-l': ledHtml, 'm752c-d': deskHtml, 'm752c-a': analogHtml, 'm752r-2': () => readerHtml(1),
+    'm752c-b': boxHtml, 'm752c-s': driverHtml, 'm752g-a': spgHtml, 'm752c-u': () => udcHtml('white'), 'm752c-ub': () => udcHtml('black'),
+    'm752c-v': dtdHtml, 'm752c-t': apk4483Html, 'm752c-p': parliamentHtml,
+  };
+  return one[c.key]?.() ?? '';
+}
+
+/**
+ * Gives the bucket (0 …) that holds the module `sel` finds: the pieces of the bay go into buckets of ten units in turn,
+ * a piece that does not fit starting the next. Why: a pick key of the TIMING drop-up opens the bucket of its clock.
+ */
+function bucketOf(stage: HTMLElement, sel: string): number {
+  const target = stage.querySelector(sel);
+  let page = 0, used = 0;
+  for (const m of stage.querySelectorAll<HTMLElement>('.stc-bay > .wbs-mod')) {
+    const u = +(m.dataset.rackUnits ?? 1) || 1;
+    if (used + u > 10) { page++; used = 0; }
+    used += u;
+    if (m === target) return page;
+  }
+  return 0;
+}
+
 export class ClocksView {
   constructor(private el: HTMLElement) {}
 
@@ -77,6 +109,32 @@ export class ClocksView {
       else if (t.closest('.stc-analog')) toggleSmooth(dial.dataset.stcDial!);
     };
     this.el.addEventListener('click', touch);
+    // a clock's key in the TIMING drop-up: once its view is open, the bucket that holds it, the clock lit a moment
+    const pickNow = (field: string) => {
+      const c = clockAt(`/${field}`) ?? clockAt(`/${field.toUpperCase()}`);
+      // the view draws its clocks when it opens: wait for the module (at most 3 s), then its bucket
+      const sel = c?.sel ?? `[data-stc="${field}"]`;
+      let tries = 0;
+      const go = () => {
+        const m = this.el.querySelector<HTMLElement>(sel);
+        // until the view shows (its first opening sets its own address last), at most 3 s
+        if (!m || !this.el.getBoundingClientRect().width || !location.hash.startsWith('#clocks')) { if (++tries < 60) setTimeout(go, 50); return; }
+        const page = bucketOf(this.el, sel);
+        // #clocks[-n][+b=…]/<skin>: only the bucket number changes
+        const want = location.hash.replace(/^#clocks(?:-\d+)?/, `#clocks${page ? `-${page + 1}` : ''}`);
+        if (want.startsWith('#clocks') && location.hash !== want) location.hash = want;
+        m.classList.add('stc-picked');
+        setTimeout(() => m.classList.remove('stc-picked'), 2500);
+      };
+      setTimeout(go, 60);
+    };
+    window.addEventListener('xtm-pick', (e) => {
+      const d = (e as CustomEvent<{ view: string; field: string }>).detail;
+      if (d?.view === 'clocks') { takePick(); pickNow(d.field); }
+    });
+    // picked before this view had loaded: its bucket now
+    const first = takePick();
+    if (first) pickNow(first);
     this.el.addEventListener('keydown', (e) => { if ((e.key === 'Enter' || e.key === ' ') && (e.target as Element).closest('[data-stc-zone], [data-stc-motor-key], [data-stc-post], [data-stc-btn], [data-stc-dip]')) { e.preventDefault(); touch(e); } });
     shownFrames(this.el, () => this.paint());
     return this;
@@ -85,6 +143,7 @@ export class ClocksView {
   /** Draws the five modules again (only the ones that changed). Why: the readers' picks change with the Tap. */
   private render(): void {
     this.stamp = -1;
+    if (SOLO) { patchRack(this.el, `<div class="wbs-bay stc-bay">${clockHtml(SOLO)}</div>`); this.paint(); return; }
     patchRack(this.el, `<div class="wbs-bay stc-bay">${readerHtml(0)}${ledHtml()}${deskHtml()}${analogHtml()}${readerHtml(1)}${boxHtml()}${driverHtml()}${spgHtml()}${udcHtml('white')}${udcHtml('black')}${dtdHtml()}${Array.from({ length: WALLS }, (_, i) => wall14Html(i + 1)).join('')}${apk4483Html()}${parliamentHtml()}</div>`);
     this.paint();
   }
