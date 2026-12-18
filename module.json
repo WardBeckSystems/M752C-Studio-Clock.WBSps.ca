@@ -274,6 +274,53 @@
       "guide": [
         "READ the time."
       ]
+    },
+    {
+      "model": "M752C-T",
+      "name": "One-Hour Up/Down Timer",
+      "does": "COUNTS UP TO THE HOUR OR DOWN TO ZERO ON FAT HANDS",
+      "view": "clocks",
+      "archive": null,
+      "from": "M752",
+      "core": {
+        "repo": "WardBeckSystems/M752C-Studio-Clock.WBSps.ca",
+        "path": "web",
+        "crate": null
+      },
+      "engine": null,
+      "io": {
+        "in": "none",
+        "out": "none"
+      },
+      "guide": [
+        "PICK UP or DOWN.",
+        "STOPPED, TOUCH the dial to set the minutes.",
+        "PUSH START.",
+        "At the end the LED blinks: PUSH RESET."
+      ]
+    },
+    {
+      "model": "M752C-P",
+      "name": "Parliamentary Prototype",
+      "does": "A METRIC DAY-HOUR COUNTDOWN ON FOUR COUNTER-CLOCKWISE HANDS",
+      "view": "clocks",
+      "archive": null,
+      "from": "M752",
+      "core": {
+        "repo": "WardBeckSystems/M752C-Studio-Clock.WBSps.ca",
+        "path": "web",
+        "crate": null
+      },
+      "engine": null,
+      "io": {
+        "in": "none",
+        "out": "none"
+      },
+      "guide": [
+        "PUSH the length key for 10, 5 or 1 metric hours.",
+        "PUSH START or PAUSE.",
+        "Blue: the hour. Orange: the minute. Red: seconds. Green: 20 s pace."
+      ]
     }
   ]
 }

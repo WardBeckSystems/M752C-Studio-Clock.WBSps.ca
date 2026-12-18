@@ -17,6 +17,8 @@
  *                             buckets 4 and 5 of three each (user, 2026-12-17: "the user should be able to have n
  *                             clocks so make a few buckets of clocks"); each its own LTC leads on its back (rear.ts)
  *   M752C-B (6)   box.ts      the desk-top digital clock (the "hamburger"), tilted in an open module: bucket 2
+ *   M752C-T (3)   apk4483.ts  the one-hour up/down timer, a made-up Leitch (APK-4483), FAT hands: the last bucket
+ *   M752C-P (3)   parliament.ts the Ward-Beck parliamentary prototype, metric day-hour countdown: the last bucket
  *
  * Each clock shows the time of day of its zone (zone.ts; local first). A touch on the zone steps it.
  */
@@ -33,6 +35,8 @@ import { driverHtml, paintDriver } from './driver';
 import { spgHtml, paintSpg } from './spg';
 import { udcHtml, paintUdc } from './udc';
 import { wall14Html, paintWall14 } from './wall14';
+import { apk4483Html, apk4483Touch, paintApk4483 } from './apk4483';
+import { parliamentHtml, parliamentTouch, paintParliament } from './parliament';
 
 /** How many 14-inch wall clocks: one in bucket 3, then two buckets of three. */
 const WALLS = 7;
@@ -60,6 +64,8 @@ export class ClocksView {
       const t = e.target as Element;
       // the back of the wall clock: turn it, its LTC terminals, MANUAL SET, CW / CCW, the DIP switches
       if (rearTouch(t)) { this.render(); return; }
+      // the timer and the prototype: their keys (and the timer's dial) draw themselves next frame
+      if (apkTouchOr(t, e)) return;
       const z = t.closest<SVGElement>('[data-stc-zone]');
       if (z) { nextZone(z.dataset.stcZone!); return; }
       const dial = t.closest<SVGSVGElement>('svg[data-stc-dial]');
@@ -77,7 +83,7 @@ export class ClocksView {
   /** Draws the five modules again (only the ones that changed). Why: the readers' picks change with the Tap. */
   private render(): void {
     this.stamp = -1;
-    patchRack(this.el, `<div class="wbs-bay stc-bay">${readerHtml(0)}${ledHtml()}${deskHtml()}${analogHtml()}${readerHtml(1)}${boxHtml()}${driverHtml()}${spgHtml()}${udcHtml()}${Array.from({ length: WALLS }, (_, i) => wall14Html(i + 1)).join('')}</div>`);
+    patchRack(this.el, `<div class="wbs-bay stc-bay">${readerHtml(0)}${ledHtml()}${deskHtml()}${analogHtml()}${readerHtml(1)}${boxHtml()}${driverHtml()}${spgHtml()}${udcHtml()}${Array.from({ length: WALLS }, (_, i) => wall14Html(i + 1)).join('')}${apk4483Html()}${parliamentHtml()}</div>`);
     this.paint();
   }
 
@@ -92,8 +98,13 @@ export class ClocksView {
     paintSpg(this.el);
     paintUdc(this.el, now);
     paintWall14(this.el, now);
+    paintApk4483(this.el, now);
+    paintParliament(this.el, now);
     paintHands(this.el, zoneOf, now);
     if (ltc.stamp !== this.stamp) { this.stamp = ltc.stamp; paintReaders(this.el); }
     runReaders(this.el);
   }
 }
+
+/** A touch the timer (M752C-T) or the prototype (M752C-P) takes. */
+const apkTouchOr = (t: Element, e: Event) => apk4483Touch(t, e) || parliamentTouch(t);

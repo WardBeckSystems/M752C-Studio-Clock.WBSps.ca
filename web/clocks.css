@@ -148,3 +148,41 @@
 .stc-w14.stc-on-ltc .stc-w14-led { opacity: 0.12; }
 /* masking tape: the SDP of a timecode, its zone and offset, in marker */
 .stc-tape text { font-weight: 700; font-family: 'Permanent Marker', 'Marker Felt', 'Comic Sans MS', 'Segoe Print', cursive; fill: #1d1d24; text-anchor: middle; dominant-baseline: central; letter-spacing: 0.3px; }
+
+/* M752C-T, the one-hour up/down timer (APK-4483, apk4483.ts): the user's Leitch drawing, the room-lit or backlit dial */
+.stc-apk-keys, .stc-parl-keys { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; margin-bottom: 14px; }
+.stc-apk-keys .wbs-key, .stc-parl-keys .wbs-key { min-height: 28px; font-weight: 800; letter-spacing: 0.04em; }
+.stc-apk [data-apk-dial] { cursor: pointer; }
+.stc-apk-dial { fill: url(#stcTRoom); }
+.stc-apk.stc-apk-lit .stc-apk-dial { fill: url(#stcTLit); }
+.stc-apk-core { display: none; }
+.stc-apk.stc-apk-lit .stc-apk-core { display: inline; }
+.stc-apk.stc-apk-lit .stc-apk-shadow { opacity: 0.65; }
+.stc-apk-ticks rect { fill: #232527; }
+.stc-apk-up text, .stc-apk-down text, .stc-apk-brand, .stc-apk-model, .stc-apk-made { font-family: Arial, Helvetica, sans-serif; text-anchor: middle; dominant-baseline: central; }
+.stc-apk-up text { fill: #2b2c2e; font-size: 36px; font-weight: 600; }
+.stc-apk-down text { fill: #b93e3e; font-size: 19px; font-weight: 600; }
+/* the way it counts is the figures that are bold: black up, red down */
+.stc-apk[data-apk-dir="up"] .stc-apk-down text { opacity: 0.45; }
+.stc-apk[data-apk-dir="down"] .stc-apk-up text { opacity: 0.55; }
+.stc-apk-brand { fill: #232527; font-size: 18px; font-weight: 800; letter-spacing: 2px; }
+.stc-apk-model { fill: #5e6266; font-size: 9px; font-weight: 700; letter-spacing: 1px; }
+.stc-apk-made { fill: #5e6266; font-size: 6.5px; font-weight: 600; letter-spacing: 0.8px; }
+.stc-apk-led { opacity: 0.12; }
+.stc-apk.stc-apk-on .stc-apk-led { opacity: 1; }
+
+/* M752C-P, the Ward-Beck parliamentary prototype (parliament.ts): its page's colours */
+.stc-parl-dial { fill: url(#stcPRoom); }
+.stc-parl.stc-parl-lit .stc-parl-dial { fill: url(#stcPLit); }
+.stc-parl-neon { display: none; }
+.stc-parl.stc-parl-lit .stc-parl-neon { display: inline; }
+.stc-parl.stc-parl-lit .stc-parl-shadow { opacity: 0.65; }
+.stc-parl-ticks rect { fill: #232527; }
+.stc-parl-hours text, .stc-parl-metric text, .stc-parl-w { font-family: Inter, Arial, Helvetica, sans-serif; text-anchor: middle; dominant-baseline: central; font-weight: 800; }
+.stc-parl-hours text { fill: #1f2328; font-size: 42px; }
+.stc-parl-metric text { fill: #b93e3e; font-size: 18px; font-weight: 700; }
+.stc-parl-blue { fill: #1d4ed8; }
+.stc-parl-orange { fill: #ea580c; }
+.stc-parl-green { fill: #16a34a; }
+.stc-parl-red { fill: #c8232c; }
+.stc-parl-read { font-variant-numeric: tabular-nums; text-align: center; font-weight: 800; }
