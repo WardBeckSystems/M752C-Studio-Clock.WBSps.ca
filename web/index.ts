@@ -7,7 +7,7 @@
  *
  *   M752R (1)     reader.ts   receiver 1 of the TC-R
  *   M752C-L (3)   led.ts      the LED studio clock: 60 red bars, seven-segment HH:MM:SS
- *   M752C-D (1)   desk.ts     the desk clock in an open module
+ *   M752C-D (3)   desk.ts     the desk clock in an open module, its case drifting round in 3D
  *   M752C-A (3)   analog.ts   the analog studio clock: pointed hands, the second hand steps (touch: SMOOTH)
  *   M752R (1)     reader.ts   receiver 2 of the TC-R
  *   M752C-S (4)   driver.ts   the clock system driver's panel (CSD-5300), bucket 2 after the box
@@ -31,7 +31,7 @@ import { racks } from '../../src/audio/engine/racks';
 import { ltc } from '../../LTC.WBSps.ca/web/ltc';
 import { ledHtml, paintLed } from './led';
 import { analogHtml } from './analog';
-import { deskHtml } from './desk';
+import { deskHtml, driftDesk, wireDesk } from './desk';
 import { boxHtml, paintBox, wireBox } from './box';
 import { driverHtml, paintDriver } from './driver';
 import { spgHtml, paintSpg } from './spg';
@@ -116,11 +116,12 @@ export class ClocksView {
       const dial = st ? st.closest('.stc-mod')?.querySelector<SVGSVGElement>('svg[data-stc-dial]') : t.closest<SVGSVGElement>('svg[data-stc-dial]');
       if (!dial) return;
       // the status line, or the desk clock: 1 or 3 motors; the analog dial: STEP or SMOOTH
-      if (st || t.closest('.stc-desk')) toggleMotor(dial);
+      if (st) toggleMotor(dial);
       else if (t.closest('.stc-analog')) toggleSmooth(dial.dataset.stcDial!);
     };
     this.el.addEventListener('click', touch);
     wireBox(this.el);
+    wireDesk(this.el);
     // a clock's key in the TIMING drop-up: once its view is open, the bucket that holds it, the clock lit a moment
     const pickNow = (field: string) => {
       const c = clockAt(`/${field}`) ?? clockAt(`/${field.toUpperCase()}`);
@@ -169,6 +170,7 @@ export class ClocksView {
     const now = Date.now();
     paintLed(this.el, now);
     paintBox(this.el, now);
+    driftDesk(this.el);
     paintDriver(this.el, now);
     paintSpg(this.el);
     paintUdc(this.el, now);
