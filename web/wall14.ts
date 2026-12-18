@@ -1,22 +1,37 @@
 /*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
 /**
  * M752C-W, the 14-inch wall clock (user, 2026-12-17: "Leitch ADC-5110 14", look at how chunky those arms are", their
- * photo): 3 wide, in bucket 3. A black square case, a white dial with black 1 … 12 and red 13 … 24, a square at each
- * five minutes, and the chunky hands: a wide blunt black hour hand, a long black minute hand, a broad red second hand
- * that steps once a second. The LED clock's zone.
+ * photo): 3 wide. A black square case, a white dial with black 1 … 12 and red 13 … 24, a square at each five minutes,
+ * the four screws round the centre ("i even want the 4 screws in the middle"), and the chunky hands: a wide blunt
+ * black hour hand, a long black minute hand, a broad red second hand that steps once a second.
+ *
+ * The dial glows ("Leitch has a GLOW to them... there is a BLUE tint to it"), lit from behind: GLOW off shows the dial
+ * in the room's light (grey), full shows it backlit (white, blue at the edge), as the user's drawing of the two
+ * (2026-12-17); with it a ring of light round its edge, coloured
+ * by the timecode on its lead and as bright as its GLOW trimmer says (rear.ts), and the red LED at six o'clock:
+ * FREE RUN, lit while it runs on its own, whatever put it there (user, 2026-12-17), dark on LTC. A strip of masking tape on the case names what it runs on: the SDP of its timecode, or its zone.
+ *
+ * A touch on the case turns it to its back (rear.ts): the LTC terminals, MANUAL SET, the DIP switches, GLOW.
+ * There are n of them (user, 2026-12-17: "the user should be able to have n clocks so make a few buckets of clocks"),
+ * M752C-W 1 … n, each with its own leads; on its own each runs in the LED clock's zone.
  *
  * Why a separate file: one face, one file.
  */
 
 import { LED_ID } from './led';
 import { wall, zoneOf } from './zone';
+import { rearHtml, isTurned, ltcDayMs, shiftMs, sweeps, glowOf, tapeOf, tape } from './rear';
 
 const C = 300;
 const pt = (deg: number, r: number) => [C + r * Math.sin((deg * Math.PI) / 180), C - r * Math.cos((deg * Math.PI) / 180)] as const;
+/** The id of wall clock `n` (1 … ). The first keeps the id it had before there were several. */
+export const wallId = (n: number) => (n === 1 ? 'm752c-w' : `m752c-w${n}`);
 
-/** Gives the HTML of the M752C-W module. */
-export function wall14Html(): string {
+/** Gives the HTML of M752C-W number `n`. */
+export function wall14Html(n = 1): string {
+  const id = wallId(n), u = id.replace(/\W/g, '');
   const ticks = Array.from({ length: 60 }, (_, i) => {
+    if (i === 30) return ''; // six o'clock: the FREE RUN LED sits there
     const big = i % 5 === 0;
     return `<rect x="${big ? -7 : -3}" y="${big ? -232 : -230}" width="${big ? 14 : 6}" height="${big ? 14 : 12}" transform="translate(${C} ${C}) rotate(${i * 6})" fill="#111"/>`;
   }).join('');
@@ -24,39 +39,68 @@ export function wall14Html(): string {
     const h = i + 1, [x, y] = pt(h * 30, 188), [rx, ry] = pt(h * 30 - 9, 140);
     return `<text x="${x}" y="${y}" class="stc-w14-n">${h}</text><text x="${rx}" y="${ry}" class="stc-w14-r">${h + 12}</text>`;
   }).join('');
-  const screws = [[-70, -55], [70, -55], [-70, 55], [70, 55]].map(([x, y]) => `<circle cx="${C + x!}" cy="${C + y!}" r="5" fill="#b9bdc2" stroke="#555"/>`).join('');
-  return `<section class="wbs-mod stc-mod stc-w14" data-rack-units="3" style="--rack-units:3" data-stc="m752c-w" aria-label="M752C-W 14-inch wall clock" title="M752C-W: the 14-inch wall clock, 24-hour red figures, chunky hands stepping each second (the LED clock's zone)">
-    <div class="wbs-mod-top"><span>WBS</span><i class="wbs-screw"></i><span data-homage="ADC-5110">M752C-W</span></div>
-    <div class="stc-face"><svg viewBox="0 0 600 600" role="img" aria-label="14-inch wall clock">
-      <defs><radialGradient id="stcW14Case" cx="30%" cy="20%" r="90%"><stop offset="0%" stop-color="#2a2b2d"/><stop offset="100%" stop-color="#0b0b0c"/></radialGradient>
-        <radialGradient id="stcW14Dial" cx="50%" cy="45%" r="55%"><stop offset="0%" stop-color="#fbfbf9"/><stop offset="85%" stop-color="#f0f0ec"/><stop offset="100%" stop-color="#d7d7d2"/></radialGradient>
-        <filter id="stcW14Sh" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="6" dy="9" stdDeviation="4" flood-opacity="0.35"/></filter></defs>
-      <rect width="600" height="600" rx="6" fill="url(#stcW14Case)"/>
-      <circle cx="${C}" cy="${C}" r="262" fill="#050505"/><circle cx="${C}" cy="${C}" r="254" fill="url(#stcW14Dial)"/>
+  // the four screws round the centre, where they sit on the user's photo
+  const screws = [[-62, -71], [62, -71], [-62, 57], [62, 57]].map(([x, y]) => `<use href="#stcW14Screw${u}" transform="translate(${C + x!} ${C + y!})"/>`).join('');
+  const label = n === 1 ? 'M752C-W' : `M752C-W${n}`;
+  return `<section class="wbs-mod stc-mod stc-w14${isTurned(id) ? ' stc-turned' : ''}" data-rack-units="3" style="--rack-units:3" data-stc="${id}" aria-label="${label} 14-inch wall clock" title="${label}: the 14-inch wall clock, 24-hour red figures, chunky hands stepping each second; touch the case for its back (the LTC terminals)">
+    <div class="wbs-mod-top"><span>WBS</span><i class="wbs-screw"></i><span data-homage="ADC-5110">${label}</span></div>
+    <div class="stc-face"><svg class="stc-front" viewBox="0 0 600 600" role="img" aria-label="14-inch wall clock">
+      <defs><radialGradient id="stcW14Case${u}" cx="30%" cy="20%" r="90%"><stop offset="0%" stop-color="#2a2b2d"/><stop offset="100%" stop-color="#0b0b0c"/></radialGradient>
+        <radialGradient id="stcW14Dial${u}" cx="50%" cy="46%" r="54%"><stop offset="0%" stop-color="#e5e8eb"/><stop offset="72%" stop-color="#d7dce0"/><stop offset="95%" stop-color="#b9c0c6"/><stop offset="100%" stop-color="#9aa2a9"/></radialGradient>
+        <radialGradient id="stcW14Lit${u}" cx="50%" cy="50%" r="54%"><stop offset="0%" stop-color="#fff"/><stop offset="52%" stop-color="#f7fbff"/><stop offset="82%" stop-color="#dff0ff"/><stop offset="100%" stop-color="#b8dcfa"/></radialGradient>
+        <radialGradient id="stcW14Core${u}" cx="50%" cy="50%" r="55%"><stop offset="0%" stop-color="#fff" stop-opacity="0.85"/><stop offset="55%" stop-color="#cce8ff" stop-opacity="0.45"/><stop offset="100%" class="stc-glow-stop" stop-opacity="0"/></radialGradient>
+        <radialGradient id="stcW14Glow${u}" cx="50%" cy="46%" r="52%"><stop offset="76%" class="stc-glow-stop" stop-opacity="0"/><stop offset="90%" class="stc-glow-stop" stop-opacity="0.32"/><stop offset="97%" class="stc-glow-stop" stop-opacity="0.72"/><stop offset="100%" class="stc-glow-stop" stop-opacity="0.95"/></radialGradient>
+        <linearGradient id="stcW14Top${u}" x1="50%" y1="0%" x2="50%" y2="100%"><stop offset="0%" class="stc-glow-stop" stop-opacity="0.65"/><stop offset="35%" class="stc-glow-stop" stop-opacity="0.18"/><stop offset="100%" class="stc-glow-stop" stop-opacity="0"/></linearGradient>
+        <radialGradient id="stcW14Led${u}"><stop offset="0%" stop-color="#ff4d5a" stop-opacity="0.95"/><stop offset="35%" stop-color="#ff1a2c" stop-opacity="0.55"/><stop offset="100%" stop-color="#ff0018" stop-opacity="0"/></radialGradient>
+        <clipPath id="stcW14Clip${u}"><circle cx="${C}" cy="${C}" r="254"/></clipPath>
+        <filter id="stcW14Sh${u}" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="6" dy="9" stdDeviation="4" flood-opacity="0.35"/></filter>
+        <filter id="stcW14Halo${u}" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="9"/></filter>
+        <radialGradient id="stcW14Head${u}" cx="40%" cy="40%" r="60%"><stop offset="0%" stop-color="#fff"/><stop offset="55%" stop-color="#b5b7ba"/><stop offset="100%" stop-color="#4a4c4f"/></radialGradient>
+        <g id="stcW14Screw${u}"><circle r="6.4" fill="#8f9297" opacity="0.5"/><circle r="5.4" fill="url(#stcW14Head${u})" stroke="#555" stroke-width="0.6"/>
+          <g transform="rotate(20)"><rect x="-3.1" y="-0.8" width="6.2" height="1.6" fill="#3a3c3f"/><rect x="-0.8" y="-3.1" width="1.6" height="6.2" fill="#3a3c3f"/></g></g></defs>
+      <rect width="600" height="600" rx="6" fill="url(#stcW14Case${u})" data-stc-flip="${id}" class="stc-flip"><title>Touch the case: the back, with the LTC terminals</title></rect>
+      <circle cx="${C}" cy="${C}" r="272" class="stc-w14-halo" filter="url(#stcW14Halo${u})"/>
+      <circle cx="${C}" cy="${C}" r="262" fill="#050505"/><circle cx="${C}" cy="${C}" r="254" fill="url(#stcW14Dial${u})"/>
+      <g class="stc-w14-lit"><circle cx="${C}" cy="${C}" r="254" fill="url(#stcW14Lit${u})"/><circle cx="${C}" cy="${C}" r="254" fill="url(#stcW14Core${u})"/></g>
+      <g clip-path="url(#stcW14Clip${u})" class="stc-w14-glow"><circle cx="${C}" cy="${C}" r="254" fill="url(#stcW14Glow${u})"/>
+        <circle cx="${C}" cy="${C}" r="254" fill="none" stroke="url(#stcW14Top${u})" stroke-width="29"/>
+        <circle cx="${C}" cy="${C}" r="252.5" fill="none" class="stc-glow-line" stroke-width="3"/></g>
       ${ticks}${nums}${screws}
       <text x="${C}" y="${C + 95}" class="stc-w14-brand">LEITCH</text>
-      <text x="${C}" y="${C + 228}" class="stc-w14-usa">MADE IN USA</text>
-      <g filter="url(#stcW14Sh)">
+      <g class="stc-w14-led"><title>FREE RUN: lit while the clock runs on its own</title><circle cx="${C}" cy="${C + 241}" r="16" fill="url(#stcW14Led${u})"/><circle cx="${C}" cy="${C + 241}" r="4.6" fill="#ff2a3c"/><circle cx="${C}" cy="${C + 241}" r="2" fill="#ffe5e8"/></g>
+      <g filter="url(#stcW14Sh${u})">
         <polygon data-w14="h" points="-18,40 18,40 15,-132 -15,-132" fill="#111"/>
         <polygon data-w14="m" points="-15,46 15,46 6,-224 -6,-224" fill="#111"/>
         <polygon data-w14="s" points="-20,76 20,76 5,-228 -5,-228" fill="#ff2418"/>
         <circle cx="${C}" cy="${C}" r="7" fill="#c8160e"/><circle cx="${C}" cy="${C}" r="3" fill="#7a0c07"/>
       </g>
-    </svg></div>
-    <div class="wbs-mod-does">14-inch Wall Clock</div>
+      ${tape(C, 22, 300, tapeOf(id, zoneOf(LED_ID)), -1.5, 15)}
+    </svg>${rearHtml(id, zoneOf(LED_ID))}</div>
+    <div class="wbs-mod-does">14-inch Wall Clock · LTC IN</div>
   </section>`;
 }
 
 /** The second each clock shows. Why: the hands step once a second. */
 const shown = new WeakMap<Element, string>();
-/** Turns the hands of every clock in `root`. Why: index.ts calls it each frame. */
+/** Turns the hands of every wall clock in `root`, and sets its glow. Why: index.ts calls it each frame. */
 export function paintWall14(root: Element, now = Date.now()): void {
   root.querySelectorAll<HTMLElement>('.stc-w14').forEach((mod) => {
-    const w = wall(zoneOf(LED_ID), now);
-    const key = `${w.h}:${w.m}:${w.s}`;
+    const id = mod.dataset.stc!;
+    // on the LTC of its leads (rear.ts), else on its own in the LED clock's zone, moved by CW / CCW
+    const lt = ltcDayMs(id, now);
+    const w = lt === null ? wall(zoneOf(LED_ID), now + shiftMs(id)) : { h: Math.floor(lt / 3_600_000), m: Math.floor(lt / 60_000) % 60, s: Math.floor(lt / 1000) % 60, ms: lt % 1000 };
+    const sweep = sweeps(id), g = glowOf(id);
+    const look = `${g.colour}/${g.level}/${lt !== null}`;
+    if (mod.dataset.look !== look) {
+      mod.dataset.look = look;
+      mod.style.setProperty('--stc-glow', g.colour);
+      mod.style.setProperty('--stc-glow-level', String(g.level));
+      mod.classList.toggle('stc-on-ltc', lt !== null);
+    }
+    const key = sweep ? `${now}` : `${w.h}:${w.m}:${w.s}`;
     if (shown.get(mod) === key) return;
     shown.set(mod, key);
-    const deg: Record<string, number> = { h: ((w.h % 12) + w.m / 60) * 30, m: (w.m + w.s / 60) * 6, s: w.s * 6 };
+    const deg: Record<string, number> = { h: ((w.h % 12) + w.m / 60) * 30, m: (w.m + w.s / 60) * 6, s: (w.s + (sweep ? w.ms / 1000 : 0)) * 6 };
     mod.querySelectorAll<SVGPolygonElement>('[data-w14]').forEach((p) => p.setAttribute('transform', `translate(${C} ${C}) rotate(${deg[p.dataset.w14!]})`));
   });
 }

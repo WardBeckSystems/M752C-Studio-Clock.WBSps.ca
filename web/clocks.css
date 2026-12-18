@@ -77,7 +77,7 @@
 .stc-box-floor { position: absolute; left: 12%; right: 8%; bottom: 12%; height: 14%; border-radius: 50%; background: radial-gradient(closest-side, rgba(0, 0, 0, 0.75), transparent); }
 .stc-box-brand { fill: #d8dad6; font: 800 11.5px 'Helvetica Neue', Helvetica, Arial, sans-serif; letter-spacing: 0.8px; text-anchor: middle; }
 .stc-box-digits rect { fill: #5a1013; opacity: 0.35; }
-.stc-box-digits rect.stc-on { fill: #ff1e24; opacity: 1; stroke: #ff8a8d; stroke-width: 0.5; }
+.stc-box-digits rect.stc-on { fill: #ff1e24; opacity: 1; stroke: #ff6a6e; stroke-width: 1.2; }
 .stc-box-digits circle { fill: #ff1e24; }
 .stc-box-dots-hot circle { fill: #ff8a8d; }
 
@@ -120,4 +120,31 @@
 .stc-w14-n { font: 500 62px 'Helvetica Neue', Helvetica, Arial, sans-serif; fill: #111; text-anchor: middle; dominant-baseline: central; }
 .stc-w14-r { font: 500 30px 'Helvetica Neue', Helvetica, Arial, sans-serif; fill: #ff2418; text-anchor: middle; dominant-baseline: central; }
 .stc-w14-brand { font: 800 30px 'Helvetica Neue', Helvetica, Arial, sans-serif; fill: #111; text-anchor: middle; letter-spacing: 1px; }
-.stc-w14-usa { font: 600 11px 'Helvetica Neue', Helvetica, Arial, sans-serif; fill: #333; text-anchor: middle; }
+
+/* The back of the 14-inch wall clock (rear.ts): a touch on the case turns it */
+.stc-w14 .stc-flip { cursor: pointer; }
+.stc-face svg.stc-rear { display: none; cursor: pointer; }
+.stc-w14.stc-turned .stc-face svg.stc-front { display: none; }
+.stc-w14.stc-turned .stc-face svg.stc-rear { display: block; }
+.stc-rear-t text, .stc-rear-say { font-family: Arial, Helvetica, sans-serif; }
+.stc-rear-say { fill: #cfd3d8; font: 700 7px Arial, Helvetica, sans-serif; letter-spacing: 0.4px; }
+.stc-rear-lamp { fill: #3a1210; stroke: #000; stroke-width: 0.6; }
+.stc-rear-lamp.lit { fill: #ff3b30; filter: drop-shadow(0 0 2px #ff3b30); }
+.stc-post, .stc-rear-dip, .stc-rear-btn { cursor: pointer; }
+.stc-post:hover > rect:first-of-type, .stc-post:focus-visible > rect:first-of-type { stroke: #fff; stroke-width: 0.8; }
+.stc-rear-btn { fill: #e8e9eb; stroke: #111; stroke-width: 0.8; }
+.stc-rear-btn.lit { fill: #ffd34d; }
+.stc-rear-dip:hover rect:nth-of-type(2) { fill: #7a1410; }
+
+/* The 14-inch wall clock's light (wall14.ts): lit from behind as bright as its GLOW, the ring in the colour of its timecode */
+.stc-w14 { --stc-glow: #eef6ff; --stc-glow-level: 0.75; }
+.stc-w14 .stc-glow-stop { stop-color: var(--stc-glow); }
+.stc-w14 .stc-glow-line { stroke: var(--stc-glow); opacity: calc(0.85 * var(--stc-glow-level)); }
+.stc-w14 .stc-w14-lit { opacity: var(--stc-glow-level); }
+.stc-w14 .stc-w14-glow { opacity: var(--stc-glow-level); }
+.stc-w14 .stc-w14-halo { fill: none; stroke: var(--stc-glow); stroke-width: 14; opacity: calc(0.55 * var(--stc-glow-level)); }
+/* the LED at six: FREE RUN, lit while the clock runs on its own, whatever put it there (user, 2026-12-17) */
+.stc-w14 .stc-w14-led { opacity: 1; }
+.stc-w14.stc-on-ltc .stc-w14-led { opacity: 0.12; }
+/* masking tape: the SDP of a timecode, its zone and offset, in marker */
+.stc-tape text { font-weight: 700; font-family: 'Permanent Marker', 'Marker Felt', 'Comic Sans MS', 'Segoe Print', cursive; fill: #1d1d24; text-anchor: middle; dominant-baseline: central; letter-spacing: 0.3px; }
