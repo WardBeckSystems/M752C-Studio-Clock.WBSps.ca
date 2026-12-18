@@ -11,9 +11,9 @@ import { wall, zoneOf, type Wall } from './zone';
 /** The id of this face (its zone is kept under it). */
 export const LED_ID = 'm752c-l';
 /** The segments lit for each digit (a top, b top right, c bottom right, d bottom, e bottom left, f top left, g middle). */
-const SEGS = ['abcdef', 'bc', 'abged', 'abgcd', 'fgbc', 'afgcd', 'afgedc', 'abc', 'abcdefg', 'abcdfg'];
+export const SEGS = ['abcdef', 'bc', 'abged', 'abgcd', 'fgbc', 'afgcd', 'afgedc', 'abc', 'abcdefg', 'abcdfg'];
 /** Gives the seven segments of one digit at x (13 wide, 26 tall from y −13). Why: each is lit by its own class. */
-function digit(x: number, n: number): string {
+export function digit(x: number, n: number): string {
   const w = 12, h = 26, t = 2.6, y = -13, half = h / 2 - 2.4;
   const r: Record<string, [number, number, number, number]> = {
     a: [x + 1.6, y, w - 3.2, t], b: [x + w - t, y + 1.6, t, half], c: [x + w - t, y + h / 2 + 0.8, t, half],
@@ -34,7 +34,7 @@ export function ledHtml(): string {
   }).join('');
   const colons = CX.map((x) => `<circle cx="${x}" cy="-6" r="1.9"/><circle cx="${x}" cy="6" r="1.9"/>`).join('');
   return `<section class="wbs-mod stc-mod stc-led" data-rack-units="3" style="--rack-units:3" data-stc="${LED_ID}" aria-label="M752C-L LED studio clock" title="M752C-L: the LED studio clock, the time of day in its zone (touch the zone to change it)">
-    <div class="wbs-mod-top"><span>WBS</span><i class="wbs-screw"></i><span data-homage="CSD-5300">M752C-L</span></div>
+    <div class="wbs-mod-top"><span>WBS</span><i class="wbs-screw"></i><span data-homage="5300CD">M752C-L</span></div>
     <div class="stc-face"><svg viewBox="-105 -105 210 210" role="img" aria-label="LED studio clock">
       <defs><filter id="stcLedGlow" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="1.6" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
       <circle r="104" class="stc-led-glass"/>

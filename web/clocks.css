@@ -60,3 +60,64 @@
 
 /* the readers: one receiver each, 1 wide */
 .stc-tcr .ltc-split { display: flex; gap: 2px; }
+
+/* M752C-B: the desk-top digital clock in an open module, 6 wide (box.ts): a beige box in CSS 3D, turned as in the
+   user's photo so its top and left side show. Sizes in the well's container units. */
+.stc-box-well { container-type: size; perspective: 90cqw; perspective-origin: 30% 10%; position: relative; overflow: hidden; }
+.stc-box-scene { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; }
+.stc-box-3d { --w: 70cqw; --h: 24.5cqw; --d: 34cqw; position: relative; width: var(--w); height: var(--h); transform-style: preserve-3d;
+  transform: translateY(4cqh) rotateX(-16deg) rotateY(22deg) rotateZ(-2deg); }
+.stc-box-face { position: absolute; left: 0; top: 0; backface-visibility: hidden; }
+.stc-box-front { width: var(--w); height: var(--h); transform: translateZ(calc(var(--d) / 2)); }
+.stc-box-front svg { display: block; width: 100%; height: 100%; }
+.stc-box-top { width: var(--w); height: var(--d); top: calc(var(--d) / -2); transform: rotateX(90deg); border-radius: 3px;
+  background: linear-gradient(180deg, #d8d6cc 0%, #e6e4da 60%, #eceae1 100%); box-shadow: inset 0 -1.5px 0 #c4c1b4; }
+.stc-box-left { width: var(--d); height: var(--h); left: calc(var(--d) / -2); transform: rotateY(-90deg);
+  background: linear-gradient(90deg, #a9a698 0%, #c3c0b2 100%); box-shadow: inset 0 0 0 1px #9a978a; }
+.stc-box-floor { position: absolute; left: 12%; right: 8%; bottom: 12%; height: 14%; border-radius: 50%; background: radial-gradient(closest-side, rgba(0, 0, 0, 0.75), transparent); }
+.stc-box-brand { fill: #d8dad6; font: 800 11.5px 'Helvetica Neue', Helvetica, Arial, sans-serif; letter-spacing: 0.8px; text-anchor: middle; }
+.stc-box-digits rect { fill: #5a1013; opacity: 0.35; }
+.stc-box-digits rect.stc-on { fill: #ff1e24; opacity: 1; stroke: #ff8a8d; stroke-width: 0.5; }
+.stc-box-digits circle { fill: #ff1e24; }
+.stc-box-dots-hot circle { fill: #ff8a8d; }
+
+/* M752C-S: the clock system driver's 1 RU panel lying in a 4-wide open module (driver.ts, the user's drawing) */
+.stc-driver-well { display: flex; align-items: center; justify-content: center; padding: 0 4px; }
+.stc-driver-well svg { width: 100%; height: auto; filter: drop-shadow(0 6px 8px rgba(0, 0, 0, 0.7)); }
+.stc-sd-txt { font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; font-weight: 700; fill: #f0f4f8; letter-spacing: 0.4px; text-anchor: middle; }
+.stc-sd-model { font: 800 14px 'Helvetica Neue', Helvetica, Arial, sans-serif; fill: #f4f7fa; letter-spacing: 0.5px; }
+.stc-sd-digits rect { fill: #3a0a0d; }
+.stc-sd-digits rect.stc-on { fill: #ff1a24; }
+.stc-sd-led { fill: #4a0a0d; stroke: #2a0a0c; stroke-width: 1; }
+.stc-sd-led.lit { fill: #ff242c; filter: url(#stcSdGlow); }
+
+/* M752G: the sync pulse generator's blue front in three tall modules (spg.ts, the user's three drawings) */
+.stc-spg.wbs-mod { --wbs-plate: linear-gradient(90deg, #183f61 0%, #235c8a 12%, #225b88 88%, #133756 100%); --wbs-plate-v: var(--wbs-plate); --m460-panel: var(--wbs-plate); --m460-panel-v: var(--wbs-plate); --wbs-ink: #e4eff8; --wbs-legend: #e4eff8; }
+.stc-spg-face { flex: 1 1 auto; min-height: 0; display: flex; align-items: center; justify-content: center; }
+.stc-spg-face svg { width: 100%; height: 100%; display: block; }
+.stc-spg-s { font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; fill: #e4eff8; font-weight: 600; letter-spacing: 0.45px; text-anchor: middle; }
+.stc-spg-t { font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; fill: #e4eff8; font-weight: 700; letter-spacing: 1.2px; text-anchor: middle; font-style: italic; }
+.stc-spg-end { text-anchor: end; }
+.stc-spg-start { text-anchor: start; }
+.stc-spg-l { stroke: #d5e6f4; stroke-width: 1.5; fill: none; stroke-linecap: square; }
+.stc-spg-led { fill: #2a1114; }
+.stc-spg-led.lit { fill: #ff2a1f; filter: drop-shadow(0 0 3px #ff2a1f); }
+
+/* M752C-U: the 12-inch digital clock (udc.ts, the user's drawing) */
+.stc-udc-ring rect { fill: #4f1419; }
+.stc-udc-ring rect.core { fill: none; }
+.stc-udc-ring .lit rect { fill: #ff552b; }
+.stc-udc-ring .lit rect.core { fill: #ffd699; }
+.stc-udc-num { font: 500 27px 'Helvetica Neue', Helvetica, Arial, sans-serif; fill: #1b2229; text-anchor: middle; }
+.stc-udc-digits polygon { fill: #3a080c; opacity: 0.55; }
+.stc-udc-digits polygon.on { fill: #ff3b2f; opacity: 1; }
+.stc-udc-digits circle { fill: #ff3b2f; }
+.stc-udc-ampm { font: 700 8.5px 'Helvetica Neue', Helvetica, Arial, sans-serif; letter-spacing: 0.4px; fill: #2c333a; }
+.stc-udc-ampm.on { fill: #ff4530; }
+.stc-udc-brand { font: 700 11px 'Helvetica Neue', Helvetica, Arial, sans-serif; fill: #181c20; letter-spacing: 1.4px; text-anchor: middle; }
+
+/* M752C-W: the 14-inch wall clock (wall14.ts, the user's photo) */
+.stc-w14-n { font: 500 62px 'Helvetica Neue', Helvetica, Arial, sans-serif; fill: #111; text-anchor: middle; dominant-baseline: central; }
+.stc-w14-r { font: 500 30px 'Helvetica Neue', Helvetica, Arial, sans-serif; fill: #ff2418; text-anchor: middle; dominant-baseline: central; }
+.stc-w14-brand { font: 800 30px 'Helvetica Neue', Helvetica, Arial, sans-serif; fill: #111; text-anchor: middle; letter-spacing: 1px; }
+.stc-w14-usa { font: 600 11px 'Helvetica Neue', Helvetica, Arial, sans-serif; fill: #333; text-anchor: middle; }

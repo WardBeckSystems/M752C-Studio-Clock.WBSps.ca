@@ -9,6 +9,11 @@ Two studio clocks, a desk clock and two timecode readers, ten modules wide:
 | M752C-L | 3 | LED studio clock: 60 red bars round seven-segment HH:MM:SS | CSD-5300 |
 | M752C-D | 1 | A desk clock in an open module, one geared motor | ADC-5112 |
 | M752C-A | 3 | Analog studio clock: 1-12 black, 13-24 red, pointed hands, three motors | DAC-5000 |
+| M752C-B | 6 | Desk-top digital clock, a beige box tilted in an open module | CSD-5300N |
+| M752C-S | 4 | Clock system driver panel: time, EXTERNAL REFERENCE, CORRECTION MODE | CSD-5300 |
+| M752G-A/B/C | 1 each | Sync pulse generator front in three modules, lock lamps live | SPG-120N |
+| M752C-U | 3 | 12-inch digital clock, LED ring to the second | UDC-5212 |
+| M752C-W | 3 | 14-inch wall clock, chunky hands, 13-24 red | ADC-5110 |
 | M752R | 1 | Timecode reader, receiver 2 | 5300RI-2 |
 
 The LEITCH face numbers are an homage to the Leitch CSD-5300 Master Clock System Driver family. They show only in

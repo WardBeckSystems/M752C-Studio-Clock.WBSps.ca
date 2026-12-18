@@ -105,6 +105,175 @@
         "TOUCH the motor legend for 1 or 3 motors.",
         "It goes out as LTC and ANC."
       ]
+    },
+    {
+      "model": "M752C-B",
+      "name": "Desk-top Digital Clock",
+      "does": "THE LED CLOCK'S TIME IN A BEIGE DESK-TOP BOX",
+      "view": "clocks",
+      "archive": null,
+      "from": "M752",
+      "core": {
+        "repo": "WardBeckSystems/M752C-Studio-Clock.WBSps.ca",
+        "path": "rust/src",
+        "crate": "wbs-clocks"
+      },
+      "engine": {
+        "plugin": "clocks",
+        "device": "clocks-l"
+      },
+      "io": {
+        "in": "none",
+        "out": "none"
+      },
+      "guide": [
+        "READ the time."
+      ]
+    },
+    {
+      "model": "M752C-S",
+      "name": "Clock System Driver",
+      "does": "DRIVES THE CLOCKS: EXTERNAL REFERENCE, CORRECTION MODE",
+      "view": "clocks",
+      "archive": null,
+      "from": "M752",
+      "core": {
+        "repo": "WardBeckSystems/M752C-Studio-Clock.WBSps.ca",
+        "path": "rust/src",
+        "crate": "wbs-clocks"
+      },
+      "engine": {
+        "plugin": "clocks",
+        "device": "clocks-l"
+      },
+      "io": {
+        "in": "none",
+        "out": "none"
+      },
+      "guide": [
+        "WATCH EXTERNAL REFERENCE light while a reader locks.",
+        "CORRECTION MODE lights while hands catch up."
+      ]
+    },
+    {
+      "model": "M752G-A",
+      "name": "SPG Phase & Input Status",
+      "does": "SYNC PULSE GENERATOR: PHASE, INPUT AND LOCK LAMPS",
+      "view": "clocks",
+      "archive": null,
+      "from": "M752",
+      "core": {
+        "repo": "WardBeckSystems/M752C-Studio-Clock.WBSps.ca",
+        "path": "rust/src",
+        "crate": "wbs-clocks"
+      },
+      "engine": {
+        "plugin": "clocks",
+        "device": "clocks-l"
+      },
+      "io": {
+        "in": "none",
+        "out": "none"
+      },
+      "guide": [
+        "WATCH LCKD while a reader locks; INT REF otherwise."
+      ]
+    },
+    {
+      "model": "M752G-B",
+      "name": "SPG Levels & Color Black",
+      "does": "SYNC PULSE GENERATOR: LEVELS AND COLOR BLACK",
+      "view": "clocks",
+      "archive": null,
+      "from": "M752",
+      "core": {
+        "repo": "WardBeckSystems/M752C-Studio-Clock.WBSps.ca",
+        "path": "rust/src",
+        "crate": "wbs-clocks"
+      },
+      "engine": {
+        "plugin": "clocks",
+        "device": "clocks-l"
+      },
+      "io": {
+        "in": "none",
+        "out": "none"
+      },
+      "guide": [
+        "The trims are for show."
+      ]
+    },
+    {
+      "model": "M752G-C",
+      "name": "Sync Pulse Generator",
+      "does": "SYNC PULSE GENERATOR NAMEPLATE",
+      "view": "clocks",
+      "archive": null,
+      "from": "M752",
+      "core": {
+        "repo": "WardBeckSystems/M752C-Studio-Clock.WBSps.ca",
+        "path": "rust/src",
+        "crate": "wbs-clocks"
+      },
+      "engine": {
+        "plugin": "clocks",
+        "device": "clocks-l"
+      },
+      "io": {
+        "in": "none",
+        "out": "none"
+      },
+      "guide": [
+        "READ the name."
+      ]
+    },
+    {
+      "model": "M752C-U",
+      "name": "12-inch Digital Clock",
+      "does": "A RING OF LEDS TO THE SECOND AROUND RED DIGITS",
+      "view": "clocks",
+      "archive": null,
+      "from": "M752",
+      "core": {
+        "repo": "WardBeckSystems/M752C-Studio-Clock.WBSps.ca",
+        "path": "rust/src",
+        "crate": "wbs-clocks"
+      },
+      "engine": {
+        "plugin": "clocks",
+        "device": "clocks-l"
+      },
+      "io": {
+        "in": "none",
+        "out": "none"
+      },
+      "guide": [
+        "READ the time; the ring fills to the second."
+      ]
+    },
+    {
+      "model": "M752C-W",
+      "name": "14-inch Wall Clock",
+      "does": "WALL CLOCK, 1-12 BLACK, 13-24 RED, CHUNKY HANDS",
+      "view": "clocks",
+      "archive": null,
+      "from": "M752",
+      "core": {
+        "repo": "WardBeckSystems/M752C-Studio-Clock.WBSps.ca",
+        "path": "rust/src",
+        "crate": "wbs-clocks"
+      },
+      "engine": {
+        "plugin": "clocks",
+        "device": "clocks-l"
+      },
+      "io": {
+        "in": "none",
+        "out": "none"
+      },
+      "guide": [
+        "READ the time."
+      ]
     }
   ]
 }

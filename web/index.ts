@@ -10,6 +10,11 @@
  *   M752C-D (1)   desk.ts     the desk clock in an open module
  *   M752C-A (3)   analog.ts   the analog studio clock: pointed hands, the second hand steps (touch: SMOOTH)
  *   M752R (1)     reader.ts   receiver 2 of the TC-R
+ *   M752C-S (4)   driver.ts   the clock system driver's panel (CSD-5300), bucket 2 after the box
+ *   M752G (1 × 3) spg.ts      the sync pulse generator's front in three modules (SPG-120N), bucket 3
+ *   M752C-U (3)   udc.ts      the 12-inch digital clock (UDC-5212), bucket 3 after the SPG
+ *   M752C-W (3)   wall14.ts   the 14-inch wall clock, chunky hands (ADC-5110), bucket 3 after the UDC
+ *   M752C-B (6)   box.ts      the desk-top digital clock (the "hamburger"), tilted in an open module: bucket 2
  *
  * Each clock shows the time of day of its zone (zone.ts; local first). A touch on the zone steps it.
  */
@@ -21,6 +26,11 @@ import { ltc } from '../../LTC.WBSps.ca/web/ltc';
 import { ledHtml, paintLed } from './led';
 import { analogHtml } from './analog';
 import { deskHtml } from './desk';
+import { boxHtml, paintBox } from './box';
+import { driverHtml, paintDriver } from './driver';
+import { spgHtml, paintSpg } from './spg';
+import { udcHtml, paintUdc } from './udc';
+import { wall14Html, paintWall14 } from './wall14';
 import { paintHands, toggleMotor, toggleSmooth } from './hands';
 import { readerHtml, paintReaders, runReaders } from './reader';
 import { nextZone, zoneOf } from './zone';
@@ -59,7 +69,7 @@ export class ClocksView {
   /** Draws the five modules again (only the ones that changed). Why: the readers' picks change with the Tap. */
   private render(): void {
     this.stamp = -1;
-    patchRack(this.el, `<div class="wbs-bay stc-bay">${readerHtml(0)}${ledHtml()}${deskHtml()}${analogHtml()}${readerHtml(1)}</div>`);
+    patchRack(this.el, `<div class="wbs-bay stc-bay">${readerHtml(0)}${ledHtml()}${deskHtml()}${analogHtml()}${readerHtml(1)}${boxHtml()}${driverHtml()}${spgHtml()}${udcHtml()}${wall14Html()}</div>`);
     this.paint();
   }
 
@@ -69,6 +79,11 @@ export class ClocksView {
   private paint(): void {
     const now = Date.now();
     paintLed(this.el, now);
+    paintBox(this.el, now);
+    paintDriver(this.el, now);
+    paintSpg(this.el);
+    paintUdc(this.el, now);
+    paintWall14(this.el, now);
     paintHands(this.el, zoneOf, now);
     if (ltc.stamp !== this.stamp) { this.stamp = ltc.stamp; paintReaders(this.el); }
     runReaders(this.el);
