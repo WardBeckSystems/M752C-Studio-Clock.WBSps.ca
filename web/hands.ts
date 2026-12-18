@@ -42,8 +42,7 @@ export function dialHtml(d: Dial): string {
   const sc = (x: number, y: number) => `<g class="stc-screw" transform="translate(${(x * d.face).toFixed(1)} ${(y * d.face).toFixed(1)}) scale(${(d.face / 93).toFixed(3)})"><circle r="2.4" fill="#9a9da2"/><circle r="2" fill="#dfe1e4" stroke="#6c7075" stroke-width="0.3"/><path d="M-1.2,0H1.2M0,-1.2V1.2" stroke="#45484c" stroke-width="0.6" transform="rotate(20)"/></g>`;
   const screws = sc(-0.245, -0.28) + sc(0.245, -0.28) + sc(-0.245, 0.226) + sc(0.245, 0.226);
   // the brand under the centre, as LEITCH is printed on its dials
-  return `${rim}${screws}<g class="stc-ticks">${ticks}</g>${nums(d.n12, d.f12, 'stc-n12', 0)}${nums(d.n24, d.f24, 'stc-n24', 12)}<text class="stc-brand" y="${(d.face * 0.3).toFixed(1)}" font-size="${(d.face * 0.12).toFixed(1)}"></text>
-    <text class="stc-motor" y="${(d.face * 0.41).toFixed(1)}" font-size="${(d.face * 0.062).toFixed(2)}" role="button" tabindex="0" data-stc-motor-key></text>`;
+  return `${rim}${screws}<g class="stc-ticks">${ticks}</g>${nums(d.n12, d.f12, 'stc-n12', 0)}${nums(d.n24, d.f24, 'stc-n24', 12)}<text class="stc-brand" y="${(d.face * 0.3).toFixed(1)}" font-size="${(d.face * 0.12).toFixed(1)}"></text>`;
 }
 
 /**
@@ -182,11 +181,9 @@ export function paintHands(root: Element, zoneOfFace: (id: string) => string, no
     turn('h', at.h);
     turn('m', at.m);
     turn('s', at.s);
-    // the series under the brand: DAC SLAVE (three motors) or ADC SLAVE (one geared motor); the status line under the
-    // clock; the LTC SYNC readout and its lamp, lit for the first half of each second
-    const mv = moves.get(svg), series = mv?.motor === 1 ? 'ADC SLAVE' : 'DAC SLAVE';
-    const mo = svg.querySelector('.stc-motor');
-    if (mo && mo.textContent !== series) mo.textContent = series;
+    // the status line under the clock (no series legend on the dial: user, 2026-12-17 "cut this away"); the LTC SYNC
+    // readout and its lamp, lit for the first half of each second
+    const mv = moves.get(svg);
     const mod = svg.closest('.stc-mod');
     const st = mod?.querySelector('[data-stc-status]');
     if (st && mv && st.textContent !== mv.status) st.textContent = mv.status;

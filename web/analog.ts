@@ -27,7 +27,7 @@ export function analogHtml(): string {
       <text class="stc-zone stc-zone-red" y="-25" role="button" tabindex="0" data-stc-zone="${ANALOG_ID}"></text>
       ${handsHtml(BIG)}
     </svg></div>
-    <div class="stc-status" data-stc-status></div>
+    <div class="stc-status" data-stc-status role="button" tabindex="0" title="1 or 3 motors"></div>
     <div class="wbs-mod-does">Analog Studio Clock · LTC · ANC</div>
   </section>`;
 }

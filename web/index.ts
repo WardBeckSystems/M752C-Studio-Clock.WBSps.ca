@@ -104,10 +104,12 @@ export class ClocksView {
       if (apkTouchOr(t, e)) return;
       const z = t.closest<SVGElement>('[data-stc-zone]');
       if (z) { nextZone(z.dataset.stcZone!); return; }
-      const dial = t.closest<SVGSVGElement>('svg[data-stc-dial]');
+      // the status line under a clock (1-MOTOR / 3-MOTOR …) is its motor key; the dial itself is not labelled
+      const st = t.closest('[data-stc-status]');
+      const dial = st ? st.closest('.stc-mod')?.querySelector<SVGSVGElement>('svg[data-stc-dial]') : t.closest<SVGSVGElement>('svg[data-stc-dial]');
       if (!dial) return;
-      // the motor legend, or the desk clock (too small to read its legend): 1 or 3 motors; the analog dial: STEP or SMOOTH
-      if (t.closest('[data-stc-motor-key]') || t.closest('.stc-desk')) toggleMotor(dial);
+      // the status line, or the desk clock: 1 or 3 motors; the analog dial: STEP or SMOOTH
+      if (st || t.closest('.stc-desk')) toggleMotor(dial);
       else if (t.closest('.stc-analog')) toggleSmooth(dial.dataset.stcDial!);
     };
     this.el.addEventListener('click', touch);
@@ -138,7 +140,7 @@ export class ClocksView {
     // picked before this view had loaded: its bucket now
     const first = takePick();
     if (first) pickNow(first);
-    this.el.addEventListener('keydown', (e) => { if ((e.key === 'Enter' || e.key === ' ') && (e.target as Element).closest('[data-stc-zone], [data-stc-motor-key], [data-stc-post], [data-stc-btn], [data-stc-dip], [data-dtdv-dip]')) { e.preventDefault(); touch(e); } });
+    this.el.addEventListener('keydown', (e) => { if ((e.key === 'Enter' || e.key === ' ') && (e.target as Element).closest('[data-stc-zone], [data-stc-status], [data-stc-post], [data-stc-btn], [data-stc-dip], [data-dtdv-dip]')) { e.preventDefault(); touch(e); } });
     shownFrames(this.el, () => this.paint());
     return this;
   }

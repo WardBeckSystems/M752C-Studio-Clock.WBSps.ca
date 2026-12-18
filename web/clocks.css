@@ -35,8 +35,7 @@
 .stc-hand { filter: drop-shadow(0 1.2px 1px rgba(0, 0, 0, 0.35)); }
 .stc-rim { pointer-events: none; }
 /* the motor legend under the brand: grey, a key (1 or 3 motors) */
-.stc-motor { fill: #4a4f57; font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; font-weight: 700; letter-spacing: 0.06em; text-anchor: middle; dominant-baseline: central; cursor: pointer; }
-.stc-desk .stc-motor { display: none; }
+.stc-analog .stc-status { cursor: pointer; }
 /* the LTC SYNC readout over the analog clock, its green lamp lit once a second; the status line under each clock */
 .stc-sync { flex: none; align-self: center; display: flex; align-items: center; gap: 8px; padding: 3px 12px; border-radius: 4px;
   background: #101216; border: 1px solid #2d323b; color: #c9d1db; font: 700 11px/1.2 ui-monospace, 'SF Mono', Menlo, monospace; letter-spacing: 0.06em; }
