@@ -1,6 +1,6 @@
 /*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
 /**
- * M752C-D, the desk clock, 3 wide (user, 2026-12-18: "the little clock on the desk should be 3 modules wide"): an open
+ * M752C-D, the desk clock, 2 wide (user, 2026-12-18: first "3 modules wide", then 2 wide so the UDT-5701 fits the bucket of ten): an open
  * module, and in its open space a little desk clock in its black case (user, 2026-12-17: "a cute little clock … it has
  * to have this depth"). The case is six faces in CSS 3D like the M752C-B's box, and it never stops moving: it drifts
  * slowly round in space, its turn changing with time (user, 2026-12-18: "this one should also move around in 4 d
@@ -32,7 +32,7 @@ export function deskHtml(): string {
         ${handsHtml(SMALL)}
       </g>
     </svg>`;
-  return `<section class="wbs-mod stc-mod stc-desk" data-rack-units="3" style="--rack-units:3" data-stc="m752c-d" aria-label="M752C-D desk clock" title="M752C-D: the desk clock, in an open module (the analog clock's time)">
+  return `<section class="wbs-mod stc-mod stc-desk" data-rack-units="2" style="--rack-units:2" data-stc="m752c-d" aria-label="M752C-D desk clock" title="M752C-D: the desk clock, in an open module (the analog clock's time)">
     <div class="wbs-mod-top"><span>WBS</span><i class="wbs-screw"></i><span data-homage="ADC-5112">M752C-D</span></div>
     <div class="stc-well stc-desk-well"><div class="stc-desk-scene" title="Drag to turn the clock; double-click sets it back">
       <div class="stc-box-floor"></div>

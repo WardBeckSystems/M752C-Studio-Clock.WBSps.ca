@@ -7,8 +7,10 @@
  *
  *   M752R (1)     reader.ts   receiver 1 of the TC-R
  *   M752C-L (3)   led.ts      the LED studio clock: 60 red bars, seven-segment HH:MM:SS
- *   M752C-D (3)   desk.ts     the desk clock in an open module, its case drifting round in 3D
+ *   M752C-D (2)   desk.ts     the desk clock in an open module, its case drifting round in 3D
  *   M752C-A (3)   analog.ts   the analog studio clock: pointed hands, the second hand steps (touch: SMOOTH)
+ *   M752U-L (2)   Timer.WBSps.ca U57Face  the UDT-5701 up/down timer (user, 2026-12-18: "the other 2 spare modules
+ *                             shift left then add this"): the bucket is left-anchored, no spares either side
  *   M752R (1)     reader.ts   receiver 2 of the TC-R
  *   M752C-S (4)   driver.ts   the clock system driver's panel (CSD-5300), bucket 2 after the box
  *   M752G (1 × 3) spg.ts      the sync pulse generator's front in three modules (SPG-120N), bucket 3
@@ -29,6 +31,8 @@ import { patchRack } from '../../src/modules/rack-patch';
 import { shownFrames, drawWhenShown } from '../../src/modules/visible-loop';
 import { racks } from '../../src/audio/engine/racks';
 import { ltc } from '../../LTC.WBSps.ca/web/ltc';
+import { timer } from '../../Timer.WBSps.ca/web/timer';
+import { U57Face } from '../../Timer.WBSps.ca/web';
 import { ledHtml, paintLed } from './led';
 import { analogHtml } from './analog';
 import { deskHtml, driftDesk, wireDesk } from './desk';
@@ -83,12 +87,16 @@ function bucketOf(stage: HTMLElement, sel: string): number {
 }
 
 export class ClocksView {
+  /** The UDT-5701 after the analog clock. */
+  private udt = new U57Face();
   constructor(private el: HTMLElement) {}
 
   /** Draws the bucket and starts its frame loop and the poll of the readers. Why: the XTM calls it once. */
   build(): this {
-    this.el.dataset.rackAlign = 'centre';
+    // left-anchored (user, 2026-12-18: "shift left"): the UDT-5701 fills the two units the centring left spare
     ltc.onChange(() => this.render());
+    timer.onChange(() => this.render());
+    timer.watch(this.el);
     ltc.watch(this.el);
     racks.onChange(drawWhenShown(this.el, () => this.render())); // the flows the readers offer
     racks.watch(this.el);
@@ -99,6 +107,8 @@ export class ClocksView {
     });
     const touch = (e: Event) => {
       const t = e.target as Element;
+      // the UDT-5701's keys
+      if (this.udt.touch(t, () => this.render())) return;
       // the back of the wall clock: turn it, its LTC terminals, MANUAL SET, CW / CCW, the DIP switches
       if (rearTouch(t)) { this.render(); return; }
       // the timer and the prototype: their keys (and the timer's dial) draw themselves next frame
@@ -158,7 +168,7 @@ export class ClocksView {
     if (tapeBusy(this.el)) return; // a tape is being written on: not under the pen
     this.stamp = -1;
     if (SOLO) { patchRack(this.el, `<div class="wbs-bay stc-bay">${clockHtml(SOLO)}</div>`); addPatches(this.el); this.paint(); return; }
-    patchRack(this.el, `<div class="wbs-bay stc-bay">${ledHtml()}${deskHtml()}${analogHtml()}${boxHtml()}${driverHtml()}${spgHtml()}${udcHtml('white')}${udcHtml('black')}${dtdHtml()}${dtd5200vHtml()}${Array.from({ length: WALLS }, (_, i) => wall14Html(i + 1)).join('')}${apk4483Html()}${parliamentHtml()}${parliamentMathHtml()}</div>`);
+    patchRack(this.el, `<div class="wbs-bay stc-bay">${ledHtml()}${deskHtml()}${analogHtml()}${this.udt.html()}${boxHtml()}${driverHtml()}${spgHtml()}${udcHtml('white')}${udcHtml('black')}${dtdHtml()}${dtd5200vHtml()}${Array.from({ length: WALLS }, (_, i) => wall14Html(i + 1)).join('')}${apk4483Html()}${parliamentHtml()}${parliamentMathHtml()}</div>`);
     addPatches(this.el);
     this.paint();
   }
@@ -187,6 +197,7 @@ export class ClocksView {
     each(() => paintDtd(el, now));
     each(() => paintDtd5200v(el, now));
     each(() => paintWall14(el, now));
+    each(() => this.udt.paint(el));
     each(() => paintApk4483(el, now));
     each(() => paintParliament(el, now));
     if (ltc.stamp !== this.stamp) { this.stamp = ltc.stamp; each(() => paintPatches(el)); }
