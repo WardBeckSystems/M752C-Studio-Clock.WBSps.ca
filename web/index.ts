@@ -12,7 +12,8 @@
  *   M752R (1)     reader.ts   receiver 2 of the TC-R
  *   M752C-S (4)   driver.ts   the clock system driver's panel (CSD-5300), bucket 2 after the box
  *   M752G (1 × 3) spg.ts      the sync pulse generator's front in three modules (SPG-120N), bucket 3
- *   M752C-U (3)   udc.ts      the 12-inch digital clock (UDC-5212), bucket 3 after the SPG
+ *   M752C-U (3)   udc.ts      the 12-inch digital clock (UDC-5212), white front and black front (M752C-UB)
+ *   M752C-V (6)   dtd.ts      the digital time display's 1 RU panel (DTD-5200)
  *   M752C-W (3)   wall14.ts   the 14-inch wall clocks, chunky hands (ADC-5110): one in bucket 3 after the UDC, then
  *                             buckets 4 and 5 of three each (user, 2026-12-17: "the user should be able to have n
  *                             clocks so make a few buckets of clocks"); each its own LTC leads on its back (rear.ts)
@@ -34,6 +35,7 @@ import { boxHtml, paintBox } from './box';
 import { driverHtml, paintDriver } from './driver';
 import { spgHtml, paintSpg } from './spg';
 import { udcHtml, paintUdc } from './udc';
+import { dtdHtml, paintDtd } from './dtd';
 import { wall14Html, paintWall14 } from './wall14';
 import { apk4483Html, apk4483Touch, paintApk4483 } from './apk4483';
 import { parliamentHtml, parliamentTouch, paintParliament } from './parliament';
@@ -83,7 +85,7 @@ export class ClocksView {
   /** Draws the five modules again (only the ones that changed). Why: the readers' picks change with the Tap. */
   private render(): void {
     this.stamp = -1;
-    patchRack(this.el, `<div class="wbs-bay stc-bay">${readerHtml(0)}${ledHtml()}${deskHtml()}${analogHtml()}${readerHtml(1)}${boxHtml()}${driverHtml()}${spgHtml()}${udcHtml()}${Array.from({ length: WALLS }, (_, i) => wall14Html(i + 1)).join('')}${apk4483Html()}${parliamentHtml()}</div>`);
+    patchRack(this.el, `<div class="wbs-bay stc-bay">${readerHtml(0)}${ledHtml()}${deskHtml()}${analogHtml()}${readerHtml(1)}${boxHtml()}${driverHtml()}${spgHtml()}${udcHtml('white')}${udcHtml('black')}${dtdHtml()}${Array.from({ length: WALLS }, (_, i) => wall14Html(i + 1)).join('')}${apk4483Html()}${parliamentHtml()}</div>`);
     this.paint();
   }
 
@@ -97,6 +99,7 @@ export class ClocksView {
     paintDriver(this.el, now);
     paintSpg(this.el);
     paintUdc(this.el, now);
+    paintDtd(this.el, now);
     paintWall14(this.el, now);
     paintApk4483(this.el, now);
     paintParliament(this.el, now);

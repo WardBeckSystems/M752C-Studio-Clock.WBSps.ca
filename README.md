@@ -12,7 +12,8 @@ Two studio clocks, a desk clock and two timecode readers, ten modules wide:
 | M752C-B | 6 | Desk-top digital clock, a beige box tilted in an open module | CSD-5300N |
 | M752C-S | 4 | Clock system driver panel: time, EXTERNAL REFERENCE, CORRECTION MODE | CSD-5300 |
 | M752G-A/B/C | 1 each | Sync pulse generator front in three modules, lock lamps live | SPG-120N |
-| M752C-U | 3 | 12-inch digital clock, LED ring to the second | UDC-5212 |
+| M752C-U / UB | 3 | 12-inch digital clock, LED ring to the second; white front and black front | UDC-5212 |
+| M752C-V | 6 | Digital time display, 1 RU blue panel, 12-hour with AM/PM | DTD-5200 |
 | M752C-W, W2 … W7 | 3 each | 14-inch wall clocks, chunky hands, 13-24 red, a blue glow; LTC terminals on the back. One in bucket 3, then two buckets of three | ADC-5110 |
 | M752R | 1 | Timecode reader, receiver 2 | 5300RI-2 |
 | M752C-T | 3 | One-hour up/down timer: a made-up Leitch, FAT hands, black 0-55 up, red 60-5 down; touch the dial to set it | APK-4483 |

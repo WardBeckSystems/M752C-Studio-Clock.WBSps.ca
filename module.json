@@ -321,6 +321,54 @@
         "PUSH START or PAUSE.",
         "Blue: the hour. Orange: the minute. Red: seconds. Green: 20 s pace."
       ]
+    },
+    {
+      "model": "M752C-UB",
+      "name": "12-inch Digital Clock, black front",
+      "does": "A RING OF LEDS TO THE SECOND, BLACK FRONT",
+      "view": "clocks",
+      "archive": null,
+      "from": "M752",
+      "core": {
+        "repo": "WardBeckSystems/M752C-Studio-Clock.WBSps.ca",
+        "path": "rust/src",
+        "crate": "wbs-clocks"
+      },
+      "engine": {
+        "plugin": "clocks",
+        "device": "clocks-l"
+      },
+      "io": {
+        "in": "none",
+        "out": "none"
+      },
+      "guide": [
+        "READ the time; the ring fills to the second."
+      ]
+    },
+    {
+      "model": "M752C-V",
+      "name": "Digital Time Display",
+      "does": "BIG RED H:MM:SS ON A 1 RU BLUE PANEL",
+      "view": "clocks",
+      "archive": null,
+      "from": "M752",
+      "core": {
+        "repo": "WardBeckSystems/M752C-Studio-Clock.WBSps.ca",
+        "path": "rust/src",
+        "crate": "wbs-clocks"
+      },
+      "engine": {
+        "plugin": "clocks",
+        "device": "clocks-l"
+      },
+      "io": {
+        "in": "none",
+        "out": "none"
+      },
+      "guide": [
+        "READ the time."
+      ]
     }
   ]
 }

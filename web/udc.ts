@@ -1,8 +1,10 @@
 /*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
 /**
- * M752C-U, the 12-inch digital clock (user, 2026-12-17: "Leitch digital 12inch udc-5212 clock", their drawing): 3 wide,
- * in bucket 3. A white dial numbered 0 … 55 in seconds, a ring of 60 LEDs (a long one each 5 s) lit from 0 up to the
- * second, a red window with the 12-hour H:MM:SS (the hour's ten a ghost under 10), AM / PM. The LED clock's zone.
+ * M752C-U, the 12-inch digital clock (user, 2026-12-17: "Leitch digital 12inch udc-5212 clock", then their second
+ * drawing and "white front and black front"): 3 wide, two of them, a white front (M752C-U) and a black front
+ * (M752C-UB). A dial numbered 0 … 55 in seconds, a ring of 60 red LEDs (a pill each 5 s, a dot between) lit from 0 up
+ * to the second, a red window with the 12-hour H:MM:SS (the hour's ten dark under 10), AM / PM, a lit pill on the one
+ * that holds. The LED clock's zone.
  *
  * Why a separate file: one face, one file.
  */
@@ -10,47 +12,54 @@
 import { LED_ID } from './led';
 import { wall, zoneOf } from './zone';
 
-/** The seven segments of the drawing (a digit 24 × 42). */
+/** The seven segments of the drawing (a digit 26 × 44). */
 const SEG: Record<string, string> = {
-  a: '4,0 20,0 17,4 7,4', b: '21,2 24,5 22,19 18,17 19,6', c: '20,23 22,25 20,39 16,36 17,25', d: '3,42 19,42 16,38 6,38',
-  e: '0,25 4,23 3,36 0,39', f: '2,5 5,2 6,17 2,19', g: '4,21 7,19 18,19 20,21 17,23 6,23',
+  a: '3,0 23,0 20,4 6,4', b: '25,2 25,20 21,18 21,5', c: '25,24 25,42 21,39 21,26', d: '3,44 23,44 20,40 6,40',
+  e: '1,24 1,42 5,39 5,26', f: '1,2 1,20 5,18 5,5', g: '3,22 6,19 20,19 23,22 20,25 6,25',
 };
 const ON = ['abcdef', 'bc', 'abged', 'abgcd', 'fgbc', 'afgcd', 'afgedc', 'abc', 'abcdefg', 'abcdfg'];
-/** The x of the six digits in the window, and of the two colons (the drawing). */
-const DX = [0, 34, 82, 116, 164, 198];
-const COLON = [70, 152];
+/** The x of the six digits, and of the two colons (the drawing, its centre at 400, 330). */
+const DX = [291, 329, 380, 415, 466, 495];
+const COLON = [366, 452];
 
 const digitSvg = (x: number, n: number) =>
-  `<g transform="translate(${x} 0)" data-udc-dig="${n}">${Object.entries(SEG).map(([k, p]) => `<polygon data-seg="${k}" points="${p}"/>`).join('')}</g>`;
+  `<g transform="translate(${x} 308)" data-udc-dig="${n}">${Object.entries(SEG).map(([k, p]) => `<polygon data-seg="${k}" points="${p}"/>`).join('')}</g>`;
 
-/** Gives the HTML of the M752C-U module. */
-export function udcHtml(): string {
+/** The two fronts: model, homage, words. */
+const FRONTS = { white: ['M752C-U', 'UDC-5212', 'white front'], black: ['M752C-UB', 'UDC-5212B', 'black front'] } as const;
+
+/** Gives the HTML of an M752C-U module, white or black front. */
+export function udcHtml(front: keyof typeof FRONTS = 'white'): string {
+  const [model, homage, words] = FRONTS[front];
+  const u = front;
   const ring = Array.from({ length: 60 }, (_, i) => {
-    const big = i % 5 === 0;
-    const outer = big ? '<rect x="-3.5" y="-228" width="7" height="22" rx="1.5"/>' : '<rect x="-2.5" y="-223" width="5" height="10" rx="1"/>';
-    const core = big ? '<rect class="core" x="-2" y="-225" width="4" height="16" rx="1"/>' : '<rect class="core" x="-1.4" y="-221" width="2.8" height="6"/>';
-    return `<g transform="rotate(${i * 6})" data-udc-led="${i}">${outer}${core}</g>`;
+    const lamp = i % 5 === 0
+      ? '<rect class="led" x="-6.5" y="-224" width="13" height="24" rx="6.5"/><rect class="core" x="-2.8" y="-220" width="5.6" height="16" rx="2.8"/>'
+      : '<circle class="led" cy="-214" r="7.5"/><circle class="core" cy="-214" r="3.6"/>';
+    return `<g transform="rotate(${i * 6})" data-udc-led="${i}">${lamp}</g>`;
   }).join('');
-  const NUM: [string, number, number][] = [['0', 300, 128], ['5', 394, 150], ['10', 458, 218], ['15', 476, 310], ['20', 452, 405], ['25', 392, 468], ['30', 300, 492], ['35', 208, 468], ['40', 148, 405], ['45', 122, 310], ['50', 142, 218], ['55', 208, 150]];
-  return `<section class="wbs-mod stc-mod stc-udc" data-rack-units="3" style="--rack-units:3" data-stc="m752c-u" aria-label="M752C-U 12-inch digital clock" title="M752C-U: the 12-inch digital clock, a ring of LEDs to the second (the LED clock's zone)">
-    <div class="wbs-mod-top"><span>WBS</span><i class="wbs-screw"></i><span data-homage="UDC-5212">M752C-U</span></div>
-    <div class="stc-face"><svg viewBox="0 0 600 600" role="img" aria-label="12-inch digital clock">
+  const NUM: [string, number, number][] = [['0', 400, 148], ['5', 491, 172], ['10', 556, 238], ['15', 582, 330], ['20', 556, 422], ['25', 491, 488], ['30', 400, 512], ['35', 309, 488], ['40', 244, 422], ['45', 218, 330], ['50', 244, 238], ['55', 309, 172]];
+  return `<section class="wbs-mod stc-mod stc-udc stc-udc-${front}" data-rack-units="3" style="--rack-units:3" data-stc="${model.toLowerCase()}" aria-label="${model} 12-inch digital clock, ${words}" title="${model}: the 12-inch digital clock, ${words}, a ring of LEDs to the second (the LED clock's zone)">
+    <div class="wbs-mod-top"><span>WBS</span><i class="wbs-screw"></i><span data-homage="${homage}">${model}</span></div>
+    <div class="stc-face"><svg viewBox="130 65 540 530" role="img" aria-label="12-inch digital clock, ${words}">
       <defs>
-        <linearGradient id="stcUdcBezel" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#1e2022"/><stop offset="50%" stop-color="#141618"/><stop offset="100%" stop-color="#0d0e10"/></linearGradient>
-        <radialGradient id="stcUdcDial" cx="50%" cy="46%" r="54%"><stop offset="0%" stop-color="#f2f4f7"/><stop offset="78%" stop-color="#e3e7ec"/><stop offset="100%" stop-color="#c9cfd6"/></radialGradient>
-        <filter id="stcUdcLed" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="3.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
-        <filter id="stcUdcSeg" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="2.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+        <linearGradient id="stcUdcCase${u}" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" class="stc-udc-c0"/><stop offset="35%" class="stc-udc-c1"/><stop offset="100%" class="stc-udc-c2"/></linearGradient>
+        <radialGradient id="stcUdcDial${u}" cx="50%" cy="46%" r="52%"><stop offset="0%" class="stc-udc-d0"/><stop offset="78%" class="stc-udc-d1"/><stop offset="94%" class="stc-udc-d2"/><stop offset="100%" class="stc-udc-d3"/></radialGradient>
+        <radialGradient id="stcUdcShade${u}" cx="50%" cy="50%" r="50%"><stop offset="88%" stop-color="#000" stop-opacity="0"/><stop offset="97%" stop-color="#000" stop-opacity="0.16"/><stop offset="100%" stop-color="#000" stop-opacity="0.35"/></radialGradient>
+        <linearGradient id="stcUdcWin${u}" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#4d0000"/><stop offset="50%" stop-color="#6b0000"/><stop offset="100%" stop-color="#3b0000"/></linearGradient>
       </defs>
-      <rect width="600" height="600" rx="4" fill="url(#stcUdcBezel)"/>
-      <circle cx="300" cy="300" r="248" fill="#0b0c0d"/><circle cx="300" cy="300" r="244" fill="url(#stcUdcDial)"/>
-      <circle cx="300" cy="300" r="244" fill="none" stroke="#8a939e" stroke-width="4" opacity="0.35"/>
-      <g class="stc-udc-ring" transform="translate(300 300)" filter="url(#stcUdcLed)">${ring}</g>
+      <rect x="130" y="65" width="540" height="530" rx="6" fill="url(#stcUdcCase${u})" stroke="#0d0a0b" stroke-width="3"/>
+      <line x1="134" y1="68" x2="666" y2="68" stroke="#5c5255" stroke-width="1.5" opacity="0.6"/>
+      <circle cx="400" cy="330" r="244" fill="url(#stcUdcDial${u})"/><circle cx="400" cy="330" r="244" fill="url(#stcUdcShade${u})"/>
+      <g class="stc-udc-ring" transform="translate(400 330)">${ring}</g>
       ${NUM.map(([t, x, y]) => `<text x="${x}" y="${y}" class="stc-udc-num">${t}</text>`).join('')}
-      <rect x="170" y="268" width="260" height="62" rx="3" fill="#4a070d" stroke="#2a0407" stroke-width="2"/><rect x="172" y="270" width="256" height="58" rx="2" fill="#6b0a12"/>
-      <g class="stc-udc-digits" transform="translate(184 278)" filter="url(#stcUdcSeg)">${DX.map((x, n) => digitSvg(x, n)).join('')}
-        ${COLON.map((x) => `<circle cx="${x}" cy="13" r="3"/><circle cx="${x}" cy="29" r="3"/>`).join('')}</g>
-      <text x="441" y="287" class="stc-udc-ampm" data-udc-ap="am">AM</text><text x="441" y="317" class="stc-udc-ampm" data-udc-ap="pm">PM</text>
-      <text x="300" y="456" class="stc-udc-brand">LEITCH</text>
+      <text x="400" y="476" class="stc-udc-brand">LEITCH</text>
+      <rect x="275" y="302" width="248" height="56" rx="2" fill="url(#stcUdcWin${u})" stroke="#1a1212" stroke-width="1"/>
+      <g class="stc-udc-digits">${DX.map((x, n) => digitSvg(x, n)).join('')}
+        ${COLON.map((x) => `<circle cx="${x}" cy="319" r="3.4"/><circle cx="${x}" cy="341" r="3.4"/>`).join('')}</g>
+      <g transform="translate(534 304)" class="stc-udc-ap">
+        <g data-udc-ap="am"><rect width="20" height="14" rx="7"/><text x="10" y="7.5">AM</text></g>
+        <g data-udc-ap="pm" transform="translate(0 28)"><rect width="20" height="14" rx="7"/><text x="10" y="7.5">PM</text></g></g>
     </svg></div>
     <div class="wbs-mod-does">12-inch Digital Clock</div>
   </section>`;
