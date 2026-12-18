@@ -30,7 +30,6 @@ export function boxHtml(): string {
         <linearGradient id="stcBoxBezel" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#e3e1da"/><stop offset="50%" stop-color="#cfcdc5"/><stop offset="100%" stop-color="#b6b4ac"/></linearGradient>
         <linearGradient id="stcBoxFace" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#1a1c1e"/><stop offset="15%" stop-color="#0d0e10"/><stop offset="100%" stop-color="#070809"/></linearGradient>
         <linearGradient id="stcBoxWin" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#4d0d10"/><stop offset="45%" stop-color="#3c090c"/><stop offset="100%" stop-color="#2c0608"/></linearGradient>
-        <filter id="stcBoxGlow" x="-40%" y="-80%" width="180%" height="260%"><feGaussianBlur in="SourceGraphic" stdDeviation="3.2" result="b1"/><feGaussianBlur in="SourceGraphic" stdDeviation="1.2" result="b2"/><feMerge><feMergeNode in="b1"/><feMergeNode in="b2"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
       </defs>
       <rect x="10" y="10" width="580" height="190" rx="10" fill="url(#stcBoxBezel)" stroke="#8c8a82" stroke-width="2"/>
       <rect x="16" y="16" width="568" height="178" rx="6" fill="none" stroke="#f0efe9" stroke-width="1" opacity="0.6"/>
@@ -38,7 +37,7 @@ export function boxHtml(): string {
       <polygon points="26,26 240,26 110,184 26,184" fill="#ffffff" opacity="0.025"/>
       <g transform="translate(50 42)"><rect width="66" height="16" rx="1" fill="none" stroke="#d8dad6" stroke-width="1.5"/><text x="33" y="12.2" class="stc-box-brand">LEITCH</text></g>
       ${WIN_X.map((x) => `<rect x="${x - 72}" y="72" width="144" height="86" rx="2" fill="url(#stcBoxWin)" stroke="#1f0506" stroke-width="1"/>`).join('')}
-      <g class="stc-box-digits" filter="url(#stcBoxGlow)">${digits}<circle cx="209" cy="140" r="5"/><circle cx="391" cy="96" r="4.5"/></g>
+      <g class="stc-box-digits">${digits}<circle cx="209" cy="140" r="5"/><circle cx="391" cy="96" r="4.5"/></g>
       <g class="stc-box-dots-hot"><circle cx="209" cy="140" r="2.6"/><circle cx="391" cy="96" r="2.3"/></g>
     </svg>`;
   return `<section class="wbs-mod stc-mod stc-box" data-rack-units="6" style="--rack-units:6" data-stc="m752c-b" aria-label="M752C-B desk-top digital clock" title="M752C-B: the desk-top digital clock, in an open module (the LED clock's time and zone)">
