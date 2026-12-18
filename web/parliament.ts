@@ -8,7 +8,7 @@
  * hour), the big red seconds (a turn a minute), green the 20 s split pace.
  *
  * Its page's controls are keys here: START / PAUSE, RESET, the length (10, 5 or 1 metric hours: a touch steps it),
- * the speed (1×, 10×, 60×, 600×: a touch steps it), LIGHT (the backlight). The readout under the dial is the metric
+ * the speed (1×, 10×, 60×, 600×: a touch steps it), SYNC (this computer's time of day, in metric hours), LIGHT (the backlight). The readout under the dial is the metric
  * hours left. It starts running, as its page did, and keeps its place in this browser (localStorage).
  *
  * Why a separate file: one face, one file. A Ward-Beck face, so it carries no Leitch homage number.
@@ -20,7 +20,7 @@ const LENGTHS = [36000, 18000, 3600];
 const SPEEDS = [1, 10, 60, 600];
 const MH = 3600; // a metric hour of the prototype is an hour of seconds: 10 MH = 36000 s
 
-interface P { dur: number; left: number; at: number; run: boolean; speed: number; light: boolean }
+interface P { dur: number; left: number; at: number; run: boolean; speed: number; light: boolean; sync?: boolean }
 /** `left` seconds were left at `at` (ms); running, they go down `speed` times as fast as the clock on the wall. */
 const p: P = (() => {
   const d: P = { dur: 36000, left: 36000, at: Date.now(), run: true, speed: 1, light: true };
@@ -30,6 +30,17 @@ const save = () => { try { localStorage.setItem(KEY, JSON.stringify(p)); } catch
 const leftAt = (now: number) => Math.max(0, p.left - (p.run ? ((now - p.at) / 1000) * p.speed : 0));
 /** Fixes what is left at `now` as the new start. Why: before any change of speed or run. */
 const settle = (now: number) => { p.left = leftAt(now); p.at = now; };
+/**
+ * SYNC: the computer's time of day in metric time, the maths of the day (user, 2026-12-17: "this should have a synch
+ * to computer", "it should become the math of the day"). A day is 10 metric hours (MH) of 100 metric minutes of 100
+ * metric seconds: 1 MH = 8 640 s, 1 metric minute = 86.4 s, 1 metric second = 0.864 s. The hands then show the
+ * metric time itself: blue the MH, orange the metric minute, red the metric second (a turn a metric minute), green
+ * the 20-metric-second split.
+ */
+const DAY = 86_400;
+/** The seconds of the day passed on this computer's clock at `now`. */
+const ofDay = (now: number) => { const d = new Date(now); return (now - new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime()) / 1000; };
+function sync(now: number): void { settle(now); Object.assign(p, { run: true, sync: true }); }
 
 const HANDS = ['blue', 'orange', 'green', 'red'] as const;
 
@@ -104,7 +115,7 @@ export function parliamentHtml(): string {
       <circle cx="${C}" cy="${C}" r="8.5" fill="#1e2022"/><circle cx="${C}" cy="${C}" r="3" fill="#9ca3af"/>
     </svg></div>
     <div class="stc-status stc-parl-read" data-parl-read></div>
-    <div class="wbs-keys stc-parl-keys">${key('run', 'PAUSE', 'Start / pause')}${key('reset', 'RESET', 'Back to the full length')}${key('len', '10 MH', 'The length: 10, 5 or 1 metric hours (a touch steps it, and resets)')}${key('speed', '1×', 'The speed: 1×, 10×, 60× or 600× (a touch steps it)')}${key('light', 'LIGHT', 'The backlight')}</div>
+    <div class="wbs-keys stc-parl-keys">${key('run', 'PAUSE', 'Start / pause')}${key('reset', 'RESET', 'Back to the full length')}${key('len', '10 MH', 'The length: 10, 5 or 1 metric hours (a touch steps it, and resets)')}${key('speed', '1×', 'The speed: 1×, 10×, 60× or 600× (a touch steps it)')}${key('sync', 'SYNC', "Sync to this computer: the metric hours left in today (a day is 10 MH); touch again to leave it")}${key('light', 'LIGHT', 'The backlight')}</div>
     <div class="wbs-mod-does">Metric Day-Hour Countdown</div>
   </section>`;
 }
@@ -115,7 +126,10 @@ export function parliamentTouch(target: Element): boolean {
   if (!k) return false;
   const now = Date.now();
   settle(now);
+  // any other key but LIGHT leaves the computer's time
+  if (k.dataset.parlKey !== 'light' && k.dataset.parlKey !== 'sync' && p.sync) p.sync = false;
   switch (k.dataset.parlKey) {
+    case 'sync': if (p.sync) p.sync = false; else sync(now); break;
     case 'run': if (p.left <= 0) p.left = p.dur; p.run = !p.run; break;
     case 'reset': p.left = p.dur; break;
     case 'len': p.dur = LENGTHS[(LENGTHS.indexOf(p.dur) + 1) % LENGTHS.length]!; p.left = p.dur; break;
@@ -133,26 +147,84 @@ export function paintParliament(root: Element, now = Date.now()): void {
   const word = brandWord();
   mods.forEach((m) => { const t = m.querySelector('[data-parl-brand]'); if (t && t.textContent !== word) t.textContent = word; });
   const sec = leftAt(now);
-  if (p.run && sec <= 0) { settle(now); p.run = false; save(); }
-  const mh = Math.min(10, sec / MH);
-  const deg: Record<(typeof HANDS)[number], number> = {
+  if (p.run && sec <= 0 && !p.sync) { settle(now); p.run = false; save(); }
+  // SYNC: the metric time of the day; else the countdown
+  const mh = p.sync ? (ofDay(now) / DAY) * 10 : Math.min(10, sec / MH);
+  const ms = (mh * 10_000) % 100; // the metric second in its metric minute
+  const deg: Record<(typeof HANDS)[number], number> = p.sync ? {
+    blue: -((mh % 10) * 36),
+    orange: -((mh * 100) % 100) * 3.6,
+    green: -((ms % 20) / 20) * 360,
+    red: -ms * 3.6,
+  } : {
     blue: -((mh % 10) * 36),
     orange: -((((mh * 100) % 100) / 100) * 360),
     green: -(((sec % 20) / 20) * 360),
     red: -(((sec % 60) / 60) * 360),
   };
+  paintMath(root, now);
   const led = (0.55 + 0.45 * Math.cos((sec % 1) * Math.PI * 2) ** 2).toFixed(2);
   mods.forEach((mod) => {
     mod.querySelectorAll<SVGUseElement>('[data-parl-hand]').forEach((h) => h.setAttribute('transform', `rotate(${deg[h.dataset.parlHand as (typeof HANDS)[number]].toFixed(2)} ${C} ${C})`));
     mod.querySelector('[data-parl-led]')?.setAttribute('opacity', led);
-    const read = mod.querySelector<HTMLElement>('[data-parl-read]')!, txt = `${mh.toFixed(4)} MH`;
+    const read = mod.querySelector<HTMLElement>('[data-parl-read]')!, txt = p.sync ? `${metric(mh)} METRIC · ${mh.toFixed(4)} MH` : `${mh.toFixed(4)} MH`;
     if (read.textContent !== txt) read.textContent = txt;
     mod.classList.toggle('stc-parl-lit', p.light);
-    const label: Record<string, string> = { run: p.run ? 'PAUSE' : 'START', reset: 'RESET', len: `${p.dur / MH} MH`, speed: `${p.speed}×`, light: 'LIGHT' };
+    const label: Record<string, string> = { run: p.run ? 'PAUSE' : 'START', reset: 'RESET', len: `${p.dur / MH} MH`, speed: `${p.speed}×`, light: 'LIGHT', sync: 'SYNC' };
     mod.querySelectorAll<HTMLElement>('[data-parl-key]').forEach((b) => {
-      const k = b.dataset.parlKey!, on = (k === 'run' && p.run) || (k === 'light' && p.light);
+      const k = b.dataset.parlKey!, on = (k === 'run' && p.run) || (k === 'light' && p.light) || (k === 'sync' && !!p.sync);
       if (b.textContent !== label[k]) b.textContent = label[k]!;
       if (b.classList.contains('active') !== on) { b.classList.toggle('active', on); b.setAttribute('aria-pressed', String(on)); }
     });
   });
+}
+
+/** Writes metric hours `mh` as H:MM:SS of metric time (4.4127 → 4:41:27). */
+const metric = (mh: number) => { const t = Math.floor(mh * 10_000); return `${Math.floor(t / 10_000)}:${String(Math.floor(t / 100) % 100).padStart(2, '0')}:${String(t % 100).padStart(2, '0')}`; };
+const two = (n: number) => String(Math.floor(n)).padStart(2, '0');
+const thou = (n: number) => Math.floor(n).toLocaleString('en-CA').replace(/,/g, '\u2009');
+
+/**
+ * M752C-M, METRIC DAY MATH: the side module of the prototype (user, 2026-12-17: "on a side module the math and
+ * conversion factor should be in a module"). 2 wide: the computer's time, its seconds of the day, the division by
+ * 8 640 that gives the metric hours, the metric time; then the conversion factors.
+ */
+export function parliamentMathHtml(): string {
+  const row = (k: string, v: string, data = '') => `<div class="stc-math-row"><span>${k}</span><b${data ? ` data-math="${data}"` : ''}>${v}</b></div>`;
+  return `<section class="wbs-mod stc-mod stc-math" data-rack-units="2" style="--rack-units:2" data-stc="m752c-m" aria-label="M752C-M metric day math" title="M752C-M: the maths of the metric day, live, and the conversion factors">
+    <div class="wbs-mod-top"><span>WBS</span><i class="wbs-screw"></i><span>M752C-M</span></div>
+    <div class="stc-well stc-math-well">
+      <div class="stc-math-glass">
+        ${row('COMPUTER', '--:--:--', 'clock')}
+        ${row('SECONDS OF THE DAY', '0', 'sec')}
+        ${row('÷ 8\u2009640 S / MH', '0.0000 MH', 'mh')}
+        ${row('METRIC TIME', '0:00:00', 'metric')}
+        ${row('OF THE DAY', '0.00 %', 'pct')}
+      </div>
+      <div class="stc-math-glass stc-math-factors">
+        ${row('1 DAY', '10 MH = 24 H')}
+        ${row('1 MH', '100 MM = 2.4 H = 8\u2009640 S')}
+        ${row('1 MM', '100 MS = 1.44 MIN = 86.4 S')}
+        ${row('1 MS', '0.864 S')}
+        ${row('1 S', '1.1574 MS')}
+        ${row('1 H', '0.41667 MH')}
+      </div>
+    </div>
+    <div class="wbs-mod-does">Metric Day Math</div>
+  </section>`;
+}
+
+/** Writes the live maths of the day in every M752C-M in `root`. */
+function paintMath(root: Element, now: number): void {
+  const mods = root.querySelectorAll<HTMLElement>('.stc-math');
+  if (!mods.length) return;
+  const d = new Date(now), sec = ofDay(now), mh = (sec / DAY) * 10;
+  const v: Record<string, string> = {
+    clock: `${two(d.getHours())}:${two(d.getMinutes())}:${two(d.getSeconds())}`,
+    sec: thou(sec),
+    mh: `${mh.toFixed(4)} MH`,
+    metric: metric(mh),
+    pct: `${((sec / DAY) * 100).toFixed(2)} %`,
+  };
+  mods.forEach((m) => m.querySelectorAll<HTMLElement>('[data-math]').forEach((b) => { const t = v[b.dataset.math!]!; if (b.textContent !== t) b.textContent = t; }));
 }

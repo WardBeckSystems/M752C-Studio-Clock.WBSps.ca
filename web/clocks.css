@@ -194,7 +194,8 @@
 .stc-tape text { font-weight: 700; font-family: 'Permanent Marker', 'Marker Felt', 'Comic Sans MS', 'Segoe Print', cursive; fill: #1d1d24; text-anchor: middle; dominant-baseline: central; letter-spacing: 0.3px; }
 
 /* M752C-T, the one-hour up/down timer (APK-4483, apk4483.ts): the user's Leitch drawing, the room-lit or backlit dial */
-.stc-apk-keys, .stc-parl-keys { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; margin-bottom: 14px; }
+.stc-apk-keys { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; margin-bottom: 14px; }
+.stc-parl-keys { display: grid; grid-template-columns: repeat(6, 1fr); gap: 4px; margin-bottom: 14px; }
 .stc-apk-keys .wbs-key, .stc-parl-keys .wbs-key { min-height: 28px; font-weight: 800; letter-spacing: 0.04em; }
 .stc-apk [data-apk-dial] { cursor: pointer; }
 .stc-apk-dial { fill: url(#stcTRoom); }
@@ -250,3 +251,10 @@
 .stc-dtdv-n { font: 700 5.4px 'Helvetica Neue', Helvetica, Arial, sans-serif; fill: #ffd9d9; }
 .stc-dtdv-bcd { font: 700 5.6px ui-monospace, 'SF Mono', Menlo, monospace; fill: #ff3b2f; text-anchor: middle; }
 .stc-dtdv-dip:focus-visible rect:first-child { stroke: #fff; stroke-width: 0.8; }
+
+/* M752C-M: the maths of the metric day (parliament.ts) */
+.stc-math-well { display: flex; flex-direction: column; justify-content: center; gap: 10px; padding: 8px; }
+.stc-math-glass { display: grid; gap: 4px; padding: 8px 10px; background: #050607; border: 1px solid #2c3136; border-radius: 4px; }
+.stc-math-row { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; font: 700 0.62rem 'Helvetica Neue', Helvetica, Arial, sans-serif; letter-spacing: 0.06em; color: #9aa3ab; }
+.stc-math-row b { font: 700 0.9rem ui-monospace, 'DejaVu Sans Mono', Menlo, Consolas, monospace; color: #ff3b2f; white-space: nowrap; }
+.stc-math-factors .stc-math-row b { font-size: 0.68rem; color: #e6eaee; }

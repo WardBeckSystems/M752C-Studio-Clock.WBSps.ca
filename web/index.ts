@@ -40,7 +40,7 @@ import { dtdHtml, dtdTapes, paintDtd } from './dtd';
 import { editTape, tapeBusy } from '../../src/modules/masking-tape';
 import { wall14Html, paintWall14 } from './wall14';
 import { apk4483Html, apk4483Touch, paintApk4483 } from './apk4483';
-import { parliamentHtml, parliamentTouch, paintParliament } from './parliament';
+import { parliamentHtml, parliamentMathHtml, parliamentTouch, paintParliament } from './parliament';
 import { dtd5200vHtml, dtd5200vTouch, paintDtd5200v } from './dtd5200v';
 
 /** How many 14-inch wall clocks: one in bucket 3, then two buckets of three. */
@@ -61,7 +61,7 @@ function clockHtml(c: ClockEntry): string {
   const one: Record<string, () => string> = {
     'm752r-1': () => readerHtml(0), 'm752c-l': ledHtml, 'm752c-d': deskHtml, 'm752c-a': analogHtml, 'm752r-2': () => readerHtml(1),
     'm752c-b': boxHtml, 'm752c-s': driverHtml, 'm752g-a': spgHtml, 'm752c-u': () => udcHtml('white'), 'm752c-ub': () => udcHtml('black'),
-    'm752c-v': dtdHtml, 'm752c-h': dtd5200vHtml, 'm752c-t': apk4483Html, 'm752c-p': parliamentHtml,
+    'm752c-v': dtdHtml, 'm752c-h': dtd5200vHtml, 'm752c-t': apk4483Html, 'm752c-p': () => parliamentHtml() + parliamentMathHtml(),
   };
   return one[c.key]?.() ?? '';
 }
@@ -154,7 +154,7 @@ export class ClocksView {
     if (tapeBusy(this.el)) return; // a tape is being written on: not under the pen
     this.stamp = -1;
     if (SOLO) { patchRack(this.el, `<div class="wbs-bay stc-bay">${clockHtml(SOLO)}</div>`); this.paint(); return; }
-    patchRack(this.el, `<div class="wbs-bay stc-bay">${readerHtml(0)}${ledHtml()}${deskHtml()}${analogHtml()}${readerHtml(1)}${boxHtml()}${driverHtml()}${spgHtml()}${udcHtml('white')}${udcHtml('black')}${dtdHtml()}${dtd5200vHtml()}${Array.from({ length: WALLS }, (_, i) => wall14Html(i + 1)).join('')}${apk4483Html()}${parliamentHtml()}</div>`);
+    patchRack(this.el, `<div class="wbs-bay stc-bay">${readerHtml(0)}${ledHtml()}${deskHtml()}${analogHtml()}${readerHtml(1)}${boxHtml()}${driverHtml()}${spgHtml()}${udcHtml('white')}${udcHtml('black')}${dtdHtml()}${dtd5200vHtml()}${Array.from({ length: WALLS }, (_, i) => wall14Html(i + 1)).join('')}${apk4483Html()}${parliamentHtml()}${parliamentMathHtml()}</div>`);
     this.paint();
   }
 
