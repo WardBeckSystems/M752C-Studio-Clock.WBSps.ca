@@ -19,12 +19,15 @@ const BIG: Dial = { face: 93, tick: 90, n12: 70, f12: 20, n24: 49, f24: 11, hour
 export function analogHtml(): string {
   return `<section class="wbs-mod stc-mod stc-analog" data-rack-units="3" style="--rack-units:3" data-stc="${ANALOG_ID}" aria-label="M752C-A analog studio clock" title="M752C-A: the analog studio clock, smooth hands, the time of day in its zone (touch the zone to change it)">
     <div class="wbs-mod-top"><span>WBS</span><i class="wbs-screw"></i><span data-homage="DAC-5000">M752C-A</span></div>
+    <div class="stc-sync"><i class="stc-sync-lamp"></i><span data-stc-sync></span></div>
     <div class="stc-face"><svg viewBox="-105 -105 210 210" role="img" aria-label="Analog studio clock" data-stc-dial="${ANALOG_ID}" data-stc-motor="${ANALOG_ID}" data-stc-motor-default="3">
-      <circle r="103" class="stc-bezel"/><circle r="${BIG.face}" class="stc-dial"/>
+      <defs><radialGradient id="stcCaseA" cx="45%" cy="35%" r="65%"><stop offset="0%" stop-color="#3c4047"/><stop offset="100%" stop-color="#22252a"/></radialGradient></defs>
+      <circle r="103" fill="url(#stcCaseA)" stroke="#121417" stroke-width="1.8"/><circle r="98" fill="none" stroke="#525761" stroke-width="0.6"/><circle r="${BIG.face}" class="stc-dial"/>
       ${dialHtml(BIG)}
       <text class="stc-zone stc-zone-red" y="-25" role="button" tabindex="0" data-stc-zone="${ANALOG_ID}"></text>
       ${handsHtml(BIG)}
     </svg></div>
+    <div class="stc-status" data-stc-status></div>
     <div class="wbs-mod-does">Analog Studio Clock · LTC · ANC</div>
   </section>`;
 }

@@ -37,6 +37,7 @@ export function deskHtml(): string {
         ${handsHtml(SMALL)}
       </g>
     </svg></div>
+    <div class="stc-status" data-stc-status></div>
     <div class="wbs-mod-does">Desk Clock</div>
   </section>`;
 }

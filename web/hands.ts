@@ -28,7 +28,8 @@ let glowN = 0;
  *  light behind the dial, a faint blue), the ticks, the numbers, the brand and the motor legend. */
 export function dialHtml(d: Dial): string {
   const g = `stcRim${++glowN}`;
-  const rim = `<defs><radialGradient id="${g}" r="50%"><stop offset="0%" stop-color="#fff" stop-opacity="0"/><stop offset="78%" stop-color="#d8f0ff" stop-opacity="0.14"/><stop offset="100%" stop-color="#9fd4f5" stop-opacity="0.34"/></radialGradient></defs><circle r="${d.face}" fill="url(#${g})" class="stc-rim"/>`;
+  const face = `stcFace${glowN}`;
+  const rim = `<defs><radialGradient id="${face}" cx="50%" cy="45%" r="55%"><stop offset="0%" stop-color="#f7f7f5"/><stop offset="82%" stop-color="#e8e8e4"/><stop offset="100%" stop-color="#d5d6d1"/></radialGradient><radialGradient id="${g}" r="50%"><stop offset="0%" stop-color="#fff" stop-opacity="0"/><stop offset="78%" stop-color="#d8f0ff" stop-opacity="0.14"/><stop offset="100%" stop-color="#9fd4f5" stop-opacity="0.34"/></radialGradient></defs><circle r="${d.face}" fill="url(#${face})"/><circle r="${d.face}" fill="url(#${g})" class="stc-rim"/>`;
   const ticks = Array.from({ length: 60 }, (_, i) => {
     const a = (i * 6 * Math.PI) / 180, five = i % 5 === 0, r1 = five ? d.tick - d.face * 0.11 : d.tick - d.face * 0.05;
     return `<line x1="${(r1 * Math.sin(a)).toFixed(2)}" y1="${(-r1 * Math.cos(a)).toFixed(2)}" x2="${(d.tick * Math.sin(a)).toFixed(2)}" y2="${(-d.tick * Math.cos(a)).toFixed(2)}" stroke-width="${(five ? d.w * 1.6 : d.w * 0.7).toFixed(2)}"/>`;
@@ -39,7 +40,7 @@ export function dialHtml(d: Dial): string {
   }).join('');
   // the brand under the centre, as LEITCH is printed on its dials
   return `${rim}<g class="stc-ticks">${ticks}</g>${nums(d.n12, d.f12, 'stc-n12', 0)}${nums(d.n24, d.f24, 'stc-n24', 12)}<text class="stc-brand" y="${(d.face * 0.3).toFixed(1)}" font-size="${(d.face * 0.12).toFixed(1)}"></text>
-    <text class="stc-motor" y="${(d.face * 0.645).toFixed(1)}" font-size="${(d.face * 0.054).toFixed(2)}" role="button" tabindex="0" data-stc-motor-key></text>`;
+    <text class="stc-motor" y="${(d.face * 0.41).toFixed(1)}" font-size="${(d.face * 0.062).toFixed(2)}" role="button" tabindex="0" data-stc-motor-key></text>`;
 }
 
 /**
@@ -116,18 +117,19 @@ function drive(svg: SVGSVGElement, t: number, sec: number, ms: number): Hands {
     moves.set(svg, m);
   }
   m.last = t;
-  let at: Hands = target, status = 'LOCKED';
+  // the status lines of the user's mock-up (2026-12-17, gemini-code-1797553200043.html)
+  let at: Hands = target, status = motor === 3 ? '3-MOTOR: LOCKED TO TIMECODE' : '1-MOTOR GEARED: LOCKED TO TIMECODE';
   const e = (ms - m.start) / 1000;
   if (m.start > 0 && motor === 3) {
     if (e < HOME) {
       // each hand back to its home at 12, the shortest way down from where it stands
       const p = e / HOME, back = (a: number) => (((a % 360) + 360) % 360 || 360) * (1 - p);
       at = { h: back(m.from.h), m: back(m.from.m), s: back(m.from.s) };
-      status = 'HOMING TO 12';
+      status = '3-MOTOR: HOMING TO 12:00 TDC...';
     } else if (e < HOME + SLEW) {
       const p = (e - HOME) / SLEW, k = 1 - (1 - p) * (1 - p);
       at = { h: target.h * k, m: target.m * k, s: target.s * k };
-      status = 'SLEWING';
+      status = '3-MOTOR: SLEWING TO TIMECODE...';
     } else m.start = 0;
   } else if (m.start > 0 && motor === 1) {
     if (e < WIND) {
@@ -136,11 +138,11 @@ function drive(svg: SVGSVGElement, t: number, sec: number, ms: number): Hands {
       const def = (((target.s - m.from.s) % 21_600) + 21_600) % 21_600 || 0; // degrees of the second hand behind, forward only
       const lag = def * (1 - p);
       at = { h: target.h - lag / 720, m: target.m - lag / 60, s: target.s - lag };
-      status = 'WINDING';
+      status = '1-MOTOR GEARED: WINDING TO TIME...';
     } else m.start = 0;
   }
   m.shown = at;
-  m.status = `${motor}-MOTOR · ${status}`;
+  m.status = status;
   return at;
 }
 
@@ -177,8 +179,19 @@ export function paintHands(root: Element, zoneOfFace: (id: string) => string, no
     turn('h', at.h);
     turn('m', at.m);
     turn('s', at.s);
-    const mo = svg.querySelector('.stc-motor'), st = moves.get(svg)?.status ?? '';
-    if (mo && mo.textContent !== st) mo.textContent = st;
+    // the series under the brand: DAC SLAVE (three motors) or ADC SLAVE (one geared motor); the status line under the
+    // clock; the LTC SYNC readout and its lamp, lit for the first half of each second
+    const mv = moves.get(svg), series = mv?.motor === 1 ? 'ADC SLAVE' : 'DAC SLAVE';
+    const mo = svg.querySelector('.stc-motor');
+    if (mo && mo.textContent !== series) mo.textContent = series;
+    const mod = svg.closest('.stc-mod');
+    const st = mod?.querySelector('[data-stc-status]');
+    if (st && mv && st.textContent !== mv.status) st.textContent = mv.status;
+    const sync = mod?.querySelector('[data-stc-sync]');
+    const pad = (n: number) => String(n).padStart(2, '0');
+    const txt = `LTC SYNC: ${pad(w.h)}:${pad(w.m)}:${pad(w.s)}`;
+    if (sync && sync.textContent !== txt) sync.textContent = txt;
+    mod?.querySelector('.stc-sync-lamp')?.classList.toggle('lit', w.ms < 500);
     const z = svg.querySelector('.stc-zone');
     if (z && z.textContent !== w.name) z.textContent = w.name;
     const b = svg.querySelector('.stc-brand'), name = brand();
