@@ -269,13 +269,19 @@
 .stc-desk-well { container-type: size; perspective: 120cqw; perspective-origin: 50% 20%; position: relative; overflow: hidden; }
 .stc-desk-scene { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; cursor: grab; touch-action: none; user-select: none; }
 .stc-desk-scene.grab { cursor: grabbing; }
-.stc-desk-3d { --w: 56cqw; --h: 48cqw; --d: 36cqw; position: relative; width: var(--w); height: var(--h); transform-style: preserve-3d;
+/* The case is a wedge (user, 2026-12-19: "the desk clock is not a cube. the front face is slanted", a photo of an
+   ADC-5105): upright back, a deep base (--d), a short flat top (--t) and the face leaning back between them. The face is
+   --l long, tipped --tilt: --l = √(h² + (d − t)²), --tilt = atan((d − t) / h), worked out for 50 / 36 / 14. The sides are
+   the same rectangle cut to the wedge (clip-path). */
+.stc-desk-3d { --w: 56cqw; --h: 50cqw; --d: 36cqw; --t: 14cqw; --l: 54.6cqw; --tilt: 23.75deg; --tp: 38.9%; position: relative; width: var(--w); height: var(--h); transform-style: preserve-3d;
   transform: rotateX(var(--rx, -14deg)) rotateY(var(--ry, 24deg)) rotateZ(var(--rz, 0deg)); }
-.stc-desk-front { width: var(--w); height: var(--h); transform: translateZ(calc(var(--d) / 2)); }
+.stc-desk-front { width: var(--w); height: var(--l); top: calc((var(--h) - var(--l)) / 2); transform: translateZ(calc(var(--t) / 2)) rotateX(var(--tilt)); }
 .stc-desk-front svg { display: block; width: 100%; height: 100%; }
-.stc-desk-top { width: var(--w); height: var(--d); top: calc(var(--d) / -2); transform: rotateX(90deg); border-radius: 2px;
-  background: linear-gradient(180deg, #3a3c40 0%, #26272a 100%); }
-.stc-desk-left { width: var(--d); height: var(--h); left: calc(var(--d) / -2); transform: rotateY(-90deg); background: linear-gradient(90deg, #111214, #1d1e21); }
-.stc-desk-right { width: var(--d); height: var(--h); left: calc(var(--w) - var(--d) / 2); transform: rotateY(90deg); background: linear-gradient(270deg, #111214, #1d1e21); }
+.stc-desk-top { width: var(--w); height: var(--t); top: calc(var(--t) / -2); transform: translateZ(calc(var(--t) / 2 - var(--d) / 2)) rotateX(90deg); border-radius: 1px;
+  background: linear-gradient(180deg, #2c2e31 0%, #1d1e21 100%); box-shadow: inset 0 0 0 0.6cqw #3a3c40; }
+.stc-desk-left { width: var(--d); height: var(--h); left: calc(var(--d) / -2); transform: rotateY(-90deg); background: linear-gradient(90deg, #17181b, #2b2d31);
+  clip-path: polygon(0 0, var(--tp) 0, 100% 100%, 0 100%); }
+.stc-desk-right { width: var(--d); height: var(--h); left: calc(var(--w) - var(--d) / 2); transform: rotateY(90deg); background: linear-gradient(270deg, #17181b, #2b2d31);
+  clip-path: polygon(calc(100% - var(--tp)) 0, 100% 0, 100% 100%, 0 100%); }
 .stc-desk-bottom { width: var(--w); height: var(--d); top: calc(var(--h) - var(--d) / 2); transform: rotateX(-90deg); background: #0a0a0b; }
-.stc-desk-back { width: var(--w); height: var(--h); transform: rotateY(180deg) translateZ(calc(var(--d) / 2)); border-radius: 3px; background: linear-gradient(180deg, #1c1d20, #0e0e10); }
+.stc-desk-back { width: var(--w); height: var(--h); transform: rotateY(180deg) translateZ(calc(var(--d) / 2)); border-radius: 1px; background: linear-gradient(180deg, #1c1d20, #0e0e10); }

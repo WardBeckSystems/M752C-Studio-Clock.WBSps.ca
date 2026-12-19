@@ -18,14 +18,15 @@ const SMALL: Dial = { face: 30, tick: 29, n12: 21.5, f12: 6.6, n24: 14.5, f24: 3
 
 /** Gives the HTML of the M752C-D module. */
 export function deskHtml(): string {
-  // the front: the case's face and the dial in its recess (the dial's hands are drawn by the analog clock's painter)
-  const front = `<svg viewBox="0 0 100 86" preserveAspectRatio="none" role="img" aria-label="Desk clock" data-stc-dial="${ANALOG_ID}" data-stc-motor="m752c-d" data-stc-motor-default="1">
+  // the front: the case's slanted face (the case is a wedge, not a cube: user, 2026-12-19, with a photo of an ADC-5105)
+  // and the dial in its recess (the dial's hands are drawn by the analog clock's painter)
+  const front = `<svg viewBox="0 0 100 97.5" preserveAspectRatio="none" role="img" aria-label="Desk clock" data-stc-dial="${ANALOG_ID}" data-stc-motor="m752c-d" data-stc-motor-default="1">
       <defs>
         <linearGradient id="stcCaseFront" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#2a2b2e"/><stop offset="100%" stop-color="#0c0c0d"/></linearGradient>
         <radialGradient id="stcGlass" cx="40%" cy="30%" r="75%"><stop offset="0%" stop-color="#ffffff"/><stop offset="70%" stop-color="#f1f1ee"/><stop offset="100%" stop-color="#d6d6d2"/></radialGradient>
       </defs>
-      <rect x="0.5" y="0.5" width="99" height="85" rx="3" fill="url(#stcCaseFront)" stroke="#55585d" stroke-width="0.7"/>
-      <g transform="translate(50 43)">
+      <rect x="0.5" y="0.5" width="99" height="96.5" rx="1.5" fill="url(#stcCaseFront)" stroke="#55585d" stroke-width="0.7"/>
+      <g transform="translate(50 51)">
         <circle r="33.5" class="stc-recess"/>
         <circle r="${SMALL.face}" fill="url(#stcGlass)"/>
         ${dialHtml(SMALL)}
