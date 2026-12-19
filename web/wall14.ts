@@ -21,7 +21,7 @@
  */
 
 import { wall, zoneOf } from './zone';
-import { rearHtml, isTurned, ltcDayMs, shiftMs, sweeps, glowOf, tapeOf, tape, warm } from './rear';
+import { rearHtml, isTurned, ltcDayMs, shiftMs, sweeps, glowOf, tapeOf, tape, cityTape, warm } from './rear';
 
 const C = 300;
 const pt = (deg: number, r: number) => [C + r * Math.sin((deg * Math.PI) / 180), C - r * Math.cos((deg * Math.PI) / 180)] as const;
@@ -79,7 +79,7 @@ export function wall14Html(n = 1): string {
         <circle cx="${C}" cy="${C}" r="252.5" fill="none" class="stc-glow-line" stroke-width="3"/></g>
       ${ticks}${nums}${screws}
       <text x="${C}" y="${C + 95}" class="stc-w14-brand">LEITCH</text>
-      <g class="stc-w14-led"><title>FREE RUN: lit while the clock runs on its own</title><circle cx="${C}" cy="${C + 241}" r="16" fill="url(#stcW14Led${u})"/><circle cx="${C}" cy="${C + 241}" r="4.6" fill="#ff2a3c"/><circle cx="${C}" cy="${C + 241}" r="2" fill="#ffe5e8"/></g>
+      <g class="stc-w14-led"><title>FREE RUN: lit while the clock runs on its own</title><circle cx="${C}" cy="${C + 132}" r="12" fill="url(#stcW14Led${u})"/><circle cx="${C}" cy="${C + 132}" r="4.6" fill="#ff2a3c"/><circle cx="${C}" cy="${C + 132}" r="2" fill="#ffe5e8"/></g>
       <g filter="url(#stcW14Sh${u})">
         <polygon data-w14="h" points="-18,40 18,40 15,-132 -15,-132" fill="#111"/>
         <polygon data-w14="m" points="-15,46 15,46 6,-224 -6,-224" fill="#111"/>
@@ -88,6 +88,7 @@ export function wall14Html(n = 1): string {
       </g>
       <ellipse cx="${C}" cy="${C - 165}" rx="200" ry="92" fill="url(#stcW14Glare${u})" clip-path="url(#stcW14Clip${u})" class="stc-w14-warm" pointer-events="none"/>
       ${tape(C, 22, 300, tapeOf(id, zoneOfWall(id)), -1.5, 15)}
+      ${tape(C, 553, 420, [cityTape(zoneOfWall(id))], 1.2, 50)}
     </svg>${rearHtml(id, zoneOfWall(id))}</div>
     <div class="wbs-mod-does">14-inch Wall Clock · LTC IN</div>
   </section>`;

@@ -101,7 +101,14 @@ export function tapeOf(id: string, zone: string): string[] {
   const s = sourceOf(id), l = leadsOf(id);
   if (s) return [s.label, `${s.rate} · ${offsetName(s)}`];
   // on its own: the city of its zone, big, then what it runs on (user, 2026-12-17: "these should be major cities around the world")
-  return [cityOf(zone), `${l.dips[3] ? 'RUN ON SECONDARY' : 'INTERNAL'} · ${wall(zone).name}${l.shift ? ` ${l.shift > 0 ? '+' : '−'}${Math.abs(l.shift)} MIN` : ''}`];
+  return [`${l.dips[3] ? 'RUN ON SECONDARY' : 'INTERNAL'} · ${wall(zone).name}${l.shift ? ` ${l.shift > 0 ? '+' : '−'}${Math.abs(l.shift)} MIN` : ''}`];
+}
+/**
+ * Gives the city of clock `id`'s zone, for the big tape at the bottom of its case (user, 2026-12-19: "two piece of tape,
+ * one at the bottom 5 lines big for the city name"); the top tape keeps what it runs on.
+ */
+export function cityTape(zone: string): string {
+  return cityOf(zone);
 }
 
 /** Draws a strip of masking tape with lines of marker writing on it, centred at (x, y), turned `deg`. */
