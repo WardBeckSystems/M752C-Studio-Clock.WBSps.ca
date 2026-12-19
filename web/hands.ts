@@ -87,6 +87,16 @@ export function toggleMotor(svg: SVGSVGElement): void {
   const m = moves.get(svg);
   if (m) moves.set(svg, { ...m, start: -1 }); // a power-up from where the hands stand
 }
+/** Winds the hands again: the motors catch up from where the hands stand, as at power-up. Why: the WIND key (user,
+ * 2026-12-19: "there should be a wind button"). */
+export function wind(svg: SVGSVGElement): void {
+  const m = moves.get(svg);
+  if (m) moves.set(svg, { ...m, start: -1, unsettled: 0 });
+}
+/** The motor that dial `svg` has now (its kept pick, else its default). Why: the DIP switch shows it. */
+export function motorNow(svg: SVGSVGElement): Motor {
+  return motorOf(svg.dataset.stcMotor ?? '', dfltOf(svg));
+}
 const dfltOf = (svg: SVGSVGElement): Motor => (svg.dataset.stcMotorDefault === '1' ? 1 : 3);
 
 /** Angles of the three hands, in degrees (they may run past 360 while catching up). */

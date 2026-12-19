@@ -49,7 +49,7 @@ import { dtd5200vHtml, dtd5200vTouch, paintDtd5200v } from './dtd5200v';
 
 /** How many 14-inch wall clocks: one in bucket 3, then two buckets of three. */
 const WALLS = 7;
-import { paintHands, toggleMotor, toggleSmooth } from './hands';
+import { paintHands, toggleMotor, toggleSmooth, wind, motorNow, smooth } from './hands';
 import { patchName, patchNext } from './rear';
 import { rearTouch } from './rear';
 import { nextZone, zoneOf } from './zone';
@@ -126,18 +126,22 @@ export class ClocksView {
       // a masking tape (the time displays'): write on it
       const tape = t.closest<HTMLElement>('.mtape[data-mtape]');
       if (tape) { editTape(tape, dtdTapes, () => this.render(), 12); return; }
+      // the hand clocks' WIND key and their mode DIP switch (MOTOR 1 / 3, HANDS STEP / SMOOTH)
+      const wk = t.closest<HTMLElement>('[data-stc-wind]');
+      if (wk) { const d = wk.closest('.stc-mod')?.querySelector<SVGSVGElement>('svg[data-stc-dial]'); if (d) wind(d); return; }
+      const dip = t.closest<HTMLElement>('[data-stc-dip]');
+      if (dip) {
+        const d = dip.closest('.stc-mod')?.querySelector<SVGSVGElement>('svg[data-stc-dial]');
+        if (d) { if (dip.dataset.stcDip === 'motor') toggleMotor(d); else toggleSmooth(d.dataset.stcDial!); paintDips(this.el); }
+        return;
+      }
       // LTC IN: COMPUTER, or the next running timecode
       const pk = t.closest<HTMLElement>('[data-stc-patch]');
       if (pk) { patchNext(pk.dataset.stcPatch!); paintPatches(this.el); return; }
       const z = t.closest<SVGElement>('[data-stc-zone]');
       if (z) { nextZone(z.dataset.stcZone!, z.dataset.stcZoneDefault); if (z.closest('.stc-dtd')) this.render(); return; }
-      // the status line under a clock (1-MOTOR / 3-MOTOR …) is its motor key; the dial itself is not labelled
-      const st = t.closest('[data-stc-status]');
-      const dial = st ? st.closest('.stc-mod')?.querySelector<SVGSVGElement>('svg[data-stc-dial]') : t.closest<SVGSVGElement>('svg[data-stc-dial]');
-      if (!dial) return;
-      // the status line, or the desk clock: 1 or 3 motors; the analog dial: STEP or SMOOTH
-      if (st) toggleMotor(dial);
-      else if (t.closest('.stc-analog')) toggleSmooth(dial.dataset.stcDial!);
+      // the modes (1 / 3 motors, STEP / SMOOTH) are the DIP switch's now, not a touch on the status line or the dial
+      // (user, 2026-12-19: "the modes should be a dip switch")
     };
     this.el.addEventListener('click', touch);
     wireBox(this.el);
@@ -180,9 +184,10 @@ export class ClocksView {
   private render(): void {
     if (tapeBusy(this.el)) return; // a tape is being written on: not under the pen
     this.stamp = -1;
-    if (this.solo) { patchRack(this.el, `<div class="wbs-bay stc-bay">${clockHtml(this.solo)}</div>`); addPatches(this.el); this.paint(); return; }
+    if (this.solo) { patchRack(this.el, `<div class="wbs-bay stc-bay">${clockHtml(this.solo)}</div>`); addPatches(this.el); addWinds(this.el); this.paint(); return; }
     patchRack(this.el, `<div class="wbs-bay stc-bay">${ledHtml()}${deskHtml()}${analogHtml()}${this.udt.html()}${boxHtml()}${driverHtml()}${spgHtml()}${udcHtml('white')}${udcHtml('black')}${dtdHtml()}${dtd5200vHtml()}${Array.from({ length: WALLS }, (_, i) => wall14Html(i + 1)).join('')}${apk4483Html()}${parliamentHtml()}${parliamentMathHtml()}</div>`);
     addPatches(this.el);
+    addWinds(this.el);
     this.paint();
   }
 
@@ -240,6 +245,35 @@ function addPatches(root: Element): void {
   });
   paintPatches(root);
 }
+/** The hand clocks: the analog and desk clocks. */
+const HAND_CLOCK = /^m752c-(a|d)$/;
+/**
+ * Puts on each hand clock in `root` a WIND key (the motors catch up again, as at power-up) and the DIP switch of its
+ * modes: 1 MOTOR (up 3 motors, down 1 geared motor) and 2 HANDS (up SMOOTH, down STEP). Why: user, 2026-12-19: "there
+ * should be a wind button", "the modes should be a dip switch" (they were a touch on the status line and on the dial).
+ */
+function addWinds(root: Element): void {
+  root.querySelectorAll<HTMLElement>('.stc-mod[data-stc]').forEach((m) => {
+    if (!HAND_CLOCK.test(m.dataset.stc!) || m.querySelector('[data-stc-wind]')) return;
+    const row = document.createElement('div');
+    row.className = 'stc-wind-row';
+    const sw = (k: string, n: number, up: string, down: string) => `<button type="button" class="stc-dip-sw" data-stc-dip="${k}" title="${n} ${k.toUpperCase()}: up ${up}, down ${down}"><i></i><b>${n}</b></button>`;
+    row.innerHTML = `<button type="button" class="wbs-key stc-wind" data-stc-wind title="WIND: the hands catch up again, as at power-up">WIND</button>
+      <span class="stc-dip" aria-label="Mode switches"><em>ON</em>${sw('motor', 1, '3 MOTORS', '1 MOTOR')}${sw('hands', 2, 'SMOOTH', 'STEP')}</span>`;
+    (m.querySelector('[data-stc-patch]') ?? m.querySelector('.wbs-mod-does') ?? m).before(row);
+  });
+  paintDips(root);
+}
+/** Sets each DIP switch up or down from its clock's mode. */
+function paintDips(root: Element): void {
+  root.querySelectorAll<HTMLElement>('[data-stc-dip]').forEach((b) => {
+    const d = b.closest('.stc-mod')?.querySelector<SVGSVGElement>('svg[data-stc-dial]');
+    if (!d) return;
+    const on = b.dataset.stcDip === 'motor' ? motorNow(d) === 3 : smooth(d.dataset.stcDial!);
+    if (b.getAttribute('aria-pressed') !== String(on)) b.setAttribute('aria-pressed', String(on));
+  });
+}
+
 /** Writes what each clock runs on, on its LTC IN key; lit while patched to timecode. */
 function paintPatches(root: Element): void {
   root.querySelectorAll<HTMLElement>('[data-stc-patch]').forEach((b) => {
