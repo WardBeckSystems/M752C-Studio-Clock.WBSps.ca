@@ -265,7 +265,8 @@ export function paintHands(root: Element, zoneOfFace: (id: string) => string, no
     mod?.querySelector('.stc-sync-lamp')?.classList.toggle('lit', w.ms < 500);
     const z = svg.querySelector('.stc-zone');
     if (z && z.textContent !== w.name) z.textContent = w.name;
-    const b = svg.querySelector('.stc-brand'), name = brand();
-    if (b && b.textContent !== name) b.textContent = name;
+    // (the brand is on the dial; the desk clock's dial is a layer of its own behind its hands: desk.ts)
+    const name = brand();
+    (mod ?? svg).querySelectorAll('.stc-brand').forEach((b) => { if (b.textContent !== name) b.textContent = name; });
   });
 }

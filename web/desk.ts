@@ -15,24 +15,41 @@ import { ANALOG_ID } from './analog';
 
 /** The sizes of the little dial. */
 const SMALL: Dial = { face: 30, tick: 29, n12: 21.5, f12: 6.6, n24: 14.5, f24: 3.6, hour: 13, min: 21, sec: 24, w: 0.7 };
+/** The viewBox of every layer of the front (the case's face), the dial's centre on it, and the radius of its hole. */
+const VB = 'viewBox="0 0 100 97.5" preserveAspectRatio="none"';
+const AT = 'translate(50 51)';
+const HOLE = 33.5;
+/** The rings that draw the wall of the recess, from the glass back to the dial (its depth: clocks.css --stc-desk-deep). */
+const RINGS = 28;
 
 /** Gives the HTML of the M752C-D module. */
 export function deskHtml(): string {
-  // the front: the case's slanted face (the case is a wedge, not a cube: user, 2026-12-19, with a photo of an ADC-5105)
-  // and the dial in its recess (the dial's hands are drawn by the analog clock's painter)
-  const front = `<svg viewBox="0 0 100 97.5" preserveAspectRatio="none" role="img" aria-label="Desk clock" data-stc-dial="${ANALOG_ID}" data-stc-motor="m752c-d" data-stc-motor-default="1">
-      <defs>
-        <linearGradient id="stcCaseFront" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#2a2b2e"/><stop offset="100%" stop-color="#0c0c0d"/></linearGradient>
-        <radialGradient id="stcGlass" cx="40%" cy="30%" r="75%"><stop offset="0%" stop-color="#ffffff"/><stop offset="70%" stop-color="#f1f1ee"/><stop offset="100%" stop-color="#d6d6d2"/></radialGradient>
-      </defs>
-      <rect x="0.5" y="0.5" width="99" height="96.5" rx="1.5" fill="url(#stcCaseFront)" stroke="#55585d" stroke-width="0.7"/>
-      <g transform="translate(50 51)">
-        <circle r="33.5" class="stc-recess"/>
-        <circle r="${SMALL.face}" fill="url(#stcGlass)"/>
-        ${dialHtml(SMALL)}
-        ${handsHtml(SMALL)}
-      </g>
+  // the front in layers one behind the other, as the real clock is built (user, 2026-12-19: "when off to the side... I
+  // want to see the layers of glass. the hands then the face like it's 1\" deep", "in real life with the glowing"):
+  // the case's slanted face (a wedge, not a cube: user, 2026-12-19, a photo of an ADC-5105) with the hole of the dial,
+  // the glass in the hole, the hands behind it, the recess going back DEPTH and the backlit dial at its bottom. All the
+  // layers draw on one viewBox, so they line up face-on. The hands are painted by the analog clock's painter.
+  const layer = (z: string, body: string, attrs = '') => `<svg class="stc-desk-layer" style="--z:${z}" ${VB} aria-hidden="true"${attrs}>${body}</svg>`;
+  const plate = `<svg class="stc-desk-layer stc-desk-plate" ${VB} role="img" aria-label="Desk clock">
+      <defs><linearGradient id="stcCaseFront" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#2a2b2e"/><stop offset="100%" stop-color="#0c0c0d"/></linearGradient></defs>
+      <path fill-rule="evenodd" d="M0.5 0.5H99.5V97H0.5Z M${50 - HOLE} 51a${HOLE} ${HOLE} 0 1 0 ${HOLE * 2} 0a${HOLE} ${HOLE} 0 1 0 ${-HOLE * 2} 0Z" fill="url(#stcCaseFront)" stroke="#55585d" stroke-width="0.7"/>
     </svg>`;
+  // the glass: nearly clear, a sheen across it and the dial's light caught in its edge
+  const glass = layer('-0.3cqw', `<defs><linearGradient id="stcDeskSheen" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fff" stop-opacity="0.22"/><stop offset="38%" stop-color="#fff" stop-opacity="0.05"/><stop offset="62%" stop-color="#fff" stop-opacity="0"/><stop offset="100%" stop-color="#cfeaff" stop-opacity="0.08"/></linearGradient></defs>
+      <g transform="${AT}"><circle r="${HOLE}" fill="url(#stcDeskSheen)"/><circle r="${HOLE - 0.4}" fill="none" stroke="#d8f0ff" stroke-opacity="0.18" stroke-width="0.5"/><path d="M${-HOLE * 0.62} ${-HOLE * 0.5}A${HOLE * 0.9} ${HOLE * 0.9} 0 0 1 ${HOLE * 0.2} ${-HOLE * 0.86}" fill="none" stroke="#fff" stroke-opacity="0.35" stroke-width="1.1" stroke-linecap="round"/></g>`, ' data-stc-glass');
+  // the wall of the recess: rings from the glass back to the dial, darker toward the front, lit by the dial behind
+  const wall = Array.from({ length: RINGS }, (_, i) => {
+    const k = (i + 0.5) / RINGS, lit = (a: number, b: number) => Math.round(a + (b - a) * k ** 1.6);
+    return layer(`calc(var(--stc-desk-deep) * ${(-k).toFixed(3)})`, `<circle cx="50" cy="51" r="${HOLE - 0.35}" fill="none" stroke="rgb(${lit(18, 150)} ${lit(19, 186)} ${lit(22, 208)})" stroke-width="1.6"/>`);
+  }).reverse().join('');
+  const hands = layer('calc(var(--stc-desk-deep) * -0.82)', `<g transform="${AT}">${handsHtml(SMALL)}</g>`, ` data-stc-dial="${ANALOG_ID}" data-stc-motor="m752c-d" data-stc-motor-default="1"`);
+  // the dial at the back: lit from behind, its light round the edge of the face
+  const dial = layer('calc(var(--stc-desk-deep) * -1)', `<defs>
+        <radialGradient id="stcGlass" cx="40%" cy="30%" r="75%"><stop offset="0%" stop-color="#ffffff"/><stop offset="70%" stop-color="#f1f1ee"/><stop offset="100%" stop-color="#d6d6d2"/></radialGradient>
+        <radialGradient id="stcDeskGlow" r="50%"><stop offset="80%" stop-color="#e6f4ff"/><stop offset="100%" stop-color="#7fb4d6"/></radialGradient>
+      </defs>
+      <g transform="${AT}"><circle r="${HOLE}" fill="url(#stcDeskGlow)"/><circle r="${SMALL.face}" fill="url(#stcGlass)"/>${dialHtml(SMALL)}</g>`);
+  const front = `${dial}${hands}${wall}${glass}${plate}`;
   return `<section class="wbs-mod stc-mod stc-desk" data-rack-units="2" style="--rack-units:2" data-stc="m752c-d" aria-label="M752C-D desk clock" title="M752C-D: the desk clock, in an open module (the analog clock's time)">
     <div class="wbs-mod-top"><span>WBS</span><i class="wbs-screw"></i><span data-homage="ADC-5112">M752C-D</span></div>
     <div class="stc-well stc-desk-well"><div class="stc-desk-scene" title="Drag to turn the clock; double-click sets it back">
