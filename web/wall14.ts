@@ -21,6 +21,7 @@
  */
 
 import { wall, zoneOf } from './zone';
+import { faultOf, faultArm, paintBlink, ring } from './mishaps';
 import { rearHtml, isTurned, ltcDayMs, shiftMs, sweeps, glowOf, tapeOf, tape, cityTape, warm } from './rear';
 
 const C = 300;
@@ -78,7 +79,7 @@ export function wall14Html(n = 1): string {
         <circle cx="${C}" cy="${C}" r="254" fill="none" stroke="url(#stcW14Top${u})" stroke-width="29"/>
         <circle cx="${C}" cy="${C}" r="252.5" fill="none" class="stc-glow-line" stroke-width="3"/></g>
       ${ticks}${nums}${screws}
-      <text x="${C}" y="${C + 95}" class="stc-w14-brand">LEITCH</text>
+      <text x="${C}" y="${C + 95}" class="stc-w14-brand">LEITCH</text><text x="${C}" y="${C + 110}" class="stc-w14-brand" style="font-size:10px;letter-spacing:1.2px">CLOCKS AND TECHNOLOGIES</text>
       <g class="stc-w14-led"><title>FREE RUN: lit while the clock runs on its own</title><circle cx="${C}" cy="${C + 132}" r="12" fill="url(#stcW14Led${u})"/><circle cx="${C}" cy="${C + 132}" r="4.6" fill="#ff2a3c"/><circle cx="${C}" cy="${C + 132}" r="2" fill="#ffe5e8"/></g>
       <g filter="url(#stcW14Sh${u})">
         <polygon data-w14="h" points="-18,40 18,40 15,-132 -15,-132" fill="#111"/>
@@ -96,6 +97,8 @@ export function wall14Html(n = 1): string {
 
 /** The second each clock shows. Why: the hands step once a second. */
 const shown = new WeakMap<Element, string>();
+/** Where the hands of each wall clock stood when its fault began. */
+const stuckAt = new WeakMap<Element, { at: number; deg: Record<string, number> }>();
 /** Turns the hands of every wall clock in `root`, and sets its glow. Why: index.ts calls it each frame. */
 export function paintWall14(root: Element, now = Date.now()): void {
   root.querySelectorAll<HTMLElement>('.stc-w14').forEach((mod) => {
@@ -112,10 +115,28 @@ export function paintWall14(root: Element, now = Date.now()): void {
       mod.classList.toggle('stc-on-ltc', lt !== null);
       mod.classList.toggle('stc-warm', hot);
     }
-    const key = sweep ? `${now}` : `${w.h}:${w.m}:${w.s}`;
+    const deg: Record<string, number> = { h: ((w.h % 12) + w.m / 60) * 30, m: (w.m + w.s / 60) * 6, s: (w.s + (sweep ? w.ms / 1000 : 0)) * 6 };
+    // the programmed jitter and the faults (mishaps.ts): the step's ring; a hit on the top screw, or now and then on
+    // its own a hand that falls off; where the hands stood when the fault began
+    if (!sweep) deg.s += ring(w.ms);
+    const f = faultOf(id, now, true);
+    paintBlink(mod, f, now);
+    const off: Record<string, [number, number]> = { h: [0, 0], m: [0, 0], s: [0, 0] };
+    if (f) {
+      if (stuckAt.get(mod)?.at !== f.at) stuckAt.set(mod, { at: f.at, deg: { ...deg } });
+      const was = stuckAt.get(mod)!.deg;
+      // (the hands' tip and tail from the pin, and the inside of the dial: the polygons below)
+      const size: Record<string, [number, number]> = { h: [132, 40], m: [224, 46], s: [228, 76] };
+      for (const k of ['h', 'm', 's'] as const) {
+        const a = faultArm(id, f, k, now, deg[k], was[k], size[k][0], size[k][1], 248);
+        if (a) { deg[k] = a.r; off[k] = [a.x, a.y]; }
+      }
+    }
+    // drawn each frame while anything moves between seconds, else once a second
+    const still = !f && deg.s % 6 === 0;
+    const key = !still || sweep ? `${now}` : `${w.h}:${w.m}:${w.s}`;
     if (shown.get(mod) === key) return;
     shown.set(mod, key);
-    const deg: Record<string, number> = { h: ((w.h % 12) + w.m / 60) * 30, m: (w.m + w.s / 60) * 6, s: (w.s + (sweep ? w.ms / 1000 : 0)) * 6 };
-    mod.querySelectorAll<SVGPolygonElement>('[data-w14]').forEach((p) => p.setAttribute('transform', `translate(${C} ${C}) rotate(${deg[p.dataset.w14!]})`));
+    mod.querySelectorAll<SVGPolygonElement>('[data-w14]').forEach((p) => { const k = p.dataset.w14!; p.setAttribute('transform', `translate(${(C + off[k][0]).toFixed(1)} ${(C + off[k][1]).toFixed(1)}) rotate(${deg[k].toFixed(2)})`); });
   });
 }

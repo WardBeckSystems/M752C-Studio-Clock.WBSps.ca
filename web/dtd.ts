@@ -44,7 +44,7 @@ function panel(id: string, dflt: string, n: number): string {
       <rect width="1900" height="175" rx="4" fill="url(#stcDtdAlu)" stroke="#6c7278" stroke-width="1.5"/>
       <rect x="4" y="6" width="1892" height="163" rx="2" fill="url(#stcDtdBlue)"/><rect x="4" y="6" width="1892" height="163" rx="2" fill="url(#stcDtdSheen)"/>
       ${ear(14, 14)}${ear(14, 135)}${ear(1848, 14)}${ear(1848, 135)}
-      <g transform="translate(52 71)"><rect width="132" height="33" rx="2" fill="#e6edf2" stroke="#0c3c5c" stroke-width="1"/><rect x="3" y="3" width="126" height="27" rx="1" fill="#186da3"/><text x="66" y="24.5" class="stc-dtd-badge">LEITCH</text></g>
+      <g transform="translate(52 71)"><rect width="132" height="33" rx="2" fill="#e6edf2" stroke="#0c3c5c" stroke-width="1"/><rect x="3" y="3" width="126" height="27" rx="1" fill="#186da3"/><text x="66" y="24.5" class="stc-dtd-badge">LEITCH</text><text x="66" y="46" class="stc-dtd-badge" style="font-size:9px;letter-spacing:1.6px">CLOCKS AND TECHNOLOGIES</text></g>
       <g data-stc-zone="${id}" data-stc-zone-default="${dflt}" role="button" tabindex="0" class="stc-dtd-win"><title>${esc(name)}: touch for the next zone</title><rect x="595" y="29" width="710" height="117" rx="3" fill="url(#stcDtdWin)" stroke="#122d3d" stroke-width="2.5"/>
       <rect x="615" y="33" width="174" height="109" fill="url(#stcDtdBay)"/><rect x="832" y="33" width="174" height="109" fill="url(#stcDtdBay)"/><rect x="1049" y="33" width="174" height="109" fill="url(#stcDtdBay)"/>
       <g class="stc-dtd-digits">${digits}<circle cx="810" cy="68" r="5"/><circle cx="810" cy="108" r="5"/><circle cx="1027" cy="68" r="5"/><circle cx="1027" cy="108" r="5"/></g>

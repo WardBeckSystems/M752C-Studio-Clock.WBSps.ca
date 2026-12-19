@@ -68,8 +68,8 @@ export function apk4483Html(): string {
       <g class="stc-apk-ticks">${ticks}</g>
       <g class="stc-apk-up">${up}</g>
       <g class="stc-apk-down">${down}</g>
-      <text x="${C}" y="238" class="stc-apk-brand">LEITCH</text>
-      <text x="${C}" y="258" class="stc-apk-model">APK-4483</text><text x="${C}" y="356" class="stc-apk-model">UP / DOWN · 1 HOUR</text>
+      <text x="${C}" y="236" class="stc-apk-brand">LEITCH</text><text x="${C}" y="251" class="stc-apk-model" style="font-size:7px">CLOCKS AND TECHNOLOGIES</text>
+      <text x="${C}" y="266" class="stc-apk-model">APK-4483</text><text x="${C}" y="356" class="stc-apk-model">UP / DOWN · 1 HOUR</text>
       <text x="${C}" y="519" class="stc-apk-made">MADE IN USA</text>
       <circle cx="249" cy="306" r="2.8" fill="#52565a"/><circle cx="352" cy="296" r="2.8" fill="#52565a"/>
       <g class="stc-apk-led"><circle cx="${C}" cy="507" r="18" fill="url(#stcTLed)"/><circle cx="${C}" cy="507" r="4.2" fill="#ff2a3c"/><circle cx="${C}" cy="507" r="2" fill="#ffe5e8"/></g>

@@ -297,3 +297,15 @@
 .stc-dip-sw[aria-pressed="true"] i { bottom: auto; top: 2px; }
 .stc-dip-sw b { position: absolute; left: 0; right: 0; bottom: -10px; font: 700 7px/1 'Helvetica Neue', Arial, sans-serif; color: var(--wbs-ink, #e6eaee); }
 .stc-dip-sw:focus-visible { outline: 1px solid #fff; }
+
+/* A clock's fault ending (mishaps.ts, user 2026-12-19: "after 5 seconds of failure it blinks red and things get back"):
+   the whole module flashes red, four times in its second */
+.stc-mod.stc-fault-blink { position: relative; }
+.stc-mod.stc-fault-blink::after {
+  content: ''; position: absolute; inset: 0; pointer-events: none; z-index: 20; border-radius: inherit;
+  background: rgba(255, 30, 20, 0.45); box-shadow: inset 0 0 0 3px #ff2a1f, 0 0 18px 4px rgba(255, 40, 30, 0.75);
+  animation: stc-fault-blink 0.25s steps(1, end) infinite;
+}
+@keyframes stc-fault-blink { 50% { opacity: 0; } }
+/* the top screw of a clock with faults: a hit makes the next (JITTER, JAM, DEAD ARM) */
+:is(.stc-analog, .stc-desk, .stc-w14) > .wbs-mod-top > .wbs-screw { cursor: pointer; pointer-events: auto; }

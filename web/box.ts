@@ -36,7 +36,7 @@ export function boxHtml(): string {
       <rect x="16" y="16" width="568" height="178" rx="6" fill="none" stroke="#f0efe9" stroke-width="1" opacity="0.6"/>
       <rect x="26" y="26" width="548" height="158" rx="5" fill="url(#stcBoxFace)" stroke="#2c2f33" stroke-width="1.5"/>
       <polygon points="26,26 240,26 110,184 26,184" fill="#ffffff" opacity="0.025"/>
-      <g transform="translate(50 42)"><rect width="66" height="16" rx="1" fill="none" stroke="#d8dad6" stroke-width="1.5"/><text x="33" y="12.2" class="stc-box-brand">LEITCH</text></g>
+      <g transform="translate(50 42)"><rect width="66" height="16" rx="1" fill="none" stroke="#d8dad6" stroke-width="1.5"/><text x="33" y="12.2" class="stc-box-brand">LEITCH</text><text x="33" y="24" class="stc-box-brand" style="font-size:5.4px;letter-spacing:0.3px">CLOCKS AND TECHNOLOGIES</text></g>
       ${WIN_X.map((x) => `<rect x="${x - 72}" y="72" width="144" height="86" rx="2" fill="url(#stcBoxWin)" stroke="#1f0506" stroke-width="1"/>`).join('')}
       <g class="stc-box-digits">${digits}<circle cx="209" cy="140" r="5"/><circle cx="391" cy="96" r="4.5"/></g>
       <g class="stc-box-dots-hot"><circle cx="209" cy="140" r="2.6"/><circle cx="391" cy="96" r="2.3"/></g>
@@ -51,7 +51,7 @@ export function boxHtml(): string {
         <div class="stc-box-face stc-box-left"></div>
         <div class="stc-box-face stc-box-right"></div>
         <div class="stc-box-face stc-box-bottom"><i></i><i></i><i></i><i></i></div>
-        <div class="stc-box-face stc-box-back"><span class="stc-box-plate"><b>LEITCH</b><small>CSD-5300N · 120 V 60 Hz</small></span><i class="stc-box-jack"></i><i class="stc-box-cord"></i></div>
+        <div class="stc-box-face stc-box-back"><span class="stc-box-plate"><b>LEITCH</b><small>CLOCKS AND TECHNOLOGIES</small><small>CSD-5300N · 120 V 60 Hz</small></span><i class="stc-box-jack"></i><i class="stc-box-cord"></i></div>
       </div>
     </div></div>
     <div class="wbs-mod-does">Desk-top Digital Clock</div>

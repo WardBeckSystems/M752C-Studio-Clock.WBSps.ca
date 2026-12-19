@@ -54,7 +54,7 @@ export function udcHtml(front: keyof typeof FRONTS = 'white'): string {
       <circle cx="400" cy="330" r="244" fill="url(#stcUdcDial${u})"/><circle cx="400" cy="330" r="244" fill="url(#stcUdcShade${u})"/>
       <g class="stc-udc-ring" transform="translate(400 330)">${ring}</g>
       ${NUM.map(([t, x, y]) => `<text x="${x}" y="${y}" class="stc-udc-num">${t}</text>`).join('')}
-      <text x="400" y="476" class="stc-udc-brand">LEITCH</text>
+      <text x="400" y="476" class="stc-udc-brand">LEITCH</text><text x="400" y="488" class="stc-udc-brand" style="font-size:5.2px;letter-spacing:0.9px">CLOCKS AND TECHNOLOGIES</text>
       <rect x="275" y="302" width="248" height="56" rx="2" fill="url(#stcUdcWin${u})" stroke="#1a1212" stroke-width="1"/>
       <g class="stc-udc-digits">${DX.map((x, n) => digitSvg(x, n)).join('')}
         ${COLON.map((x) => `<circle cx="${x}" cy="319" r="3.4"/><circle cx="${x}" cy="341" r="3.4"/>`).join('')}</g>

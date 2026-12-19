@@ -57,7 +57,7 @@ function front(): string {
   const digits = ROWS.flatMap((y, r) => COLS.map((x, c) => `<g transform="translate(${x} ${y}) scale(${K}) skewX(-6)" data-dtdv-dig="${r * 2 + c}">${Object.entries(SEG).map(([k, p]) => `<polygon data-seg="${k}" points="${p}"/>`).join('')}</g>`)).join('');
   return `<g class="stc-dtdv-front">
     <rect width="120" height="440" rx="3" fill="url(#stcDtdvPlate)" stroke="#000" stroke-width="1"/>
-    <text class="stc-dtdv-brand" x="60" y="28">LEITCH</text>
+    <text class="stc-dtdv-brand" x="60" y="26">LEITCH</text><text class="stc-dtdv-small" x="60" y="39" style="font-size:6px;letter-spacing:0.3px">CLOCKS AND TECHNOLOGIES</text>
     <rect x="10" y="50" width="100" height="300" rx="2" fill="url(#stcDtdvGlass)" stroke="#000" stroke-width="1.5"/>
     <rect x="12" y="52" width="96" height="40" fill="url(#stcDtdvGlare)" opacity="0.5"/>
     ${screw(16, 56)}${screw(104, 56)}${screw(16, 344)}${screw(104, 344)}
@@ -92,8 +92,8 @@ function back(): string {
     <text class="stc-dtdv-small" x="60" y="342">PARALLEL BCD OUTPUT</text>
     <rect x="16" y="348" width="88" height="22" rx="2" fill="#050506" stroke="#3a3d42"/>
     <text class="stc-dtdv-bcd" x="60" y="363" data-dtdv-bcd="1"></text>
-    <text class="stc-dtdv-brand" x="60" y="404">LEITCH</text>
-    <text class="stc-dtdv-small" x="60" y="418">DTD-5200V SERIES</text>
+    <text class="stc-dtdv-brand" x="60" y="398">LEITCH</text><text class="stc-dtdv-small" x="60" y="410" style="font-size:6px;letter-spacing:0.3px">CLOCKS AND TECHNOLOGIES</text>
+    <text class="stc-dtdv-small" x="60" y="424">DTD-5200V SERIES</text>
   </g>`;
 }
 

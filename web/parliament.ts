@@ -60,6 +60,11 @@ function brandWord(): string {
   return 'WARD-BECK';
 }
 
+/** The line under the maker's name: CLOCKS AND TECHNOLOGIES after LEITCH (user, 2026-12-19), else nothing. */
+function brandSub(): string {
+  return document.body?.classList.contains('theme-leitch') ? 'CLOCKS AND TECHNOLOGIES' : '';
+}
+
 export function parliamentHtml(): string {
   const ticks = Array.from({ length: 100 }, (_, i) => {
     const major = i % 10 === 0, half = i % 5 === 0 && !major;
@@ -102,8 +107,8 @@ export function parliamentHtml(): string {
       <g class="stc-parl-metric">${metric}</g>
       <path transform="translate(300 234) scale(0.95)" fill="#d80621" d="M0,-28 L4,-17 L10,-19 L8,-7 L18,-13 L16,-8 L26,-6 L20,1 L23,5 L11,9 L12,15 L2,13 L2,24 L-2,24 L-2,13 L-12,15 L-11,9 L-23,5 L-20,1 L-26,-6 L-16,-8 L-18,-13 L-8,-7 L-10,-19 L-4,-17 Z"/>
       <text x="${C}" y="360" class="stc-parl-w" fill="#b91c1c" font-size="9.5" letter-spacing="1.8">PARLIAMENTARY PROTOTYPE</text>
-      <text x="${C}" y="378" class="stc-parl-w" data-parl-brand fill="#1e2228" font-size="18" letter-spacing="2.4">${brandWord()}</text>
-      <text x="${C}" y="396" class="stc-parl-w" fill="#4b5563" font-size="8.5" letter-spacing="1.3">METRIC DAY HOUR • 0–9</text>
+      <text x="${C}" y="378" class="stc-parl-w" data-parl-brand fill="#1e2228" font-size="18" letter-spacing="2.4">${brandWord()}</text><text x="${C}" y="387" class="stc-parl-w" data-parl-sub fill="#1e2228" font-size="5.6" letter-spacing="0.8">${brandSub()}</text>
+      <text x="${C}" y="399" class="stc-parl-w" fill="#4b5563" font-size="8.5" letter-spacing="1.3">METRIC DAY HOUR • 0–9</text>
       <text x="${C}" y="519" class="stc-parl-w" fill="#5e6266" font-size="6.5" letter-spacing="0.9">MADE IN CANADA</text>
       <circle cx="249" cy="306" r="2.8" fill="#52565a"/><circle cx="352" cy="296" r="2.8" fill="#52565a"/>
       <circle cx="${C}" cy="507" r="18" fill="url(#stcPLed)"/><circle cx="${C}" cy="507" r="4.2" fill="#ff2a3c" filter="url(#stcPGlow)" data-parl-led/><circle cx="${C}" cy="507" r="2" fill="#ffe5e8"/>
@@ -144,8 +149,8 @@ export function parliamentTouch(target: Element): boolean {
 export function paintParliament(root: Element, now = Date.now()): void {
   const mods = root.querySelectorAll<HTMLElement>('.stc-parl');
   if (!mods.length) return;
-  const word = brandWord();
-  mods.forEach((m) => { const t = m.querySelector('[data-parl-brand]'); if (t && t.textContent !== word) t.textContent = word; });
+  const word = brandWord(), sub = brandSub();
+  mods.forEach((m) => { const t = m.querySelector('[data-parl-brand]'); if (t && t.textContent !== word) t.textContent = word; const u = m.querySelector('[data-parl-sub]'); if (u && u.textContent !== sub) u.textContent = sub; });
   const sec = leftAt(now);
   if (p.run && sec <= 0 && !p.sync) { settle(now); p.run = false; save(); }
   // SYNC: the metric time of the day; else the countdown

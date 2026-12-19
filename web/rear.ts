@@ -247,7 +247,7 @@ export function rearHtml(id: string, zone = ''): string {
     <circle cx="489" cy="240" r="3" fill="#4d3d2c" stroke="#141517" stroke-width="0.6"/><circle cx="536" cy="241" r="3" fill="#594632" stroke="#141517" stroke-width="0.6"/><circle cx="614" cy="242" r="2.2" fill="#0e0f10"/>
     <g transform="translate(263 344)" class="stc-rear-t">
       <rect width="46" height="19" rx="1" fill="#182b6e" stroke="#a8b0c7" stroke-width="0.6"/>
-      <text x="23" y="9.5" font-size="6.8" font-weight="bold" fill="#fff" text-anchor="middle" letter-spacing="0.8">LEITCH</text>
+      <text x="23" y="7" font-size="6.2" font-weight="bold" fill="#fff" text-anchor="middle" letter-spacing="0.8">LEITCH</text><text x="23" y="10.6" font-size="2.6" font-weight="bold" fill="#fff" text-anchor="middle" textLength="40" lengthAdjust="spacingAndGlyphs">CLOCKS AND TECHNOLOGIES</text>
       <rect x="2" y="11.5" width="42" height="6" fill="#d9dee8"/>
       <text x="23" y="16.2" font-family="Courier New, monospace" font-size="5.5" font-weight="bold" fill="#111" text-anchor="middle">A92 0590</text>
       <g transform="translate(2 22)">
@@ -271,8 +271,8 @@ export function rearHtml(id: string, zone = ''): string {
         <g transform="translate(2 2)">${l.dips.map((r, i) => `<g data-stc-dip="${i}" class="stc-rear-dip" role="button" tabindex="0"><title>DIP ${i + 1}: touch to switch</title><rect x="-1" y="${i * 5 - 0.9}" width="11" height="5" fill="transparent"/><rect y="${i * 5}" width="9" height="3.2" fill="#470a08"/><rect x="${r ? 5 : 0.5}" y="${i * 5 + 0.4}" width="3.5" height="2.4" fill="#f0f1f2"/></g>`).join('')}</g>
         <g><text x="17" y="5">EBU</text><text x="17" y="10.2">LINE</text><text x="17" y="15.4">USE OFFSET</text><text x="17" y="20.6">RUN ON SECONDARY</text><text x="17" y="25.8">SWEEP SECONDS</text><text x="17" y="31">WARM GLOW</text></g>
       </g>
-      <g transform="translate(0 74)" text-anchor="middle"><text x="24" y="10" font-size="11.5" fill="#fff" letter-spacing="1.2">LEITCH</text>
-        <text x="24" y="20" font-size="4.8" font-weight="normal" fill="#d4d7d9">MADE IN USA</text>
+      <g transform="translate(0 74)" text-anchor="middle"><text x="24" y="10" font-size="11.5" fill="#fff" letter-spacing="1.2">LEITCH</text><text x="24" y="15.6" font-size="4" fill="#fff" textLength="48" lengthAdjust="spacingAndGlyphs">CLOCKS AND TECHNOLOGIES</text>
+        <text x="24" y="21.4" font-size="4.8" font-weight="normal" fill="#d4d7d9">MADE IN USA</text>
         <text x="98" y="6" font-size="5" font-weight="normal" fill="#d4d7d9">115/230 VAC ±10%</text><text x="98" y="12.5" font-size="5" font-weight="normal" fill="#d4d7d9">50/60 Hz</text>
         <text x="166" y="21" font-size="5.2" fill="#d4d7d9">ADC 5100 SERIES</text></g>
     </g>

@@ -49,6 +49,7 @@ import { dtd5200vHtml, dtd5200vTouch, paintDtd5200v } from './dtd5200v';
 
 /** How many 14-inch wall clocks: one in bucket 3, then two buckets of three. */
 const WALLS = 7;
+import { hit } from './mishaps';
 import { paintHands, toggleMotor, toggleSmooth, wind, motorNow, smooth } from './hands';
 import { patchName, patchNext } from './rear';
 import { rearTouch } from './rear';
@@ -117,6 +118,9 @@ export class ClocksView {
     });
     const touch = (e: Event) => {
       const t = e.target as Element;
+      // the top screw of a hand clock: the next fault (mishaps.ts: JITTER, JAM, DEAD ARM), 5 s, a red blink, back
+      const screw = t.closest<HTMLElement>('.stc-mod > .wbs-mod-top > .wbs-screw');
+      if (screw) { const m = screw.closest<HTMLElement>('.stc-mod')!; if (FAULTY.test(m.dataset.stc ?? '')) { hit(m.dataset.stc!); e.stopPropagation(); } return; }
       // the UDT-5701's keys
       if (this.udt.touch(t, () => this.render())) return;
       // the back of the wall clock: turn it, its LTC terminals, MANUAL SET, CW / CCW, the DIP switches
@@ -245,6 +249,8 @@ function addPatches(root: Element): void {
   });
   paintPatches(root);
 }
+/** The clocks with faults (mishaps.ts): the analog, the desk and the 14-inch wall clocks. */
+const FAULTY = /^m752c-(a|d|w\d*)$/;
 /** The hand clocks: the analog and desk clocks. */
 const HAND_CLOCK = /^m752c-(a|d)$/;
 /**
