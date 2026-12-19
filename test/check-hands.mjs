@@ -66,7 +66,8 @@ const status = (root, face) => root.querySelector(`.stc-${face} [data-stc-status
 const locked = (root, face) => status(root, face).includes('LOCKED');
 /** The hand angles drawn, and the angles of the time (mod 360). */
 const drawn = (root, face, k) => +root.querySelector(`.stc-${face} [data-stc-hand="${k}"]`).getAttribute('transform').match(/-?[\d.]+/)[0];
-/** True when the face's hands show the time `w` (its h m s), within 0.5°. */
+/** True when the face's hands show the time `w` (its h m s), within 0.5°; the second hand within 1.5°: after each step
+ *  it rings, up to 1.4° (mishaps.ts ring, the programmed jitter the user asked for, 2026-12-19). */
 function onTime(root, face) {
   const svg = root.querySelector(`.stc-${face} svg[data-stc-dial]`);
   const z = zoneOf(svg.dataset.stcDial);
@@ -74,7 +75,7 @@ function onTime(root, face) {
   const t = (w.h % 12) * 3600 + w.m * 60 + w.s;
   const want = { h: (t / 43200) * 360, m: ((t / 60) % 60) * 6, s: w.s * 6 };
   const d = (a, b) => { const x = (((a - b) % 360) + 360) % 360; return Math.min(x, 360 - x); };
-  return ['h', 'm', 's'].every((k) => d(drawn(root, face, k), want[k]) < 0.5);
+  return ['h', 'm', 's'].every((k) => d(drawn(root, face, k), want[k]) < (k === 's' ? 1.5 : 0.5));
 }
 /** Runs `secs` of frames at 60 fps; `each` sees each frame. */
 const run = (root, secs, each) => { for (let i = 0; i < secs * 60; i++) { frame(root); each?.(i / 60); } };
