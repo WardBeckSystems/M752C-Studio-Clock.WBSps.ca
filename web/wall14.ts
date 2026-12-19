@@ -67,7 +67,7 @@ export function wall14Html(n = 1): string {
         <filter id="stcW14Halo${u}" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="9"/></filter>
         <radialGradient id="stcW14Head${u}" cx="40%" cy="40%" r="60%"><stop offset="0%" stop-color="#fff"/><stop offset="55%" stop-color="#b5b7ba"/><stop offset="100%" stop-color="#4a4c4f"/></radialGradient>
         <g id="stcW14Screw${u}"><circle r="6.4" fill="#8f9297" opacity="0.5"/><circle r="5.4" fill="url(#stcW14Head${u})" stroke="#555" stroke-width="0.6"/>
-          <g transform="rotate(20)"><rect x="-3.1" y="-0.8" width="6.2" height="1.6" fill="#3a3c3f"/><rect x="-0.8" y="-3.1" width="1.6" height="6.2" fill="#3a3c3f"/></g></g></defs>
+          <rect x="-1.8" y="-1.8" width="3.6" height="3.6" fill="#3a3c3f" transform="rotate(20)"/></g></defs>
       <rect width="600" height="600" rx="6" fill="url(#stcW14Case${u})" data-stc-flip="${id}" class="stc-flip"><title>Touch the case: the back, with the LTC terminals</title></rect>
       <circle cx="${C}" cy="${C}" r="300" fill="url(#stcW14Bleed${u})" class="stc-w14-warm"/>
       <circle cx="${C}" cy="${C}" r="272" class="stc-w14-halo" filter="url(#stcW14Halo${u})"/>

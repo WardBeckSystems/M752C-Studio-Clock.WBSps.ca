@@ -17,7 +17,7 @@ import { wall, zoneOf } from './zone';
 const DIG_X = [0, 18, 46, 64, 90, 106].map((x) => 422 + x);
 
 const screw = (x: number, y: number, a: number) =>
-  `<g transform="translate(${x} ${y}) rotate(${a})"><circle r="8" fill="url(#stcSdScrew)" stroke="#2a2d32" stroke-width="1"/><line x1="-5" x2="5" stroke="#2e3136" stroke-width="1.8" stroke-linecap="round"/></g>`;
+  `<g transform="translate(${x} ${y}) rotate(${a})"><circle r="8" fill="url(#stcSdScrew)" stroke="#2a2d32" stroke-width="1"/><rect x="-2.8" y="-2.8" width="5.6" height="5.6" fill="#2e3136" transform="rotate(14)"/></g>`;
 
 /** Gives the HTML of the M752C-S module. */
 export function driverHtml(): string {

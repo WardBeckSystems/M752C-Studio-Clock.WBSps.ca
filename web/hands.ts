@@ -47,8 +47,9 @@ export function dialHtml(d: Dial): string {
     const n = i + 1, a = (n * 30 * Math.PI) / 180;
     return `<text class="${cls}" x="${(r * Math.sin(a)).toFixed(1)}" y="${(-r * Math.cos(a)).toFixed(1)}" font-size="${f}">${n + add}</text>`;
   }).join('');
-  // the four screws round the centre, as on the Leitch dials (user, 2026-12-17: "i even want the 4 screws in the middle")
-  const sc = (x: number, y: number) => `<g class="stc-screw" transform="translate(${(x * d.face).toFixed(1)} ${(y * d.face).toFixed(1)}) scale(${(d.face / 93).toFixed(3)})"><circle r="2.4" fill="#9a9da2"/><circle r="2" fill="#dfe1e4" stroke="#6c7075" stroke-width="0.3"/><path d="M-1.2,0H1.2M0,-1.2V1.2" stroke="#45484c" stroke-width="0.6" transform="rotate(20)"/></g>`;
+  // the four screws round the centre, as on the Leitch dials (user, 2026-12-17: "i even want the 4 screws in the middle");
+  // Robertson, a square socket (user, 2026-12-19: "these screws should be robertson")
+  const sc = (x: number, y: number) => `<g class="stc-screw" transform="translate(${(x * d.face).toFixed(1)} ${(y * d.face).toFixed(1)}) scale(${(d.face / 93).toFixed(3)})"><circle r="2.4" fill="#9a9da2"/><circle r="2" fill="#dfe1e4" stroke="#6c7075" stroke-width="0.3"/><rect x="-0.75" y="-0.75" width="1.5" height="1.5" fill="#45484c" transform="rotate(20)"/></g>`;
   const screws = sc(-0.245, -0.28) + sc(0.245, -0.28) + sc(-0.245, 0.226) + sc(0.245, 0.226);
   // the brand under the centre, as LEITCH is printed on its dials
   return `${rim}${screws}<g class="stc-ticks">${ticks}</g>${nums(d.n12, d.f12, 'stc-n12', 0)}${nums(d.n24, d.f24, 'stc-n24', 12)}<text class="stc-brand" y="${(d.face * 0.3).toFixed(1)}" font-size="${(d.face * 0.12).toFixed(1)}"></text>`;

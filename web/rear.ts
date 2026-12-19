@@ -193,7 +193,7 @@ export function rearTouch(t: Element): boolean {
   return false;
 }
 
-/** A Phillips screw head. */
+/** A Robertson screw head (square socket; user, 2026-12-19: "these screws should be robertson"). */
 const screw = (x: number, y: number, s = 1) => `<use href="#stcRScrew" transform="translate(${x} ${y}) scale(${s})"/>`;
 
 /** A banana plug in a terminal, its lead hanging down. Why: a lead in shows in the picture. */
@@ -284,7 +284,7 @@ export function rearHtml(id: string, zone = ''): string {
       <linearGradient id="stcRRed" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#ff3b30"/><stop offset="100%" stop-color="#c41914"/></linearGradient>
       <linearGradient id="stcRBlk" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#383a3b"/><stop offset="100%" stop-color="#121314"/></linearGradient>
       <g id="stcRScrew"><circle r="4.8" fill="#0d0e0f" opacity="0.7"/><circle r="4.2" fill="url(#stcRHead)" stroke="#333" stroke-width="0.5"/>
-        <g transform="rotate(20)"><rect x="-2.4" y="-0.7" width="4.8" height="1.4" fill="#1a1b1c"/><rect x="-0.7" y="-2.4" width="1.4" height="4.8" fill="#1a1b1c"/></g></g>
+        <rect x="-1.4" y="-1.4" width="2.8" height="2.8" fill="#1a1b1c" transform="rotate(20)"/></g>
       <g id="stcRKey"><circle r="9" fill="#0a0b0c"/><rect x="-4" y="-16" width="8" height="12" rx="4" fill="#0a0b0c"/></g>
     </defs>
     <g transform="translate(0 -100)">

@@ -75,7 +75,7 @@ const B = `<svg viewBox="0 0 280 640" preserveAspectRatio="xMidYMid meet" role="
   <text x="256" y="342" class="stc-spg-s" font-size="9">BURST</text><text x="256" y="352" class="stc-spg-s" font-size="9">LEVEL</text>${pot(256, 374)}
 </svg>`;
 
-const screw = (x: number, y: number) => `<g transform="translate(${x} ${y})"><circle r="7" fill="#8b96a0" stroke="#48535c" stroke-width="1.1"/><path d="M-3.8,-0.9 L-0.9,-0.9 L-0.9,-3.8 L0.9,-3.8 L0.9,-0.9 L3.8,-0.9 L3.8,0.9 L0.9,0.9 L0.9,3.8 L-0.9,3.8 L-0.9,0.9 L-3.8,0.9 Z" fill="#323b42" transform="rotate(25)"/></g>`;
+const screw = (x: number, y: number) => `<g transform="translate(${x} ${y})"><circle r="7" fill="#8b96a0" stroke="#48535c" stroke-width="1.1"/><rect x="-2.2" y="-2.2" width="4.4" height="4.4" fill="#323b42" transform="rotate(25)"/></g>`;
 const C = `<svg viewBox="0 0 260 640" preserveAspectRatio="xMidYMid meet" role="img" aria-label="SPG-120N sync pulse generator">
   <defs>${blue('stcSpgC')}</defs>
   <rect width="260" height="640" rx="4" fill="url(#stcSpgC)" stroke="#0f2b42" stroke-width="2"/>

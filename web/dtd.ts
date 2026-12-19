@@ -25,7 +25,7 @@ const SEG: Record<string, string> = {
 const ON = ['abcdef', 'bc', 'abged', 'abgcd', 'fgbc', 'afgcd', 'afgedc', 'abc', 'abcdefg', 'abcdfg'];
 const DX = [630, 713, 847, 930, 1064, 1147];
 
-const screw = (x: number, y: number) => `<g transform="translate(${x} ${y})"><circle r="10.5" fill="#121417" opacity="0.5"/><circle r="9.5" fill="url(#stcDtdScrew)" stroke="#4a4f54" stroke-width="0.8"/><path d="M-5.5,-1.6 L-1.6,-1.6 L-1.6,-5.5 L1.6,-5.5 L1.6,-1.6 L5.5,-1.6 L5.5,1.6 L1.6,1.6 L1.6,5.5 L-1.6,5.5 L-1.6,1.6 L-5.5,1.6 Z" fill="#2c2f33"/></g>`;
+const screw = (x: number, y: number) => `<g transform="translate(${x} ${y})"><circle r="10.5" fill="#121417" opacity="0.5"/><circle r="9.5" fill="url(#stcDtdScrew)" stroke="#4a4f54" stroke-width="0.8"/><rect x="-3.2" y="-3.2" width="6.4" height="6.4" fill="#2c2f33" transform="rotate(20)"/></g>`;
 
 /** Gives the HTML of one 1 RU panel: face `id`, starting in zone `dflt`. */
 function panel(id: string, dflt: string, n: number): string {

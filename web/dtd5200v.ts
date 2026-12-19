@@ -50,7 +50,7 @@ const ROWS = [78, 178, 278], COLS = [22, 62];
 /** The scale of a digit (60 × 88 → 33 × 48). */
 const K = 0.55;
 
-const screw = (x: number, y: number) => `<g transform="translate(${x} ${y})"><circle r="4.2" fill="url(#stcDtdvScrew)" stroke="#2a2d31" stroke-width="0.5"/><path d="M-2.6,0 H2.6 M0,-2.6 V2.6" stroke="#1a1c1f" stroke-width="0.9"/></g>`;
+const screw = (x: number, y: number) => `<g transform="translate(${x} ${y})"><circle r="4.2" fill="url(#stcDtdvScrew)" stroke="#2a2d31" stroke-width="0.5"/><rect x="-1.4" y="-1.4" width="2.8" height="2.8" fill="#1a1c1f" transform="rotate(20)"/></g>`;
 
 /** The front: the plate, the glass, the six digits and the two dots, the lettering. */
 function front(): string {
