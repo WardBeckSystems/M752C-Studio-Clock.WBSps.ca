@@ -89,7 +89,17 @@ function bucketOf(stage: HTMLElement, sel: string): number {
 export class ClocksView {
   /** The UDT-5701 after the analog clock. */
   private udt = new U57Face();
-  constructor(private el: HTMLElement) {}
+  /**
+   * `solo`: the one clock it draws (its own address, or the clock window's LEITCH pill), else the buckets.
+   * Why: the clock window (src/time/clock-popup.ts) shows a Leitch clock with the WBS and MXL clocks (user, 2026-12-18).
+   */
+  constructor(private el: HTMLElement, private solo: ClockEntry | undefined = SOLO) {}
+
+  /** Draws `c` alone in place of the clock it drew. Why: the clock window's LEITCH pills change its clock. */
+  show(c: ClockEntry): void {
+    this.solo = c;
+    this.render();
+  }
 
   /** Draws the bucket and starts its frame loop and the poll of the readers. Why: the XTM calls it once. */
   build(): this {
@@ -151,13 +161,16 @@ export class ClocksView {
       };
       setTimeout(go, 60);
     };
-    window.addEventListener('xtm-pick', (e) => {
-      const d = (e as CustomEvent<{ view: string; field: string }>).detail;
-      if (d?.view === 'clocks') { takePick(); pickNow(d.field); }
-    });
-    // picked before this view had loaded: its bucket now
-    const first = takePick();
-    if (first) pickNow(first);
+    // the picks are the buckets': not for a clock in the clock window (it would take the pick and move the address)
+    if (!this.el.closest('.clock-modal-overlay')) {
+      window.addEventListener('xtm-pick', (e) => {
+        const d = (e as CustomEvent<{ view: string; field: string }>).detail;
+        if (d?.view === 'clocks') { takePick(); pickNow(d.field); }
+      });
+      // picked before this view had loaded: its bucket now
+      const first = takePick();
+      if (first) pickNow(first);
+    }
     this.el.addEventListener('keydown', (e) => { if ((e.key === 'Enter' || e.key === ' ') && (e.target as Element).closest('[data-stc-zone], [data-stc-status], [data-stc-post], [data-stc-btn], [data-stc-dip], [data-dtdv-dip]')) { e.preventDefault(); touch(e); } });
     shownFrames(this.el, () => this.paint());
     return this;
@@ -167,7 +180,7 @@ export class ClocksView {
   private render(): void {
     if (tapeBusy(this.el)) return; // a tape is being written on: not under the pen
     this.stamp = -1;
-    if (SOLO) { patchRack(this.el, `<div class="wbs-bay stc-bay">${clockHtml(SOLO)}</div>`); addPatches(this.el); this.paint(); return; }
+    if (this.solo) { patchRack(this.el, `<div class="wbs-bay stc-bay">${clockHtml(this.solo)}</div>`); addPatches(this.el); this.paint(); return; }
     patchRack(this.el, `<div class="wbs-bay stc-bay">${ledHtml()}${deskHtml()}${analogHtml()}${this.udt.html()}${boxHtml()}${driverHtml()}${spgHtml()}${udcHtml('white')}${udcHtml('black')}${dtdHtml()}${dtd5200vHtml()}${Array.from({ length: WALLS }, (_, i) => wall14Html(i + 1)).join('')}${apk4483Html()}${parliamentHtml()}${parliamentMathHtml()}</div>`);
     addPatches(this.el);
     this.paint();
