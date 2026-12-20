@@ -29,10 +29,14 @@ impl Plugin for ClocksPlugin {
     }
 }
 
+/// The application, as it declares itself (wbs_plugin::shape). Why: the clocks and the LTC readers make these flows.
+static APP: wbs_plugin::shape::App = wbs_plugin::shape::App { name: "CLOCKS", model: "M752C-L", domain: wbs_plugin::shape::Domain::Timing, flows: &["wbs-ltc-clock-", "wbs-ltc-reader-"] };
+
 /// Registers the plugin and the signal path with the host. Why: without it, /api/clocks and the flows do not exist.
 pub fn plug() {
     wbs_plugin::register(&ClocksPlugin);
     wbs_plugin::path::provide(hop);
+    wbs_plugin::shape::declare(&APP);
 }
 
 /// Gives the signal-path step of a clock or reader flow (None for other flows).
@@ -109,5 +113,14 @@ mod tests {
         let ids: Vec<&str> = d.iter().map(|d| d.id.as_str()).collect();
         assert_eq!(ids, ["clocks-l", "clocks-a", "clocks-r1", "clocks-r2"]);
         assert_eq!(d[3].writes, ["wbs-ltc-reader-2"]);
+    }
+
+    #[test]
+    fn the_app_declares_itself() {
+        wbs_plugin::shape::declare(&super::APP);
+        let a = wbs_plugin::shape::app_of("wbs-ltc-reader-1").unwrap();
+        assert_eq!((a.name, a.domain.name()), ("CLOCKS", "TIMING"), "wbs-ltc-reader-1");
+        let a = wbs_plugin::shape::app_of("wbs-ltc-clock-l").unwrap();
+        assert_eq!((a.name, a.domain.name()), ("CLOCKS", "TIMING"), "wbs-ltc-clock-l");
     }
 }
