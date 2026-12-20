@@ -19,6 +19,7 @@
  * Why a separate file: two faces share one dial.
  */
 
+import { WBS_LOGO, MCCURDY_LOGO } from './logos';
 import { clockWall } from './rear';
 import { wall } from './zone';
 import { windPress, faultOf, faultArm, statusOf, paintBlink, ring } from './mishaps';
@@ -52,8 +53,12 @@ export function dialHtml(d: Dial): string {
   // Robertson, a square socket (user, 2026-12-19: "these screws should be robertson")
   const sc = (x: number, y: number) => `<g class="stc-screw" transform="translate(${(x * d.face).toFixed(1)} ${(y * d.face).toFixed(1)}) scale(${(d.face / 93).toFixed(3)})"><circle r="2.4" fill="#9a9da2"/><circle r="2" fill="#dfe1e4" stroke="#6c7075" stroke-width="0.3"/><rect x="-0.75" y="-0.75" width="1.5" height="1.5" fill="#45484c" transform="rotate(20)"/></g>`;
   const screws = sc(-0.245, -0.28) + sc(0.245, -0.28) + sc(-0.245, 0.226) + sc(0.245, 0.226);
-  // the brand under the centre, as LEITCH is printed on its dials
-  return `${rim}${screws}<g class="stc-ticks">${ticks}</g>${nums(d.n12, d.f12, 'stc-n12', 0)}${nums(d.n24, d.f24, 'stc-n24', 12)}<text class="stc-brand" y="${(d.face * 0.3).toFixed(1)}" font-size="${(d.face * 0.12).toFixed(1)}"></text>`;
+  // the brand under the centre, as LEITCH is printed on its dials: the WBS and McCurdy Radio logos side by side
+  // (user, 2026-12-19: "the WBS logos and the Mccurdy Radio logos should be on the clocks"), or the look's own word
+  // (LEITCH, MXL, APK: paintHands shows the one or the other)
+  const lh = d.face * 0.11, ww = lh * (83 / 28), mw = lh * (860 / 410), gap = lh * 0.35, x0 = -(ww + gap + mw) / 2, ly = d.face * 0.34 - lh / 2;
+  const logos = `<g class="stc-logos" aria-label="Ward-Beck Systems · McCurdy Radio"><svg x="${x0.toFixed(1)}" y="${ly.toFixed(1)}" width="${ww.toFixed(1)}" height="${lh.toFixed(1)}" viewBox="${WBS_LOGO.viewBox}">${WBS_LOGO.body}</svg><svg x="${(x0 + ww + gap).toFixed(1)}" y="${ly.toFixed(1)}" width="${mw.toFixed(1)}" height="${lh.toFixed(1)}" viewBox="${MCCURDY_LOGO.viewBox}">${MCCURDY_LOGO.body(`stcMc${glowN}`)}</svg></g>`;
+  return `${rim}${screws}<g class="stc-ticks">${ticks}</g>${nums(d.n12, d.f12, 'stc-n12', 0)}${nums(d.n24, d.f24, 'stc-n24', 12)}<text class="stc-brand" y="${(d.face * 0.3).toFixed(1)}" font-size="${(d.face * 0.12).toFixed(1)}"></text>${logos}`;
 }
 
 /**
@@ -216,6 +221,9 @@ const clockId = (svg: SVGSVGElement) => svg.closest<HTMLElement>('.stc-mod')?.da
 /** Where the hands of each dial stood when its fault began. */
 const stuckOf = new WeakMap<SVGSVGElement, { at: number; hands: Hands }>();
 
+/** The brands whose dials wear the two logos instead of a word. */
+const LOGO_BRANDS = new Set(['WBS', 'BWB', 'WARD-BECK', 'MR', 'MCCURDY']);
+
 /** The brand printed on a dial: the theme's (--mod-brand: LEITCH, WBS, MXL …). Why: the dial wears the brand of the faces. */
 let brandFor = '', brandWas = 'WBS';
 function brand(): string {
@@ -279,6 +287,9 @@ export function paintHands(root: Element, zoneOfFace: (id: string) => string, no
     if (z && z.textContent !== w.name) z.textContent = w.name;
     // (the brand is on the dial; the desk clock's dial is a layer of its own behind its hands: desk.ts)
     const name = brand();
-    (mod ?? svg).querySelectorAll('.stc-brand').forEach((b) => { if (b.textContent !== name) b.textContent = name; });
+    // the logos for the Ward-Beck and McCurdy looks; a look of another maker keeps its word on the dial
+    const word = !LOGO_BRANDS.has(name.toUpperCase());
+    (mod ?? svg).querySelectorAll('.stc-brand').forEach((b) => { const t = word ? name : ''; if (b.textContent !== t) b.textContent = t; });
+    (mod ?? svg).querySelectorAll<SVGGElement>('.stc-logos').forEach((g) => { const v = word ? 'none' : ''; if (g.style.display !== v) g.style.display = v; });
   });
 }
