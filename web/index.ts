@@ -170,7 +170,8 @@ export class ClocksView {
       setTimeout(go, 60);
     };
     // the picks are the buckets': not for a clock in the clock window (it would take the pick and move the address)
-    if (!this.el.closest('.clock-modal-overlay')) {
+    // (nor for the second rack, clocks2Stage: the first rack's view takes them)
+    if (!this.el.closest('.clock-modal-overlay') && this.el.id !== 'clocks2Stage') {
       window.addEventListener('xtm-pick', (e) => {
         const d = (e as CustomEvent<{ view: string; field: string }>).detail;
         if (d?.view === 'clocks') { takePick(); pickNow(d.field); }
