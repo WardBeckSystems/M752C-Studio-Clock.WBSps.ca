@@ -66,14 +66,24 @@ function pointy(len: number, base: number, tail: number): string {
 /** Gives the three hands, pointing up (paintHands turns them): black hour and minute, the red second with its
  *  counterweight, a red cap on the black centre. */
 export function handsHtml(d: Dial): string {
+  return `${handHtml(d, 'h')}
+    ${handHtml(d, 'm')}
+    ${handHtml(d, 's')}
+    ${pinHtml(d)}`;
+}
+/** One hand of dial `d`: the hour (h), minute (m) or second (s) hand. Why: the desk clock stacks them apart (desk.ts). */
+export function handHtml(d: Dial, k: 'h' | 'm' | 's'): string {
   const t = d.sec * 0.3, cw = d.w * 1.3;
   // (data-len / data-tail / data-rim: the hand's tip and tail from the pin and the inside of the dial, for a hand that
   // falls off: mishaps.ts)
   const fall = (len: number, tail: number) => `data-len="${len}" data-tail="${tail.toFixed(1)}" data-rim="${(d.face * 0.95).toFixed(1)}"`;
-  return `<g class="stc-hand stc-hour" data-stc-hand="h" ${fall(d.hour, d.hour * 0.22)}><polygon points="${pointy(d.hour, d.w * 3.4, d.hour * 0.22)}"/></g>
-    <g class="stc-hand stc-min" data-stc-hand="m" ${fall(d.min, d.min * 0.16)}><polygon points="${pointy(d.min, d.w * 2.7, d.min * 0.16)}"/></g>
-    <g class="stc-hand stc-sec" data-stc-hand="s" ${fall(d.sec, t)}><polygon points="${pointy(d.sec, d.w * 1.9, t)}"/><rect x="${(-cw).toFixed(2)}" y="${(t * 0.35).toFixed(2)}" width="${(cw * 2).toFixed(2)}" height="${(t * 0.65).toFixed(2)}" rx="${(cw * 0.6).toFixed(2)}"/></g>
-    <circle class="stc-pin" r="${(d.w * 2.6).toFixed(2)}"/><circle class="stc-cap" r="${(d.w * 1).toFixed(2)}"/>`;
+  if (k === 'h') return `<g class="stc-hand stc-hour" data-stc-hand="h" ${fall(d.hour, d.hour * 0.22)}><polygon points="${pointy(d.hour, d.w * 3.4, d.hour * 0.22)}"/></g>`;
+  if (k === 'm') return `<g class="stc-hand stc-min" data-stc-hand="m" ${fall(d.min, d.min * 0.16)}><polygon points="${pointy(d.min, d.w * 2.7, d.min * 0.16)}"/></g>`;
+  return `<g class="stc-hand stc-sec" data-stc-hand="s" ${fall(d.sec, t)}><polygon points="${pointy(d.sec, d.w * 1.9, t)}"/><rect x="${(-cw).toFixed(2)}" y="${(t * 0.35).toFixed(2)}" width="${(cw * 2).toFixed(2)}" height="${(t * 0.65).toFixed(2)}" rx="${(cw * 0.6).toFixed(2)}"/></g>`;
+}
+/** The pin the hands turn on and its red cap. */
+export function pinHtml(d: Dial): string {
+  return `<circle class="stc-pin" r="${(d.w * 2.6).toFixed(2)}"/><circle class="stc-cap" r="${(d.w * 1).toFixed(2)}"/>`;
 }
 
 /** The two movements. */
@@ -242,10 +252,12 @@ export function paintHands(root: Element, zoneOfFace: (id: string) => string, no
     let stuck = stuckOf.get(svg);
     if (f && stuck?.at !== f.at) stuckOf.set(svg, (stuck = { at: f.at, hands: { ...(moves.get(svg)?.shown ?? at) } }));
     const turn = (k: 'h' | 'm' | 's', deg: number) => {
-      const g = svg.querySelector<SVGGElement>(`[data-stc-hand="${k}"]`);
+      // a clock whose hands are stacked in layers (the desk clock: data-stc-hand-scope) turns every copy of each hand
+      const all = (svg.closest('[data-stc-hand-scope]') ?? svg).querySelectorAll<SVGGElement>(`[data-stc-hand="${k}"]`), g = all[0];
       if (!g) return;
       const a = f && stuck ? faultArm(id, f, k, now, deg, stuck.hands[k], +(g.dataset.len ?? 0), +(g.dataset.tail ?? 0), +(g.dataset.rim ?? 0)) : null;
-      g.setAttribute('transform', a ? `translate(${a.x.toFixed(2)} ${a.y.toFixed(2)}) rotate(${a.r.toFixed(2)})` : `rotate(${deg.toFixed(2)})`);
+      const tf = a ? `translate(${a.x.toFixed(2)} ${a.y.toFixed(2)}) rotate(${a.r.toFixed(2)})` : `rotate(${deg.toFixed(2)})`;
+      all.forEach((x) => x.setAttribute('transform', tf));
     };
     turn('h', at.h);
     turn('m', at.m);

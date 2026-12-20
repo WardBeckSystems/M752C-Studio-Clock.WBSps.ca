@@ -280,6 +280,8 @@
    hands just in front of it, the glass, the plate with its hole; they part when the case turns (user, 2026-12-19) */
 .stc-desk-front .stc-desk-layer { position: absolute; inset: 0; display: block; width: 100%; height: 100%; transform: translateZ(var(--z, 0)); pointer-events: none; }
 .stc-desk-front .stc-desk-plate { backface-visibility: hidden; }
+/* the back copies of each stacked hand: its edge, darker (desk.ts) */
+.stc-desk-front [data-stc-edge] .stc-hand { filter: brightness(0.45); }
 .stc-desk-top { width: var(--w); height: var(--t); top: calc(var(--t) / -2); transform: translateZ(calc(var(--t) / 2 - var(--d) / 2)) rotateX(90deg); border-radius: 1px;
   background: linear-gradient(180deg, #2c2e31 0%, #1d1e21 100%); box-shadow: inset 0 0 0 0.6cqw #3a3c40; }
 /* (the wedge drawn in the background, not cut with clip-path: Chrome sorts a clipped face wrongly against the layers of

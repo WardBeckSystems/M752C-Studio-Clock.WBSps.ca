@@ -10,7 +10,7 @@
  * Why a separate file: one face, one file. index.ts puts it between the LED and the analog clocks.
  */
 
-import { dialHtml, handsHtml, type Dial } from './hands';
+import { dialHtml, handHtml, pinHtml, type Dial } from './hands';
 import { ANALOG_ID } from './analog';
 
 /** The sizes of the little dial. */
@@ -42,7 +42,28 @@ export function deskHtml(): string {
     const k = (i + 0.5) / RINGS, lit = (a: number, b: number) => Math.round(a + (b - a) * k ** 1.6);
     return layer(`calc(var(--stc-desk-deep) * ${(-k).toFixed(3)})`, `<circle cx="50" cy="51" r="${HOLE - 0.35}" fill="none" stroke="rgb(${lit(18, 150)} ${lit(19, 186)} ${lit(22, 208)})" stroke-width="1.6"/>`);
   }).reverse().join('');
-  const hands = layer('calc(var(--stc-desk-deep) * -0.82)', `<g transform="${AT}">${handsHtml(SMALL)}</g>`, ` data-stc-dial="${ANALOG_ID}" data-stc-motor="m752c-d" data-stc-motor-default="1"`);
+  // the hands stacked on their shaft, each a thin plate with some thickness (user, 2026-12-19: "the clock hands should
+  // be stacked and have some thickness in 3d", "and space in the shaft", "the second hand should be really close to
+  // the face of the glass"): the hour hand just off the dial, the minute hand above it, the second hand just behind the
+  // glass. Each hand is a few copies a hair apart, the back ones dark (its edge). The shaft: three tubes one inside the
+  // other, from the dial up to each hand, the second hand's thinnest and longest. The first layer carries
+  // data-stc-dial: the painter turns every copy (data-stc-hand-scope on the front).
+  const at = (f: number) => `calc(var(--stc-desk-deep) * ${f.toFixed(3)})`;
+  const HANDS: ['h' | 'm' | 's', number][] = [['h', -0.88], ['m', -0.62], ['s', -0.07]];
+  const THICK = 4, STEP = 0.012;
+  let first = true;
+  const plates = HANDS.map(([k, z]) => Array.from({ length: THICK }, (_, i) => {
+    const attrs = (first ? ` data-stc-dial="${ANALOG_ID}" data-stc-motor="m752c-d" data-stc-motor-default="1"` : '') + (i < THICK - 1 ? ' data-stc-edge' : '');
+    first = false;
+    return layer(at(z - (THICK - 1 - i) * STEP), `<g transform="${AT}">${handHtml(SMALL, k)}${k === 's' && i === THICK - 1 ? pinHtml(SMALL) : ''}</g>`, attrs);
+  }).join(''));
+  const TUBES: [number, number, string][] = [[-0.88, SMALL.w * 3.1, '#3a3d42'], [-0.62, SMALL.w * 2.2, '#5a5f66'], [-0.07, SMALL.w * 1.1, '#8b929c']];
+  const shaft = TUBES.map(([top, r, c]) => {
+    const n = Math.ceil((1 - -top) / 0.03);
+    return Array.from({ length: n }, (_, i) => layer(at(-1 + (i + 1) * ((1 + top) / n)), `<circle cx="50" cy="51" r="${r.toFixed(2)}" fill="${c}"/>`)).join('');
+  });
+  // back to front: the outer tube, the hour hand, the middle tube, the minute hand, the inner tube, the second hand
+  const hands = `${shaft[0]}${plates[0]}${shaft[1]}${plates[1]}${shaft[2]}${plates[2]}`;
   // the dial at the back: lit from behind, its light round the edge of the face
   const dial = layer('calc(var(--stc-desk-deep) * -1)', `<defs>
         <radialGradient id="stcGlass" cx="40%" cy="30%" r="75%"><stop offset="0%" stop-color="#ffffff"/><stop offset="70%" stop-color="#f1f1ee"/><stop offset="100%" stop-color="#d6d6d2"/></radialGradient>
@@ -55,7 +76,7 @@ export function deskHtml(): string {
     <div class="stc-well stc-desk-well"><div class="stc-desk-scene" title="Drag to turn the clock; double-click sets it back">
       <div class="stc-box-floor"></div>
       <div class="stc-desk-3d">
-        <div class="stc-box-face stc-desk-front">${front}</div>
+        <div class="stc-box-face stc-desk-front" data-stc-hand-scope>${front}</div>
         <div class="stc-box-face stc-desk-top"></div>
         <div class="stc-box-face stc-desk-left"></div>
         <div class="stc-box-face stc-desk-right"></div>
