@@ -159,3 +159,6 @@ const run = (root, secs, each) => { for (let i = 0; i < secs * 60; i++) { frame(
 
 if (bad) { console.log(`${bad} fault(s)`); process.exit(1); }
 console.log('check-hands: all good');
+// Timers left in jsdom by the clock code keep node alive: without an exit the process never ends and the
+// deploy's module tests wait for it until their time runs out.
+process.exit(0);
