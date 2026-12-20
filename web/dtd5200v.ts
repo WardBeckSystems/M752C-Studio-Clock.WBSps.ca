@@ -142,7 +142,7 @@ function redraw(mod: Element | null): void {
 /** Gives the six characters the display shows now: HHMMSS, the date, or dashes with no timecode in. */
 function text(now: number): string {
   // its LTC IN: the patched timecode, else this computer's clock (no reader: user, 2026-12-17 "more computer")
-  const w = clockWall(ID, 'local', now), base = w.h * 3600 + w.m * 60 + w.s;
+  const w = clockWall(ID, 'local', now), base = w.hours * 3600 + w.minutes * 60 + w.seconds;
   const d = st.dips;
   if (d[DATE]) {
     const t = new Date(now), p = (n: number) => String(n).padStart(2, '0');

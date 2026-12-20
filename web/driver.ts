@@ -60,7 +60,7 @@ const shown = new WeakMap<Element, string>();
 export function paintDriver(root: Element, now = Date.now()): void {
   root.querySelectorAll<HTMLElement>('.stc-driver').forEach((module) => {
     const wall = clockWall(module.dataset.stc ?? 'm752c-s', zoneOf(LED_ID), now);
-    const digits = [wall.h, wall.m, wall.s].map((part) => String(part).padStart(2, '0')).join('');
+    const digits = [wall.hours, wall.minutes, wall.seconds].map((part) => String(part).padStart(2, '0')).join('');
     const reference = !!root.querySelector('.stc-patch.on');
     const fix = [...root.querySelectorAll('[data-stc-status]')].some((status) => status.textContent?.endsWith('...'));
     const key = `${digits}|${reference}|${fix}`;

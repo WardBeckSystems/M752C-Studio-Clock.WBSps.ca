@@ -142,7 +142,7 @@ export function clockWall(id: string, zone: string, now = Date.now()): Wall {
   const src = sourceOf(id, now);
   const lt = ltcDayMs(id, now);
   if (lt === null || !src) return wall(zone, now);
-  return { h: Math.floor(lt / 3_600_000), m: Math.floor(lt / 60_000) % 60, s: Math.floor(lt / 1000) % 60, ms: lt % 1000, name: src.rate };
+  return { hours: Math.floor(lt / 3_600_000), minutes: Math.floor(lt / 60_000) % 60, seconds: Math.floor(lt / 1000) % 60, milliseconds: lt % 1000, name: src.rate };
 }
 /** Patches clock `id` to the next running timecode, then back to COMPUTER. */
 export function patchNext(id: string): void {

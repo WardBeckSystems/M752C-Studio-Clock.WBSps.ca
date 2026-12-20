@@ -105,7 +105,7 @@ export function paintWall14(root: Element, now = Date.now()): void {
     const id = mod.dataset.stc!;
     // on the LTC of its leads (rear.ts), else on its own in the LED clock's zone, moved by CW / CCW
     const lt = ltcDayMs(id, now);
-    const w = lt === null ? wall(zoneOfWall(id), now + shiftMs(id)) : { h: Math.floor(lt / 3_600_000), m: Math.floor(lt / 60_000) % 60, s: Math.floor(lt / 1000) % 60, ms: lt % 1000 };
+    const w = lt === null ? wall(zoneOfWall(id), now + shiftMs(id)) : { hours: Math.floor(lt / 3_600_000), minutes: Math.floor(lt / 60_000) % 60, seconds: Math.floor(lt / 1000) % 60, milliseconds: lt % 1000 };
     const sweep = sweeps(id), g = glowOf(id), hot = warm(id);
     const look = `${g.colour}/${g.level}/${lt !== null}/${hot}`;
     if (mod.dataset.look !== look) {
@@ -115,10 +115,10 @@ export function paintWall14(root: Element, now = Date.now()): void {
       mod.classList.toggle('stc-on-ltc', lt !== null);
       mod.classList.toggle('stc-warm', hot);
     }
-    const deg: Record<string, number> = { h: ((w.h % 12) + w.m / 60) * 30, m: (w.m + w.s / 60) * 6, s: (w.s + (sweep ? w.ms / 1000 : 0)) * 6 };
+    const deg: Record<string, number> = { h: ((w.hours % 12) + w.minutes / 60) * 30, m: (w.minutes + w.seconds / 60) * 6, s: (w.seconds + (sweep ? w.milliseconds / 1000 : 0)) * 6 };
     // the programmed jitter and the faults (mishaps.ts): the step's ring; a hit on the top screw, or now and then on
     // its own a hand that falls off; where the hands stood when the fault began
-    if (!sweep) deg.s += ring(w.ms);
+    if (!sweep) deg.s += ring(w.milliseconds);
     const f = faultOf(id, now, true);
     paintBlink(mod, f, now);
     const off: Record<string, [number, number]> = { h: [0, 0], m: [0, 0], s: [0, 0] };
@@ -134,7 +134,7 @@ export function paintWall14(root: Element, now = Date.now()): void {
     }
     // drawn each frame while anything moves between seconds, else once a second
     const still = !f && deg.s % 6 === 0;
-    const key = !still || sweep ? `${now}` : `${w.h}:${w.m}:${w.s}`;
+    const key = !still || sweep ? `${now}` : `${w.hours}:${w.minutes}:${w.seconds}`;
     if (shown.get(mod) === key) return;
     shown.set(mod, key);
     mod.querySelectorAll<SVGPolygonElement>('[data-w14]').forEach((p) => { const k = p.dataset.w14!; p.setAttribute('transform', `translate(${(C + off[k][0]).toFixed(1)} ${(C + off[k][1]).toFixed(1)}) rotate(${deg[k].toFixed(2)})`); });

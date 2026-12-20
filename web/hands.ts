@@ -254,10 +254,10 @@ export function paintHands(root: Element, zoneOfFace: (id: string) => string, wa
   root.querySelectorAll<SVGSVGElement>('svg[data-stc-dial]').forEach((svg) => {
     const w = clockWall(svg.closest<HTMLElement>('.stc-mod')?.dataset.stc ?? svg.dataset.stcDial!, zoneOfFace(svg.dataset.stcDial!), now);
     // STEP: the second hand jumps to each second and rests (a slave clock on its pulse); SMOOTH: it sweeps.
-    const sec = smooth(svg.dataset.stcDial!) ? w.s + w.ms / 1000 : w.s;
-    const at = drive(svg, (w.h % 12) * 3600 + w.m * 60 + sec, sec, performance.now());
+    const sec = smooth(svg.dataset.stcDial!) ? w.seconds + w.milliseconds / 1000 : w.seconds;
+    const at = drive(svg, (w.hours % 12) * 3600 + w.minutes * 60 + sec, sec, performance.now());
     // the programmed jitter (mishaps.ts), while locked: the stepped second hand rings
-    if (moves.get(svg)?.start === 0 && !smooth(svg.dataset.stcDial!)) at.s += ring(w.ms);
+    if (moves.get(svg)?.start === 0 && !smooth(svg.dataset.stcDial!)) at.s += ring(w.milliseconds);
     // a fault (a hit on the top screw, WIND too often): where each hand stands, from where they stood when it began
     const id = clockId(svg), f = faultOf(id, now);
     let stuck = stuckOf.get(svg);
@@ -283,9 +283,9 @@ export function paintHands(root: Element, zoneOfFace: (id: string) => string, wa
     if (st && said !== undefined && st.textContent !== said) st.textContent = said;
     const sync = mod?.querySelector('[data-stc-sync]');
     const pad = (n: number) => String(n).padStart(2, '0');
-    const txt = `LTC SYNC: ${pad(w.h)}:${pad(w.m)}:${pad(w.s)}`;
+    const txt = `LTC SYNC: ${pad(w.hours)}:${pad(w.minutes)}:${pad(w.seconds)}`;
     if (sync && sync.textContent !== txt) sync.textContent = txt;
-    mod?.querySelector('.stc-sync-lamp')?.classList.toggle('lit', w.ms < 500);
+    mod?.querySelector('.stc-sync-lamp')?.classList.toggle('lit', w.milliseconds < 500);
     const z = svg.querySelector('.stc-zone');
     if (z && z.textContent !== w.name) z.textContent = w.name;
     // (the brand is on the dial; the desk clock's dial is a layer of its own behind its hands: desk.ts)

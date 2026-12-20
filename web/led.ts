@@ -54,13 +54,13 @@ const shown = new WeakMap<Element, { s: number; d: string; zone: string }>();
 export function paintLed(root: Element, now = Date.now()): void {
   root.querySelectorAll<SVGSVGElement>('.stc-led svg').forEach((svg) => {
     const w: Wall = clockWall(LED_ID, zoneOf(LED_ID), now);
-    const d = [w.h, w.m, w.s].map((v) => String(v).padStart(2, '0')).join('');
+    const d = [w.hours, w.minutes, w.seconds].map((v) => String(v).padStart(2, '0')).join('');
     const was = shown.get(svg);
-    if (was && was.s === w.s && was.d === d && was.zone === w.name) return;
-    shown.set(svg, { s: w.s, d, zone: w.name });
+    if (was && was.s === w.seconds && was.d === d && was.zone === w.name) return;
+    shown.set(svg, { s: w.seconds, d, zone: w.name });
     svg.querySelectorAll<SVGLineElement>('[data-stc-bar]').forEach((b) => {
       const i = +b.dataset.stcBar!;
-      b.setAttribute('class', i === w.s ? 'stc-bar stc-now' : i < w.s ? 'stc-bar stc-past' : 'stc-bar');
+      b.setAttribute('class', i === w.seconds ? 'stc-bar stc-now' : i < w.seconds ? 'stc-bar stc-past' : 'stc-bar');
     });
     svg.querySelectorAll<SVGGElement>('[data-stc-dig]').forEach((g) => {
       const on = SEGS[+d[+g.dataset.stcDig!]!]!;

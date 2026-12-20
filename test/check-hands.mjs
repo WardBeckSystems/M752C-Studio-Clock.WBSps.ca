@@ -72,8 +72,8 @@ function onTime(root, face) {
   const svg = root.querySelector(`.stc-${face} svg[data-stc-dial]`);
   const z = zoneOf(svg.dataset.stcDial);
   const w = H.clockWall(face === 'analog' ? 'm752c-a' : 'm752c-d', z, wallMs);
-  const t = (w.h % 12) * 3600 + w.m * 60 + w.s;
-  const want = { h: (t / 43200) * 360, m: ((t / 60) % 60) * 6, s: w.s * 6 };
+  const t = (w.hours % 12) * 3600 + w.minutes * 60 + w.seconds;
+  const want = { h: (t / 43200) * 360, m: ((t / 60) % 60) * 6, s: w.seconds * 6 };
   const d = (a, b) => { const x = (((a - b) % 360) + 360) % 360; return Math.min(x, 360 - x); };
   return ['h', 'm', 's'].every((k) => d(drawn(root, face, k), want[k]) < (k === 's' ? 1.5 : 0.5));
 }
