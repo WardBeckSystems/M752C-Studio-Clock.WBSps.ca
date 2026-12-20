@@ -13,7 +13,7 @@
  */
 
 import { clockWall } from './rear';
-import { digit, SEGS, LED_ID } from './led';
+import { digit, SEGMENTS_OF_DIGIT, LED_ID } from './led';
 import { wall, zoneOf } from './zone';
 
 /** The centres of the three red windows on the front (the user's SVG (Scalable Vector Graphics), viewBox 0 0 600 210), the two digits of each
@@ -99,7 +99,7 @@ export function paintBox(root: Element, now = Date.now()): void {
     if (shown.get(box) === digits) return;
     shown.set(box, digits);
     box.querySelectorAll<SVGGElement>('[data-stc-dig]').forEach((digitGroup) => {
-      const on = SEGS[+digits[+digitGroup.dataset.stcDig!]!]!;
+      const on = SEGMENTS_OF_DIGIT[+digits[+digitGroup.dataset.stcDig!]!]!;
       digitGroup.querySelectorAll<SVGRectElement>('rect').forEach((segment) => segment.setAttribute('class', on.includes(segment.dataset.seg!) ? 'stc-on' : ''));
     });
   });

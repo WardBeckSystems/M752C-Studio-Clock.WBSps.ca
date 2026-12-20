@@ -10,7 +10,7 @@
  */
 
 import { clockWall } from './rear';
-import { digit, SEGS, LED_ID } from './led';
+import { digit, SEGMENTS_OF_DIGIT, LED_ID } from './led';
 import { wall, zoneOf } from './zone';
 
 /** The x of the six digits in the display (the user's drawing: pairs at 0/18, 46/64, 90/106 from the display's x 422). */
@@ -67,7 +67,7 @@ export function paintDriver(root: Element, now = Date.now()): void {
     if (shown.get(module) === key) return;
     shown.set(module, key);
     module.querySelectorAll<SVGGElement>('[data-stc-dig]').forEach((digitGroup) => {
-      const on = SEGS[+digits[+digitGroup.dataset.stcDig!]!]!;
+      const on = SEGMENTS_OF_DIGIT[+digits[+digitGroup.dataset.stcDig!]!]!;
       digitGroup.querySelectorAll<SVGRectElement>('rect').forEach((segment) => segment.setAttribute('class', on.includes(segment.dataset.seg!) ? 'stc-on' : ''));
     });
     module.querySelector('[data-stc-sd="ref"]')?.classList.toggle('lit', reference);

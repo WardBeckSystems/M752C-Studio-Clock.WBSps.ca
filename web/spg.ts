@@ -2,11 +2,11 @@
 /**
  * M752G, the sync pulse generator (user, 2026-12-17: "SPG 120N", the photo of the Leitch SPG-120N and their three
  * drawings of its 1 RU front split into three tall modules), 1 wide each, in bucket 3:
- *   M752G-A  PHASE & INPUT STATUS     CHROMA PHASE, HORIZ PHASE, SC FREQ, CAL SCH ON INT REF, the INPUT / CORRECT lamps
- *   M752G-B  LEVELS & COLOR BLACK     SC LEVEL, PULSE OUTPUTS LEVEL, GENLOCK V BL WIDTH, DELETE AUTO KILL, COLOR BLACK OUTPUT
- *   M752G-C  ID                       SPG-120N SYNC PULSE GENERATOR
- * The lamps are live: VIDEO PRES, CLR, SCH and LCKD while a reader of the bucket locks to timecode (the house reference
- * present and locked); INT REF while none does (the generator runs on its own reference).
+ *   M752G-A  `PHASE & INPUT STATUS`     `CHROMA PHASE, HORIZ PHASE, SC FREQ, CAL SCH ON INT REF`, the `INPUT` / `CORRECT` lamps
+ *   M752G-B  `LEVELS & COLOR BLACK`     `SC LEVEL, PULSE OUTPUTS LEVEL, GENLOCK V BL WIDTH, DELETE AUTO KILL, COLOR BLACK OUTPUT`
+ *   M752G-C  `ID`                       `SPG-120N SYNC PULSE GENERATOR`
+ * The lamps are live: `VIDEO PRES`, `CLR`, `SCH` and `LCKD` while a reader of the bucket locks to timecode (the house reference
+ * present and locked); `INT REF` while none does (the generator runs on its own reference).
  *
  * Why a separate file: one face, one file. index.ts puts the three after the clock system driver.
  */
@@ -14,17 +14,17 @@
 /** The blue of the panel, left to right. */
 const blue = (id: string) => `<linearGradient id="${id}" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="#183f61"/><stop offset="12%" stop-color="#235c8a"/><stop offset="88%" stop-color="#225b88"/><stop offset="100%" stop-color="#133756"/></linearGradient>`;
 /** A trim pot at x, y. */
-const pot = (x: number, y: number) => `<circle cx="${x}" cy="${y}" r="6.5" fill="#0b1620" stroke="#5393c4" stroke-width="1"/><circle cx="${x}" cy="${y}" r="3.6" fill="#273746"/>`;
+const pot = (across: number, down: number) => `<circle cx="${across}" cy="${down}" r="6.5" fill="#0b1620" stroke="#5393c4" stroke-width="1"/><circle cx="${across}" cy="${down}" r="3.6" fill="#273746"/>`;
 /** The sun of a lamp legend at x, y. */
-const star = (x: number, y: number) => `<g transform="translate(${x} ${y})" stroke="#e4eff8" stroke-width="1.35" fill="none"><circle r="3.5"/><line y1="-7" y2="-4.3"/><line y1="4.3" y2="7"/><line x1="-7" x2="-4.3"/><line x1="4.3" x2="7"/><line x1="-5" y1="-5" x2="-3" y2="-3"/><line x1="3" y1="3" x2="5" y2="5"/><line x1="-5" y1="5" x2="-3" y2="3"/><line x1="3" y1="-3" x2="5" y2="-5"/></g>`;
+const star = (across: number, down: number) => `<g transform="translate(${across} ${down})" stroke="#e4eff8" stroke-width="1.35" fill="none"><circle r="3.5"/><line y1="-7" y2="-4.3"/><line y1="4.3" y2="7"/><line x1="-7" x2="-4.3"/><line x1="4.3" x2="7"/><line x1="-5" y1="-5" x2="-3" y2="-3"/><line x1="3" y1="3" x2="5" y2="5"/><line x1="-5" y1="5" x2="-3" y2="3"/><line x1="3" y1="-3" x2="5" y2="-5"/></g>`;
 /** A lamp at x, y; `k` names it for the paint. */
-const lamp = (x: number, y: number, k: string) => `<circle cx="${x}" cy="${y}" r="6.5" fill="#0b151e" stroke="#5393c4" stroke-width="1"/><circle cx="${x}" cy="${y}" r="4.2" class="stc-spg-led" data-spg="${k}"/><circle cx="${x - 1.3}" cy="${y - 1.3}" r="1.1" fill="#fff" fill-opacity="0.25"/>`;
+const lamp = (across: number, down: number, lampName: string) => `<circle cx="${across}" cy="${down}" r="6.5" fill="#0b151e" stroke="#5393c4" stroke-width="1"/><circle cx="${across}" cy="${down}" r="4.2" class="stc-spg-led" data-spg="${lampName}"/><circle cx="${across - 1.3}" cy="${down - 1.3}" r="1.1" fill="#fff" fill-opacity="0.25"/>`;
 /** A DIP switch: its rockers' x, up or down. */
-const dip = (x: number, y: number, w: number, xs: number[], up: boolean[], rw = 14, iw = 10) =>
-  `<rect x="${x}" y="${y}" width="${w}" height="24" rx="1" fill="#0a141d" stroke="#5393c4" stroke-width="1"/>` +
-  xs.map((rx, i) => `<rect x="${rx}" y="${y + 4}" width="${rw}" height="16" fill="#dce4eb"/><rect x="${rx + (rw - iw) / 2}" y="${up[i] ? y + 5 : y + 12}" width="${iw}" height="7" fill="#1b3a54"/>`).join('');
+const dip = (left: number, top: number, width: number, rockerLefts: number[], up: boolean[], rockerWidth = 14, leverWidth = 10) =>
+  `<rect x="${left}" y="${top}" width="${width}" height="24" rx="1" fill="#0a141d" stroke="#5393c4" stroke-width="1"/>` +
+  rockerLefts.map((rockerLeft, rockerIndex) => `<rect x="${rockerLeft}" y="${top + 4}" width="${rockerWidth}" height="16" fill="#dce4eb"/><rect x="${rockerLeft + (rockerWidth - leverWidth) / 2}" y="${up[rockerIndex] ? top + 5 : top + 12}" width="${leverWidth}" height="7" fill="#1b3a54"/>`).join('');
 
-const A = `<svg viewBox="0 0 260 640" preserveAspectRatio="xMidYMid meet" role="img" aria-label="SPG-120N phase and input status">
+const PHASE_FACE = `<svg viewBox="0 0 260 640" preserveAspectRatio="xMidYMid meet" role="img" aria-label="SPG-120N phase and input status">
   <defs>${blue('stcSpgA')}</defs>
   <rect width="260" height="640" rx="4" fill="url(#stcSpgA)" stroke="#0f2b42" stroke-width="2"/>
   <rect x="30" y="52" width="28" height="40" rx="2" fill="#0d1822" stroke="#5393c4" stroke-width="1"/><rect x="35" y="59" width="18" height="26" rx="1" fill="#1d2730"/><circle cx="44" cy="72" r="5" fill="#374654"/>
@@ -53,7 +53,7 @@ const A = `<svg viewBox="0 0 260 640" preserveAspectRatio="xMidYMid meet" role="
   ${lamp(34, 566, 'pres')}${lamp(72, 566, 'clr')}${lamp(108, 566, 'sch')}${lamp(154, 566, 'fix')}${lamp(188, 566, 'lckd')}${lamp(224, 566, 'int')}
 </svg>`;
 
-const B = `<svg viewBox="0 0 280 640" preserveAspectRatio="xMidYMid meet" role="img" aria-label="SPG-120N levels and color black">
+const LEVELS_FACE = `<svg viewBox="0 0 280 640" preserveAspectRatio="xMidYMid meet" role="img" aria-label="SPG-120N levels and color black">
   <defs>${blue('stcSpgB')}</defs>
   <rect width="280" height="640" rx="4" fill="url(#stcSpgB)" stroke="#0f2b42" stroke-width="2"/>
   <text x="72" y="64" class="stc-spg-s" font-size="11">SC LEVEL</text>${pot(72, 88)}
@@ -75,8 +75,8 @@ const B = `<svg viewBox="0 0 280 640" preserveAspectRatio="xMidYMid meet" role="
   <text x="256" y="342" class="stc-spg-s" font-size="9">BURST</text><text x="256" y="352" class="stc-spg-s" font-size="9">LEVEL</text>${pot(256, 374)}
 </svg>`;
 
-const screw = (x: number, y: number) => `<g transform="translate(${x} ${y})"><circle r="7" fill="#8b96a0" stroke="#48535c" stroke-width="1.1"/><rect x="-2.2" y="-2.2" width="4.4" height="4.4" fill="#323b42" transform="rotate(25)"/></g>`;
-const C = `<svg viewBox="0 0 260 640" preserveAspectRatio="xMidYMid meet" role="img" aria-label="SPG-120N sync pulse generator">
+const screw = (across: number, down: number) => `<g transform="translate(${across} ${down})"><circle r="7" fill="#8b96a0" stroke="#48535c" stroke-width="1.1"/><rect x="-2.2" y="-2.2" width="4.4" height="4.4" fill="#323b42" transform="rotate(25)"/></g>`;
+const IDENTITY_FACE = `<svg viewBox="0 0 260 640" preserveAspectRatio="xMidYMid meet" role="img" aria-label="SPG-120N sync pulse generator">
   <defs>${blue('stcSpgC')}</defs>
   <rect width="260" height="640" rx="4" fill="url(#stcSpgC)" stroke="#0f2b42" stroke-width="2"/>
   <g transform="translate(130 260)"><text class="stc-spg-t" font-size="26">SPG-120N</text><text y="22" class="stc-spg-s" font-size="12">SYNC PULSE GENERATOR</text></g>
@@ -84,9 +84,9 @@ const C = `<svg viewBox="0 0 260 640" preserveAspectRatio="xMidYMid meet" role="
 </svg>`;
 
 /** The three faces: model, what it is, its drawing. */
-const FACES: [string, string, string][] = [['M752G-A', 'Phase & Input Status', A], ['M752G-B', 'Levels & Color Black', B], ['M752G-C', 'Sync Pulse Generator', C]];
+const FACES: [string, string, string][] = [['M752G-A', 'Phase & Input Status', PHASE_FACE], ['M752G-B', 'Levels & Color Black', LEVELS_FACE], ['M752G-C', 'Sync Pulse Generator', IDENTITY_FACE]];
 
-/** Gives the HTML of the three M752G modules. */
+/** Gives the HTML (HyperText Markup Language) of the three M752G modules (SPG (Sync Pulse Generator)). */
 export function spgHtml(): string {
   return FACES.map(([model, does, svg]) => `<section class="wbs-mod stc-mod stc-spg" data-stc="${model.toLowerCase()}" aria-label="${model} ${does}" title="${model}: the sync pulse generator, ${does.toLowerCase()}">
     <div class="wbs-mod-top"><span>WBS</span><i class="wbs-screw"></i><span data-homage="SPG-120N">${model}</span></div>
@@ -97,12 +97,12 @@ export function spgHtml(): string {
 
 /** The lamps drawn now. Why: a frame draws only what changed. */
 let shownKey = '';
-/** Lights the lamps from the readers of `root`: locked → PRES CLR SCH LCKD, else INT REF. Why: index.ts calls it each frame. */
+/** Lights the lamps from the readers of `root`: locked → `PRES CLR SCH LCKD`, else `INT REF`. Why: index.ts calls it each frame. */
 export function paintSpg(root: Element): void {
-  const locked = !!root.querySelector('.stc-patch.on'); // a clock patched to timecode (its LTC IN)
+  const locked = !!root.querySelector('.stc-patch.on'); // a clock patched to timecode (its LTC (Linear Timecode) `IN`)
   const key = String(locked);
   if (key === shownKey && root.querySelector('.stc-spg-led.lit')) return;
   shownKey = key;
   const on: Record<string, boolean> = { pres: locked, clr: locked, sch: locked, fix: false, lckd: locked, int: !locked };
-  root.querySelectorAll<SVGCircleElement>('.stc-spg-led').forEach((c) => c.classList.toggle('lit', !!on[c.dataset.spg!]));
+  root.querySelectorAll<SVGCircleElement>('.stc-spg-led').forEach((lampElement) => lampElement.classList.toggle('lit', !!on[lampElement.dataset.spg!]));
 }

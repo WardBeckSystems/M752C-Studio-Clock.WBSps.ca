@@ -5,7 +5,7 @@
  * its own size. The hands are pointed, as the Leitch clocks' (user, 2026-12-17), and the second hand steps on each second
  * (STEP, the default) or sweeps (SMOOTH): a touch on the dial switches it.
  *
- * The hands are driven as a Leitch slave clock's (user, 2026-12-17, his mock-up of the two mechanisms: "this is how the
+ * The hands are driven as a LEITCH (Leitch Technology) slave clock's (user, 2026-12-17, his mock-up of the two mechanisms: "this is how the
  * LEITCH clocks should move and react", "1 motor and 3 motor"). On power-up (the first show) and on a jump of the
  * time (a zone change, a correction) the hands catch up as the clock's motors do, then lock:
  *   3-MOTOR  three steppers, each with an optical home at 12:00 (top dead centre): each hand runs back to 12 on its
@@ -26,70 +26,70 @@ import { wall } from './zone';
 import { windPress, faultOf, faultArm, statusOf, paintBlink, ring } from './mishaps';
 
 /** The sizes of one dial: the radius of the face, of the numbers, of the hands. */
-export interface Dial { face: number; tick: number; n12: number; f12: number; n24: number; f24: number; hour: number; min: number; sec: number; w: number }
+export interface Dial { face: number; tick: number; numberRadius12: number; numberSize12: number; numberRadius24: number; numberSize24: number; hour: number; minute: number; second: number; lineWidth: number }
 
 /**
  * The number of each dial's gradients, by the dial's sizes. Why: two dials on one page must not share an id, and one dial
  * drawn again keeps its ids: with a new id at each draw, the rack's patch saw a new module each time and built it again
- * (XTM#178, 2026-12-18: the analog and desk clocks were rebuilt at each draw, losing focus and an open board).
+ * (XTM (Ward-Beck XTM console) issue 178, 2026-12-18: the analog and desk clocks were rebuilt at each draw, losing focus and an open board).
  */
 const glowOf = new Map<string, number>();
 /** Gives the dial (ticks and numbers) of radius `d.face`, centre 0,0: the off-white face lit from its rim (the cold
  *  light behind the dial, a faint blue), the ticks, the numbers, the brand and the motor legend. */
-export function dialHtml(d: Dial): string {
-  const key = JSON.stringify(d);
-  const glowN = glowOf.get(key) ?? glowOf.set(key, glowOf.size + 1).get(key)!;
-  const g = `stcRim${glowN}`;
-  const face = `stcFace${glowN}`;
-  const rim = `<defs><radialGradient id="${face}" cx="50%" cy="45%" r="55%"><stop offset="0%" stop-color="#f7f7f5"/><stop offset="82%" stop-color="#e8e8e4"/><stop offset="100%" stop-color="#d5d6d1"/></radialGradient><radialGradient id="${g}" r="50%"><stop offset="0%" stop-color="#fff" stop-opacity="0"/><stop offset="78%" stop-color="#d8f0ff" stop-opacity="0.14"/><stop offset="100%" stop-color="#9fd4f5" stop-opacity="0.34"/></radialGradient></defs><circle r="${d.face}" fill="url(#${face})"/><circle r="${d.face}" fill="url(#${g})" class="stc-rim"/>`;
-  const ticks = Array.from({ length: 60 }, (_, i) => {
-    const a = (i * 6 * Math.PI) / 180, five = i % 5 === 0, r1 = five ? d.tick - d.face * 0.11 : d.tick - d.face * 0.05;
-    return `<line x1="${(r1 * Math.sin(a)).toFixed(2)}" y1="${(-r1 * Math.cos(a)).toFixed(2)}" x2="${(d.tick * Math.sin(a)).toFixed(2)}" y2="${(-d.tick * Math.cos(a)).toFixed(2)}" stroke-width="${(five ? d.w * 1.6 : d.w * 0.7).toFixed(2)}"/>`;
+export function dialHtml(dial: Dial): string {
+  const key = JSON.stringify(dial);
+  const glowNumber = glowOf.get(key) ?? glowOf.set(key, glowOf.size + 1).get(key)!;
+  const rimGradient = `stcRim${glowNumber}`;
+  const face = `stcFace${glowNumber}`;
+  const rim = `<defs><radialGradient id="${face}" cx="50%" cy="45%" r="55%"><stop offset="0%" stop-color="#f7f7f5"/><stop offset="82%" stop-color="#e8e8e4"/><stop offset="100%" stop-color="#d5d6d1"/></radialGradient><radialGradient id="${rimGradient}" r="50%"><stop offset="0%" stop-color="#fff" stop-opacity="0"/><stop offset="78%" stop-color="#d8f0ff" stop-opacity="0.14"/><stop offset="100%" stop-color="#9fd4f5" stop-opacity="0.34"/></radialGradient></defs><circle r="${dial.face}" fill="url(#${face})"/><circle r="${dial.face}" fill="url(#${rimGradient})" class="stc-rim"/>`;
+  const ticks = Array.from({ length: 60 }, (_, tickIndex) => {
+    const angle = (tickIndex * 6 * Math.PI) / 180, five = tickIndex % 5 === 0, innerRadius = five ? dial.tick - dial.face * 0.11 : dial.tick - dial.face * 0.05;
+    return `<line x1="${(innerRadius * Math.sin(angle)).toFixed(2)}" y1="${(-innerRadius * Math.cos(angle)).toFixed(2)}" x2="${(dial.tick * Math.sin(angle)).toFixed(2)}" y2="${(-dial.tick * Math.cos(angle)).toFixed(2)}" stroke-width="${(five ? dial.lineWidth * 1.6 : dial.lineWidth * 0.7).toFixed(2)}"/>`;
   }).join('');
-  const nums = (r: number, f: number, cls: string, add: number) => Array.from({ length: 12 }, (_, i) => {
-    const n = i + 1, a = (n * 30 * Math.PI) / 180;
-    return `<text class="${cls}" x="${(r * Math.sin(a)).toFixed(1)}" y="${(-r * Math.cos(a)).toFixed(1)}" font-size="${f}">${n + add}</text>`;
+  const numbers = (radius: number, fontSize: number, className: string, add: number) => Array.from({ length: 12 }, (_, numberIndex) => {
+    const number = numberIndex + 1, angle = (number * 30 * Math.PI) / 180;
+    return `<text class="${className}" x="${(radius * Math.sin(angle)).toFixed(1)}" y="${(-radius * Math.cos(angle)).toFixed(1)}" font-size="${fontSize}">${number + add}</text>`;
   }).join('');
   // the four screws round the centre, as on the Leitch dials (user, 2026-12-17: "i even want the 4 screws in the middle");
   // Robertson, a square socket (user, 2026-12-19: "these screws should be robertson")
-  const sc = (x: number, y: number) => `<g class="stc-screw" transform="translate(${(x * d.face).toFixed(1)} ${(y * d.face).toFixed(1)}) scale(${(d.face / 93).toFixed(3)})"><circle r="2.4" fill="#9a9da2"/><circle r="2" fill="#dfe1e4" stroke="#6c7075" stroke-width="0.3"/><rect x="-0.75" y="-0.75" width="1.5" height="1.5" fill="#45484c" transform="rotate(20)"/></g>`;
-  const screws = sc(-0.245, -0.28) + sc(0.245, -0.28) + sc(-0.245, 0.226) + sc(0.245, 0.226);
-  // the brand under the centre, as LEITCH is printed on its dials: the WBS and McCurdy Radio logos side by side
+  const screw = (across: number, down: number) => `<g class="stc-screw" transform="translate(${(across * dial.face).toFixed(1)} ${(down * dial.face).toFixed(1)}) scale(${(dial.face / 93).toFixed(3)})"><circle r="2.4" fill="#9a9da2"/><circle r="2" fill="#dfe1e4" stroke="#6c7075" stroke-width="0.3"/><rect x="-0.75" y="-0.75" width="1.5" height="1.5" fill="#45484c" transform="rotate(20)"/></g>`;
+  const screws = screw(-0.245, -0.28) + screw(0.245, -0.28) + screw(-0.245, 0.226) + screw(0.245, 0.226);
+  // the brand under the centre, as LEITCH is printed on its dials: the WBS (Ward-Beck Systems) and McCurdy Radio logos side by side
   // (user, 2026-12-19: "the WBS logos and the Mccurdy Radio logos should be on the clocks"), or the look's own word
-  // (LEITCH, MXL, APK: paintHands shows the one or the other)
-  const lh = d.face * 0.11, ww = lh * (83 / 28), mw = lh * (860 / 410), gap = lh * 0.35, x0 = -(ww + gap + mw) / 2, ly = d.face * 0.34 - lh / 2;
-  const logos = `<g class="stc-logos" aria-label="Ward-Beck Systems · McCurdy Radio"><svg x="${x0.toFixed(1)}" y="${ly.toFixed(1)}" width="${ww.toFixed(1)}" height="${lh.toFixed(1)}" viewBox="${WBS_LOGO.viewBox}">${WBS_LOGO.body}</svg><svg x="${(x0 + ww + gap).toFixed(1)}" y="${ly.toFixed(1)}" width="${mw.toFixed(1)}" height="${lh.toFixed(1)}" viewBox="${MCCURDY_LOGO.viewBox}">${MCCURDY_LOGO.body(`stcMc${glowN}`)}</svg></g>`;
-  return `${rim}${screws}<g class="stc-ticks">${ticks}</g>${nums(d.n12, d.f12, 'stc-n12', 0)}${nums(d.n24, d.f24, 'stc-n24', 12)}<text class="stc-brand" y="${(d.face * 0.3).toFixed(1)}" font-size="${(d.face * 0.12).toFixed(1)}"></text>${logos}`;
+  // (LEITCH, MXL (Media eXchange Layer), APK (APK.audio): paintHands shows the one or the other)
+  const logoHeight = dial.face * 0.11, wbsLogoWidth = logoHeight * (83 / 28), mccurdyLogoWidth = logoHeight * (860 / 410), gap = logoHeight * 0.35, logoLeft = -(wbsLogoWidth + gap + mccurdyLogoWidth) / 2, logoTop = dial.face * 0.34 - logoHeight / 2;
+  const logos = `<g class="stc-logos" aria-label="Ward-Beck Systems · McCurdy Radio"><svg x="${logoLeft.toFixed(1)}" y="${logoTop.toFixed(1)}" width="${wbsLogoWidth.toFixed(1)}" height="${logoHeight.toFixed(1)}" viewBox="${WBS_LOGO.viewBox}">${WBS_LOGO.body}</svg><svg x="${(logoLeft + wbsLogoWidth + gap).toFixed(1)}" y="${logoTop.toFixed(1)}" width="${mccurdyLogoWidth.toFixed(1)}" height="${logoHeight.toFixed(1)}" viewBox="${MCCURDY_LOGO.viewBox}">${MCCURDY_LOGO.body(`stcMc${glowNumber}`)}</svg></g>`;
+  return `${rim}${screws}<g class="stc-ticks">${ticks}</g>${numbers(dial.numberRadius12, dial.numberSize12, 'stc-n12', 0)}${numbers(dial.numberRadius24, dial.numberSize24, 'stc-n24', 12)}<text class="stc-brand" y="${(dial.face * 0.3).toFixed(1)}" font-size="${(dial.face * 0.12).toFixed(1)}"></text>${logos}`;
 }
 
 /**
  * Gives a pointed hand, up: a long narrow taper from its base at the centre to its tip, a short tail behind (user,
  * 2026-12-17, the pictures of the Leitch clocks: "LEITCH pointy").
  */
-function pointy(len: number, base: number, tail: number): string {
-  return `${(-base).toFixed(2)},0 0,${(-len).toFixed(1)} ${base.toFixed(2)},0 ${(base * 0.75).toFixed(2)},${tail.toFixed(1)} ${(-base * 0.75).toFixed(2)},${tail.toFixed(1)}`;
+function pointy(length: number, base: number, tail: number): string {
+  return `${(-base).toFixed(2)},0 0,${(-length).toFixed(1)} ${base.toFixed(2)},0 ${(base * 0.75).toFixed(2)},${tail.toFixed(1)} ${(-base * 0.75).toFixed(2)},${tail.toFixed(1)}`;
 }
 /** Gives the three hands, pointing up (paintHands turns them): black hour and minute, the red second with its
  *  counterweight, a red cap on the black centre. */
-export function handsHtml(d: Dial): string {
-  return `${handHtml(d, 'h')}
-    ${handHtml(d, 'm')}
-    ${handHtml(d, 's')}
-    ${pinHtml(d)}`;
+export function handsHtml(dial: Dial): string {
+  return `${handHtml(dial, 'h')}
+    ${handHtml(dial, 'm')}
+    ${handHtml(dial, 's')}
+    ${pinHtml(dial)}`;
 }
 /** One hand of dial `d`: the hour (h), minute (m) or second (s) hand. Why: the desk clock stacks them apart (desk.ts). */
-export function handHtml(d: Dial, k: 'h' | 'm' | 's'): string {
-  const t = d.sec * 0.3, cw = d.w * 1.3;
+export function handHtml(dial: Dial, hand: 'h' | 'm' | 's'): string {
+  const secondTail = dial.second * 0.3, counterweightWidth = dial.lineWidth * 1.3;
   // (data-len / data-tail / data-rim: the hand's tip and tail from the pin and the inside of the dial, for a hand that
   // falls off: mishaps.ts)
-  const fall = (len: number, tail: number) => `data-len="${len}" data-tail="${tail.toFixed(1)}" data-rim="${(d.face * 0.95).toFixed(1)}"`;
-  if (k === 'h') return `<g class="stc-hand stc-hour" data-stc-hand="h" ${fall(d.hour, d.hour * 0.22)}><polygon points="${pointy(d.hour, d.w * 3.4, d.hour * 0.22)}"/></g>`;
-  if (k === 'm') return `<g class="stc-hand stc-min" data-stc-hand="m" ${fall(d.min, d.min * 0.16)}><polygon points="${pointy(d.min, d.w * 2.7, d.min * 0.16)}"/></g>`;
-  return `<g class="stc-hand stc-sec" data-stc-hand="s" ${fall(d.sec, t)}><polygon points="${pointy(d.sec, d.w * 1.9, t)}"/><rect x="${(-cw).toFixed(2)}" y="${(t * 0.35).toFixed(2)}" width="${(cw * 2).toFixed(2)}" height="${(t * 0.65).toFixed(2)}" rx="${(cw * 0.6).toFixed(2)}"/></g>`;
+  const fall = (length: number, tail: number) => `data-len="${length}" data-tail="${tail.toFixed(1)}" data-rim="${(dial.face * 0.95).toFixed(1)}"`;
+  if (hand === 'h') return `<g class="stc-hand stc-hour" data-stc-hand="h" ${fall(dial.hour, dial.hour * 0.22)}><polygon points="${pointy(dial.hour, dial.lineWidth * 3.4, dial.hour * 0.22)}"/></g>`;
+  if (hand === 'm') return `<g class="stc-hand stc-min" data-stc-hand="m" ${fall(dial.minute, dial.minute * 0.16)}><polygon points="${pointy(dial.minute, dial.lineWidth * 2.7, dial.minute * 0.16)}"/></g>`;
+  return `<g class="stc-hand stc-sec" data-stc-hand="s" ${fall(dial.second, secondTail)}><polygon points="${pointy(dial.second, dial.lineWidth * 1.9, secondTail)}"/><rect x="${(-counterweightWidth).toFixed(2)}" y="${(secondTail * 0.35).toFixed(2)}" width="${(counterweightWidth * 2).toFixed(2)}" height="${(secondTail * 0.65).toFixed(2)}" rx="${(counterweightWidth * 0.6).toFixed(2)}"/></g>`;
 }
 /** The pin the hands turn on and its red cap. */
-export function pinHtml(d: Dial): string {
-  return `<circle class="stc-pin" r="${(d.w * 2.6).toFixed(2)}"/><circle class="stc-cap" r="${(d.w * 1).toFixed(2)}"/>`;
+export function pinHtml(dial: Dial): string {
+  return `<circle class="stc-pin" r="${(dial.lineWidth * 2.6).toFixed(2)}"/><circle class="stc-cap" r="${(dial.lineWidth * 1).toFixed(2)}"/>`;
 }
 
 /** The two movements. */
@@ -97,38 +97,40 @@ export type Motor = 1 | 3;
 /** The key of the motor of dial `face` (data-stc-motor). */
 const motorKey = (face: string) => `xtm.clock.${face}.motor`;
 /** Gives the motor of dial `face`: the kept pick, else `dflt`. */
-export function motorOf(face: string, dflt: Motor): Motor {
-  try { const v = localStorage.getItem(motorKey(face)); return v === '1' ? 1 : v === '3' ? 3 : dflt; } catch { return dflt; }
+export function motorOf(face: string, fallback: Motor): Motor {
+  try { const saved = localStorage.getItem(motorKey(face)); return saved === '1' ? 1 : saved === '3' ? 3 : fallback; } catch { return fallback; }
 }
 /** Switches dial `face` between 1 and 3 motors, keeps it, and makes it catch up again. Why: a touch on the legend. */
 export function toggleMotor(svg: SVGSVGElement): void {
-  const face = svg.dataset.stcMotor!, now = motorOf(face, dfltOf(svg));
+  const face = svg.dataset.stcMotor!, now = motorOf(face, defaultMotorOf(svg));
   try { localStorage.setItem(motorKey(face), now === 3 ? '1' : '3'); } catch { /* storage blocked */ }
-  const m = moves.get(svg);
-  if (m) moves.set(svg, { ...m, start: -1 }); // a power-up from where the hands stand
+  const move = moves.get(svg);
+  if (move) moves.set(svg, { ...move, start: -1 }); // a power-up from where the hands stand
 }
 /** Winds the hands again: the motors catch up from where the hands stand, as at power-up. Why: the WIND key (user,
  * 2026-12-19: "there should be a wind button"). */
 export function wind(svg: SVGSVGElement): void {
   // pressed too often, the motors jam (mishaps.ts); jammed, WIND does nothing
   if (windPress(clockId(svg))) return;
-  const m = moves.get(svg);
-  if (m) moves.set(svg, { ...m, start: -1, unsettled: 0 });
+  const move = moves.get(svg);
+  if (move) moves.set(svg, { ...move, start: -1, unsettled: 0 });
 }
 /** The motor that dial `svg` has now (its kept pick, else its default). Why: the DIP switch shows it. */
 export function motorNow(svg: SVGSVGElement): Motor {
-  return motorOf(svg.dataset.stcMotor ?? '', dfltOf(svg));
+  return motorOf(svg.dataset.stcMotor ?? '', defaultMotorOf(svg));
 }
-const dfltOf = (svg: SVGSVGElement): Motor => (svg.dataset.stcMotorDefault === '1' ? 1 : 3);
+const defaultMotorOf = (svg: SVGSVGElement): Motor => (svg.dataset.stcMotorDefault === '1' ? 1 : 3);
 
 /** Angles of the three hands, in degrees (they may run past 360 while catching up). */
-interface Hands { h: number; m: number; s: number }
+interface Hands { hour: number; minute: number; second: number }
+/** The field of each hand by its letter on the face (data-stc-hand: h, m, s). */
+const HAND_FIELD = { h: 'hour', m: 'minute', s: 'second' } as const;
 /**
- * One dial's movement: the catch-up's start (performance ms; 0 locked, -1 asked for), where it began, the time it last
- * showed (seconds of 12 h) and when (performance ms), the 1-motor's deficit (degrees of the second hand, fixed at the
+ * One dial's movement: the catch-up's start (performance milliseconds; 0 locked, -1 asked for), where it began, the time it last
+ * showed (seconds of 12 h) and when (performance milliseconds), the 1-motor's deficit (degrees of the second hand, fixed at the
  * start), when the hands last left the lock for a jump (0: at rest) and when they last locked.
  */
-interface Move { start: number; from: Hands; last: number; lastMs: number; shown: Hands; motor: Motor; status: string; def: number; unsettled: number; lockedAt: number }
+interface Move { start: number; from: Hands; last: number; lastMilliseconds: number; shown: Hands; motor: Motor; status: string; deficit: number; unsettled: number; lockedAt: number }
 /** The movement of each dial. Why: each frame continues the catch-up where it is. */
 const moves = new WeakMap<SVGSVGElement, Move>();
 
@@ -144,75 +146,75 @@ const WATCHDOG = 15, REARM = 10;
 /** The seconds in 12 hours. */
 const HALF_DAY = 43_200;
 /** The power-up angles of a 3-motor clock: where its hands stood (they run back to 12 from here). From the mock-up. */
-const PARKED: Hands = { h: 220, m: 540, s: 1080 };
+const PARKED: Hands = { hour: 220, minute: 540, second: 1080 };
 
 /** Gives the hand angles of a time in seconds of 12 h. Why: the second hand's angle is the seconds' (it may step). */
-const anglesOf = (t: number, sec: number): Hands => ({ h: (t / HALF_DAY) * 360, m: ((t / 60) % 60) * 6, s: sec * 6 });
+const anglesOf = (time: number, second: number): Hands => ({ hour: (time / HALF_DAY) * 360, minute: ((time / 60) % 60) * 6, second: second * 6 });
 
 /** The 1-motor's ease: steady to 97 % at 85 % of the time, then a slow settle (the train taking up its slack). */
-function windEase(p: number): number {
-  if (p >= 1) return 1;
-  if (p < 0.85) return (0.97 * p) / 0.85;
-  const q = (p - 0.85) / 0.15;
-  return 0.97 + 0.03 * (1 - (1 - q) * (1 - q));
+function windEase(progress: number): number {
+  if (progress >= 1) return 1;
+  if (progress < 0.85) return (0.97 * progress) / 0.85;
+  const settle = (progress - 0.85) / 0.15;
+  return 0.97 + 0.03 * (1 - (1 - settle) * (1 - settle));
 }
 
 /**
  * Gives where the hands of `svg` stand at `ms` (performance time) for the target time `t` (seconds of 12 h, the second
  * hand at `sec`), moving it on: a first show or a jump starts a catch-up; a catch-up runs; else the hands are the time.
  */
-function drive(svg: SVGSVGElement, t: number, sec: number, ms: number): Hands {
-  const target = anglesOf(t, sec), motor = motorOf(svg.dataset.stcMotor ?? '', dfltOf(svg));
-  let m = moves.get(svg);
+function drive(svg: SVGSVGElement, time: number, second: number, milliseconds: number): Hands {
+  const target = anglesOf(time, second), motor = motorOf(svg.dataset.stcMotor ?? '', defaultMotorOf(svg));
+  let move = moves.get(svg);
   // A jump: the time is more than 2 s from where it should have run to since the last frame (by the frames' own clock,
   // so frames that stop, a tab hidden or a view parked, are no jump), the shorter way round 12.
   let jumped = false;
-  if (m && m.start === 0) {
-    const off = Math.abs(t - (m.last + Math.max(0, ms - m.lastMs) / 1000)) % HALF_DAY;
-    jumped = Math.min(off, HALF_DAY - off) > 2;
+  if (move && move.start === 0) {
+    const offset = Math.abs(time - (move.last + Math.max(0, milliseconds - move.lastMilliseconds) / 1000)) % HALF_DAY;
+    jumped = Math.min(offset, HALF_DAY - offset) > 2;
   }
   // the watchdog: jumps that came while the hands were not yet at rest for long are followed locked
-  if (jumped && m!.unsettled && (ms - m!.unsettled) / 1000 > WATCHDOG) { jumped = false; m!.lockedAt = ms; }
-  if (!m || jumped || m.start === -1 || m.motor !== motor) {
-    const from = !m ? (motor === 3 ? PARKED : { h: target.h - 1, m: target.m - 12, s: target.s - 720 }) : m.shown;
+  if (jumped && move!.unsettled && (milliseconds - move!.unsettled) / 1000 > WATCHDOG) { jumped = false; move!.lockedAt = milliseconds; }
+  if (!move || jumped || move.start === -1 || move.motor !== motor) {
+    const from = !move ? (motor === 3 ? PARKED : { hour: target.hour - 1, minute: target.minute - 12, second: target.second - 720 }) : move.shown;
     // a jump keeps the time the hands left the lock; a power-up or a motor key is a fresh start
-    const unsettled = jumped && m!.unsettled ? m!.unsettled : ms;
+    const unsettled = jumped && move!.unsettled ? move!.unsettled : milliseconds;
     // the 1-motor's deficit: the degrees of the second hand behind, forward only (fixed: the time runs on under it)
-    const def = (((target.s - from.s) % 21_600) + 21_600) % 21_600 || 0;
-    m = { start: ms, from, last: t, lastMs: ms, shown: from, motor, status: '', def, unsettled, lockedAt: 0 };
-    moves.set(svg, m);
+    const deficit = (((target.second - from.second) % 21_600) + 21_600) % 21_600 || 0;
+    move = { start: milliseconds, from, last: time, lastMilliseconds: milliseconds, shown: from, motor, status: '', deficit: deficit, unsettled, lockedAt: 0 };
+    moves.set(svg, move);
   }
-  m.last = t;
-  m.lastMs = ms;
+  move.last = time;
+  move.lastMilliseconds = milliseconds;
   // the status lines of the user's mock-up (2026-12-17, gemini-code-1797553200043.html)
   let at: Hands = target, status = motor === 3 ? '3-MOTOR: LOCKED TO TIMECODE' : '1-MOTOR GEARED: LOCKED TO TIMECODE';
-  const e = (ms - m.start) / 1000;
+  const elapsed = (milliseconds - move.start) / 1000;
   // the watchdog: hands not at rest WATCHDOG s after they left the lock (jump after jump, or a start the frames' clock
   // never reaches) lock on the time now
-  if (m.start > 0 && !(e >= 0 && (ms - m.unsettled) / 1000 < WATCHDOG)) { m.start = 0; m.lockedAt = ms; }
-  if (m.start > 0 && motor === 3) {
-    if (e < HOME) {
+  if (move.start > 0 && !(elapsed >= 0 && (milliseconds - move.unsettled) / 1000 < WATCHDOG)) { move.start = 0; move.lockedAt = milliseconds; }
+  if (move.start > 0 && motor === 3) {
+    if (elapsed < HOME) {
       // each hand back to its home at 12, the shortest way down from where it stands
-      const p = e / HOME, back = (a: number) => (((a % 360) + 360) % 360 || 360) * (1 - p);
-      at = { h: back(m.from.h), m: back(m.from.m), s: back(m.from.s) };
+      const progress = elapsed / HOME, back = (angle: number) => (((angle % 360) + 360) % 360 || 360) * (1 - progress);
+      at = { hour: back(move.from.hour), minute: back(move.from.minute), second: back(move.from.second) };
       status = '3-MOTOR: HOMING TO 12:00 TDC...';
-    } else if (e < HOME + SLEW) {
-      const p = (e - HOME) / SLEW, k = 1 - (1 - p) * (1 - p);
-      at = { h: target.h * k, m: target.m * k, s: target.s * k };
+    } else if (elapsed < HOME + SLEW) {
+      const progress = (elapsed - HOME) / SLEW, eased = 1 - (1 - progress) * (1 - progress);
+      at = { hour: target.hour * eased, minute: target.minute * eased, second: target.second * eased };
       status = '3-MOTOR: SLEWING TO TIMECODE...';
-    } else { m.start = 0; m.lockedAt = ms; }
-  } else if (m.start > 0 && motor === 1) {
-    if (e < WIND) {
+    } else { move.start = 0; move.lockedAt = milliseconds; }
+  } else if (move.start > 0 && motor === 1) {
+    if (elapsed < WIND) {
       // the train winds forward: its deficit, in the train's ratio, from where it stood
-      const lag = m.def * (1 - windEase(e / WIND));
-      at = { h: target.h - lag / 720, m: target.m - lag / 60, s: target.s - lag };
+      const lag = move.deficit * (1 - windEase(elapsed / WIND));
+      at = { hour: target.hour - lag / 720, minute: target.minute - lag / 60, second: target.second - lag };
       status = '1-MOTOR GEARED: WINDING TO TIME...';
-    } else { m.start = 0; m.lockedAt = ms; }
+    } else { move.start = 0; move.lockedAt = milliseconds; }
   }
   // at rest: quiet for REARM after the last lock, the next jump catches up again as the motors do
-  if (m.start === 0 && m.unsettled && m.lockedAt && (ms - m.lockedAt) / 1000 > REARM) m.unsettled = 0;
-  m.shown = at;
-  m.status = status;
+  if (move.start === 0 && move.unsettled && move.lockedAt && (milliseconds - move.lockedAt) / 1000 > REARM) move.unsettled = 0;
+  move.shown = at;
+  move.status = status;
   return at;
 }
 
@@ -252,47 +254,47 @@ export function paintHands(root: Element, zoneOfFace: (id: string) => string, wa
   // the analog clocks are slaves of the CLK-1 master (clk1.ts): its HOLD, 2X and 5X move them
   const now = wallNow + masterOffsetMilliseconds(wallNow);
   root.querySelectorAll<SVGSVGElement>('svg[data-stc-dial]').forEach((svg) => {
-    const w = clockWall(svg.closest<HTMLElement>('.stc-mod')?.dataset.stc ?? svg.dataset.stcDial!, zoneOfFace(svg.dataset.stcDial!), now);
+    const wallTime = clockWall(svg.closest<HTMLElement>('.stc-mod')?.dataset.stc ?? svg.dataset.stcDial!, zoneOfFace(svg.dataset.stcDial!), now);
     // STEP: the second hand jumps to each second and rests (a slave clock on its pulse); SMOOTH: it sweeps.
-    const sec = smooth(svg.dataset.stcDial!) ? w.seconds + w.milliseconds / 1000 : w.seconds;
-    const at = drive(svg, (w.hours % 12) * 3600 + w.minutes * 60 + sec, sec, performance.now());
+    const second = smooth(svg.dataset.stcDial!) ? wallTime.seconds + wallTime.milliseconds / 1000 : wallTime.seconds;
+    const at = drive(svg, (wallTime.hours % 12) * 3600 + wallTime.minutes * 60 + second, second, performance.now());
     // the programmed jitter (mishaps.ts), while locked: the stepped second hand rings
-    if (moves.get(svg)?.start === 0 && !smooth(svg.dataset.stcDial!)) at.s += ring(w.milliseconds);
+    if (moves.get(svg)?.start === 0 && !smooth(svg.dataset.stcDial!)) at.second += ring(wallTime.milliseconds);
     // a fault (a hit on the top screw, WIND too often): where each hand stands, from where they stood when it began
-    const id = clockId(svg), f = faultOf(id, now);
+    const id = clockId(svg), fault = faultOf(id, now);
     let stuck = stuckOf.get(svg);
-    if (f && stuck?.at !== f.at) stuckOf.set(svg, (stuck = { at: f.at, hands: { ...(moves.get(svg)?.shown ?? at) } }));
-    const turn = (k: 'h' | 'm' | 's', deg: number) => {
+    if (fault && stuck?.at !== fault.at) stuckOf.set(svg, (stuck = { at: fault.at, hands: { ...(moves.get(svg)?.shown ?? at) } }));
+    const turn = (hand: 'h' | 'm' | 's', degrees: number) => {
       // a clock whose hands are stacked in layers (the desk clock: data-stc-hand-scope) turns every copy of each hand
-      const all = (svg.closest('[data-stc-hand-scope]') ?? svg).querySelectorAll<SVGGElement>(`[data-stc-hand="${k}"]`), g = all[0];
-      if (!g) return;
-      const a = f && stuck ? faultArm(id, f, k, now, deg, stuck.hands[k], +(g.dataset.len ?? 0), +(g.dataset.tail ?? 0), +(g.dataset.rim ?? 0)) : null;
-      const tf = a ? `translate(${a.x.toFixed(2)} ${a.y.toFixed(2)}) rotate(${a.r.toFixed(2)})` : `rotate(${deg.toFixed(2)})`;
-      all.forEach((x) => x.setAttribute('transform', tf));
+      const all = (svg.closest('[data-stc-hand-scope]') ?? svg).querySelectorAll<SVGGElement>(`[data-stc-hand="${hand}"]`), firstHand = all[0];
+      if (!firstHand) return;
+      const arm = fault && stuck ? faultArm(id, fault, hand, now, degrees, stuck.hands[HAND_FIELD[hand]], +(firstHand.dataset.len ?? 0), +(firstHand.dataset.tail ?? 0), +(firstHand.dataset.rim ?? 0)) : null;
+      const transform = arm ? `translate(${arm.x.toFixed(2)} ${arm.y.toFixed(2)}) rotate(${arm.r.toFixed(2)})` : `rotate(${degrees.toFixed(2)})`;
+      all.forEach((handCopy) => handCopy.setAttribute('transform', transform));
     };
-    turn('h', at.h);
-    turn('m', at.m);
-    turn('s', at.s);
-    if (svg.closest('.stc-mod')) paintBlink(svg.closest('.stc-mod')!, f, now);
-    // the status line under the clock (no series legend on the dial: user, 2026-12-17 "cut this away"); the LTC SYNC
+    turn('h', at.hour);
+    turn('m', at.minute);
+    turn('s', at.second);
+    if (svg.closest('.stc-mod')) paintBlink(svg.closest('.stc-mod')!, fault, now);
+    // the status line under the clock (no series legend on the dial: user, 2026-12-17 "cut this away"); the LTC (Linear Timecode) SYNC
     // readout and its lamp, lit for the first half of each second
-    const mv = moves.get(svg);
-    const mod = svg.closest('.stc-mod');
-    const st = mod?.querySelector('[data-stc-status]');
-    const said = f ? statusOf(f, now) : mv?.status;
-    if (st && said !== undefined && st.textContent !== said) st.textContent = said;
-    const sync = mod?.querySelector('[data-stc-sync]');
-    const pad = (n: number) => String(n).padStart(2, '0');
-    const txt = `LTC SYNC: ${pad(w.hours)}:${pad(w.minutes)}:${pad(w.seconds)}`;
-    if (sync && sync.textContent !== txt) sync.textContent = txt;
-    mod?.querySelector('.stc-sync-lamp')?.classList.toggle('lit', w.milliseconds < 500);
-    const z = svg.querySelector('.stc-zone');
-    if (z && z.textContent !== w.name) z.textContent = w.name;
+    const move = moves.get(svg);
+    const module = svg.closest('.stc-mod');
+    const statusElement = module?.querySelector('[data-stc-status]');
+    const said = fault ? statusOf(fault, now) : move?.status;
+    if (statusElement && said !== undefined && statusElement.textContent !== said) statusElement.textContent = said;
+    const sync = module?.querySelector('[data-stc-sync]');
+    const pad = (value: number) => String(value).padStart(2, '0');
+    const syncText = `LTC SYNC: ${pad(wallTime.hours)}:${pad(wallTime.minutes)}:${pad(wallTime.seconds)}`;
+    if (sync && sync.textContent !== syncText) sync.textContent = syncText;
+    module?.querySelector('.stc-sync-lamp')?.classList.toggle('lit', wallTime.milliseconds < 500);
+    const zoneElement = svg.querySelector('.stc-zone');
+    if (zoneElement && zoneElement.textContent !== wallTime.name) zoneElement.textContent = wallTime.name;
     // (the brand is on the dial; the desk clock's dial is a layer of its own behind its hands: desk.ts)
     const name = brand();
     // the logos for the Ward-Beck and McCurdy looks; a look of another maker keeps its word on the dial
     const word = !LOGO_BRANDS.has(name.toUpperCase());
-    (mod ?? svg).querySelectorAll('.stc-brand').forEach((b) => { const t = word ? name : ''; if (b.textContent !== t) b.textContent = t; });
-    (mod ?? svg).querySelectorAll<SVGGElement>('.stc-logos').forEach((g) => { const v = word ? 'none' : ''; if (g.style.display !== v) g.style.display = v; });
+    (module ?? svg).querySelectorAll('.stc-brand').forEach((brandElement) => { const text = word ? name : ''; if (brandElement.textContent !== text) brandElement.textContent = text; });
+    (module ?? svg).querySelectorAll<SVGGElement>('.stc-logos').forEach((logos) => { const display = word ? 'none' : ''; if (logos.style.display !== display) logos.style.display = display; });
   });
 }

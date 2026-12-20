@@ -13,7 +13,7 @@ import { dialHtml, handsHtml, type Dial } from './hands';
 /** The id of this face (its zone is kept under it). */
 export const ANALOG_ID = 'm752c-a';
 /** The sizes of the big dial. */
-const BIG: Dial = { face: 93, tick: 90, n12: 70, f12: 20, n24: 49, f24: 11, hour: 46, min: 74, sec: 80, w: 1.9 };
+const BIG: Dial = { face: 93, tick: 90, numberRadius12: 70, numberSize12: 20, numberRadius24: 49, numberSize24: 11, hour: 46, minute: 74, second: 80, lineWidth: 1.9 };
 
 /** Gives the HTML (HyperText Markup Language) of the M752C-A module. */
 export function analogHtml(): string {

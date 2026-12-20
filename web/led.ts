@@ -1,9 +1,9 @@
 /*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
 /**
- * M752C-L, the LED studio clock, 3 wide: a ring of 60 red LED bars round seven-segment HH:MM:SS (user, 2026-12-17,
+ * M752C-L, the LED studio clock, 3 wide: a ring of 60 red LED bars round seven-segment `HH:MM:SS` (user, 2026-12-17,
  * the picture: the bars from the top to this second lit, this second bright, the rest dark; the zone above the digits).
  *
- * Why a separate file: one face, one file (module-folders). index.ts puts it in the LEITCH CLOCKS bucket.
+ * Why a separate file: one face, one file (module-folders). index.ts puts it in the LEITCH (Leitch Technology) CLOCKS bucket.
  */
 
 import { clockWall } from './rear';
@@ -12,28 +12,28 @@ import { wall, zoneOf, type Wall } from './zone';
 /** The id of this face (its zone is kept under it). */
 export const LED_ID = 'm752c-l';
 /** The segments lit for each digit (a top, b top right, c bottom right, d bottom, e bottom left, f top left, g middle). */
-export const SEGS = ['abcdef', 'bc', 'abged', 'abgcd', 'fgbc', 'afgcd', 'afgedc', 'abc', 'abcdefg', 'abcdfg'];
+export const SEGMENTS_OF_DIGIT = ['abcdef', 'bc', 'abged', 'abgcd', 'fgbc', 'afgcd', 'afgedc', 'abc', 'abcdefg', 'abcdfg'];
 /** Gives the seven segments of one digit at x (13 wide, 26 tall from y −13). Why: each is lit by its own class. */
-export function digit(x: number, n: number): string {
-  const w = 12, h = 26, t = 2.6, y = -13, half = h / 2 - 2.4;
-  const r: Record<string, [number, number, number, number]> = {
-    a: [x + 1.6, y, w - 3.2, t], b: [x + w - t, y + 1.6, t, half], c: [x + w - t, y + h / 2 + 0.8, t, half],
-    d: [x + 1.6, y + h - t, w - 3.2, t], e: [x, y + h / 2 + 0.8, t, half], f: [x, y + 1.6, t, half], g: [x + 1.6, y + h / 2 - t / 2, w - 3.2, t],
+export function digit(left: number, digitIndex: number): string {
+  const width = 12, height = 26, thickness = 2.6, top = -13, half = height / 2 - 2.4;
+  const segments: Record<string, [number, number, number, number]> = {
+    a: [left + 1.6, top, width - 3.2, thickness], b: [left + width - thickness, top + 1.6, thickness, half], c: [left + width - thickness, top + height / 2 + 0.8, thickness, half],
+    d: [left + 1.6, top + height - thickness, width - 3.2, thickness], e: [left, top + height / 2 + 0.8, thickness, half], f: [left, top + 1.6, thickness, half], g: [left + 1.6, top + height / 2 - thickness / 2, width - 3.2, thickness],
   };
-  return `<g data-stc-dig="${n}">${Object.entries(r).map(([k, [rx, ry, rw, rh]]) => `<rect data-seg="${k}" x="${rx.toFixed(1)}" y="${ry.toFixed(1)}" width="${rw.toFixed(1)}" height="${rh.toFixed(1)}" rx="1.2"/>`).join('')}</g>`;
+  return `<g data-stc-dig="${digitIndex}">${Object.entries(segments).map(([segment, [segmentLeft, segmentTop, segmentWidth, segmentHeight]]) => `<rect data-seg="${segment}" x="${segmentLeft.toFixed(1)}" y="${segmentTop.toFixed(1)}" width="${segmentWidth.toFixed(1)}" height="${segmentHeight.toFixed(1)}" rx="1.2"/>`).join('')}</g>`;
 }
 /** The x of each of the six digits and of the two colons. */
-const DX = [-52, -37, -14, 1, 24, 39];
-const CX = [-19, 19];
+const DIGIT_LEFTS = [-52, -37, -14, 1, 24, 39];
+const COLON_CENTRES = [-19, 19];
 
-/** Gives the HTML of the M752C-L module. */
+/** Gives the HTML (HyperText Markup Language) of the M752C-L module. */
 export function ledHtml(): string {
-  const bars = Array.from({ length: 60 }, (_, i) => {
-    const a = (i * 6 * Math.PI) / 180, five = i % 5 === 0, r1 = five ? 77 : 83, r2 = 95;
-    const sx = Math.sin(a), cy = -Math.cos(a);
-    return `<line data-stc-bar="${i}" x1="${(r1 * sx).toFixed(2)}" y1="${(r1 * cy).toFixed(2)}" x2="${(r2 * sx).toFixed(2)}" y2="${(r2 * cy).toFixed(2)}" stroke-width="${five ? 5.6 : 3.4}"/>`;
+  const bars = Array.from({ length: 60 }, (_, barIndex) => {
+    const angle = (barIndex * 6 * Math.PI) / 180, five = barIndex % 5 === 0, innerRadius = five ? 77 : 83, outerRadius = 95;
+    const sine = Math.sin(angle), cosineUp = -Math.cos(angle);
+    return `<line data-stc-bar="${barIndex}" x1="${(innerRadius * sine).toFixed(2)}" y1="${(innerRadius * cosineUp).toFixed(2)}" x2="${(outerRadius * sine).toFixed(2)}" y2="${(outerRadius * cosineUp).toFixed(2)}" stroke-width="${five ? 5.6 : 3.4}"/>`;
   }).join('');
-  const colons = CX.map((x) => `<circle cx="${x}" cy="-6" r="1.9"/><circle cx="${x}" cy="6" r="1.9"/>`).join('');
+  const colons = COLON_CENTRES.map((centre) => `<circle cx="${centre}" cy="-6" r="1.9"/><circle cx="${centre}" cy="6" r="1.9"/>`).join('');
   return `<section class="wbs-mod stc-mod stc-led" data-rack-units="3" style="--rack-units:3" data-stc="${LED_ID}" aria-label="M752C-L LED studio clock" title="M752C-L: the LED studio clock, the time of day in its zone (touch the zone to change it)">
     <div class="wbs-mod-top"><span>WBS</span><i class="wbs-screw"></i><span data-homage="5300CD">M752C-L</span></div>
     <div class="stc-face"><svg viewBox="-105 -105 210 210" role="img" aria-label="LED studio clock">
@@ -42,31 +42,31 @@ export function ledHtml(): string {
       <g class="stc-bars" filter="url(#stcLedGlow)">${bars}</g>
       <text class="stc-zone" y="-33" role="button" tabindex="0" data-stc-zone="${LED_ID}"></text>
       <rect class="stc-digit-box" x="-62" y="-20" width="124" height="40" rx="6"/>
-      <g class="stc-digits" filter="url(#stcLedGlow)">${DX.map((x, i) => digit(x, i)).join('')}<g class="stc-colons">${colons}</g></g>
+      <g class="stc-digits" filter="url(#stcLedGlow)">${DIGIT_LEFTS.map((left, digitIndex) => digit(left, digitIndex)).join('')}<g class="stc-colons">${colons}</g></g>
     </svg></div>
     <div class="wbs-mod-does">LED Studio Clock · LTC · ANC</div>
   </section>`;
 }
 
 /** What each LED face shows now: the second of the ring and the six digits. Why: a frame draws only what changed. */
-const shown = new WeakMap<Element, { s: number; d: string; zone: string }>();
+const shown = new WeakMap<Element, { second: number; digits: string; zone: string }>();
 /** Draws the ring and the digits of every LED face in `root`. Why: index.ts calls it each frame. */
 export function paintLed(root: Element, now = Date.now()): void {
   root.querySelectorAll<SVGSVGElement>('.stc-led svg').forEach((svg) => {
-    const w: Wall = clockWall(LED_ID, zoneOf(LED_ID), now);
-    const d = [w.hours, w.minutes, w.seconds].map((v) => String(v).padStart(2, '0')).join('');
+    const wallTime: Wall = clockWall(LED_ID, zoneOf(LED_ID), now);
+    const digits = [wallTime.hours, wallTime.minutes, wallTime.seconds].map((value) => String(value).padStart(2, '0')).join('');
     const was = shown.get(svg);
-    if (was && was.s === w.seconds && was.d === d && was.zone === w.name) return;
-    shown.set(svg, { s: w.seconds, d, zone: w.name });
-    svg.querySelectorAll<SVGLineElement>('[data-stc-bar]').forEach((b) => {
-      const i = +b.dataset.stcBar!;
-      b.setAttribute('class', i === w.seconds ? 'stc-bar stc-now' : i < w.seconds ? 'stc-bar stc-past' : 'stc-bar');
+    if (was && was.second === wallTime.seconds && was.digits === digits && was.zone === wallTime.name) return;
+    shown.set(svg, { second: wallTime.seconds, digits: digits, zone: wallTime.name });
+    svg.querySelectorAll<SVGLineElement>('[data-stc-bar]').forEach((bar) => {
+      const barIndex = +bar.dataset.stcBar!;
+      bar.setAttribute('class', barIndex === wallTime.seconds ? 'stc-bar stc-now' : barIndex < wallTime.seconds ? 'stc-bar stc-past' : 'stc-bar');
     });
-    svg.querySelectorAll<SVGGElement>('[data-stc-dig]').forEach((g) => {
-      const on = SEGS[+d[+g.dataset.stcDig!]!]!;
-      g.querySelectorAll<SVGRectElement>('rect').forEach((r) => r.setAttribute('class', on.includes(r.dataset.seg!) ? 'stc-on' : ''));
+    svg.querySelectorAll<SVGGElement>('[data-stc-dig]').forEach((digitGroup) => {
+      const on = SEGMENTS_OF_DIGIT[+digits[+digitGroup.dataset.stcDig!]!]!;
+      digitGroup.querySelectorAll<SVGRectElement>('rect').forEach((segment) => segment.setAttribute('class', on.includes(segment.dataset.seg!) ? 'stc-on' : ''));
     });
-    const z = svg.querySelector('.stc-zone');
-    if (z && z.textContent !== w.name) z.textContent = w.name;
+    const zoneElement = svg.querySelector('.stc-zone');
+    if (zoneElement && zoneElement.textContent !== wallTime.name) zoneElement.textContent = wallTime.name;
   });
 }
