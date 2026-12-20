@@ -100,7 +100,7 @@ let mouse: { x: number; y: number } | null = null;
 const MAX = 20, DEPTH = 260;
 const clamp = (d: number) => Math.max(-MAX, Math.min(MAX, d));
 const deg = (r: number) => (r * 180) / Math.PI;
-addEventListener('pointermove', (e) => { mouse = { x: e.clientX, y: e.clientY }; }, { passive: true });
+let following = false;
 
 /**
  * Turns every desk case in `root` for time `now` (ms): its face turns slowly to look at the mouse, at most 20° each way
@@ -128,6 +128,9 @@ export function driftDesk(root: Element, now = performance.now()): void {
 
 /** Grab the case to turn it by hand (0.4° a pixel; let go, it eases back to the mouse); a double-click sets the zoom back. Why here: index.ts calls it once on its element. */
 export function wireDesk(el: HTMLElement): void {
+  // the mouse, for the face to follow (one listener for the page, from the first desk wired; not at import: the
+  // module also loads where there is no page, as in test/check-hands.mjs)
+  if (!following) { following = true; addEventListener('pointermove', (e) => { mouse = { x: e.clientX, y: e.clientY }; }, { passive: true }); }
   let from: { x: number; y: number; rx: number; ry: number; id: number } | null = null;
   el.addEventListener('pointerdown', (e) => {
     const scene = (e.target as Element).closest<HTMLElement>('.stc-desk-scene');
