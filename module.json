@@ -315,6 +315,29 @@
       ]
     },
     {
+      "model": "M752C-K",
+      "name": "Master Clock CLK-1",
+      "does": "STEPS EVERY CLOCK ONCE A SECOND; HOLD, 2X AND 5X SET THEM",
+      "view": "clocks",
+      "archive": null,
+      "from": "M752",
+      "core": {
+        "repo": "WardBeckSystems/M752C-Studio-Clock.WBSps.ca",
+        "path": "web",
+        "crate": null
+      },
+      "engine": null,
+      "io": {
+        "in": "none",
+        "out": "none"
+      },
+      "guide": [
+        "PUSH HOLD when the clocks run ahead.",
+        "HOLD 2X when they run behind.",
+        "WATCH the second hand step each second."
+      ]
+    },
+    {
       "model": "M752C-M",
       "name": "Metric Day Math",
       "does": "THE METRIC DAY WORKED OUT LIVE, AND ITS CONVERSION FACTORS",
