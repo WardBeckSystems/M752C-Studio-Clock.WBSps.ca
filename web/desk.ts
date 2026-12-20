@@ -2,9 +2,9 @@
 /**
  * M752C-D, the desk clock, 2 wide (user, 2026-12-18: first "3 modules wide", then 2 wide so the UDT-5701 fits the bucket of ten): an open
  * module, and in its open space a little desk clock in its black case (user, 2026-12-17: "a cute little clock … it has
- * to have this depth"). The case is six faces in CSS 3D like the M752C-B's box, and it never stops moving: it drifts
- * slowly round in space, its turn changing with time (user, 2026-12-18: "this one should also move around in 4 d
- * space"). Grab it to turn it yourself; let go and it drifts on from there; double-click sets it back. Its dial is the
+ * to have this depth"). The case is six faces in CSS 3D like the M752C-B's box. It turns slowly to look at the mouse,
+ * at most 20° each way (user, 2026-12-19: "following the mouse slowly pointing the clock face there"; it drifted round
+ * in space before). Grab it to turn it yourself; let go and it eases back to the mouse; double-click sets the zoom back. Its dial is the
  * analog clock's, on the same zone.
  *
  * Why a separate file: one face, one file. index.ts puts it between the LED and the analog clocks.
@@ -89,40 +89,57 @@ export function deskHtml(): string {
   </section>`;
 }
 
-/** How the case is turned now, degrees, and how it was when let go. Why module-wide: a new drawing keeps the turn. */
+/** How the case stands with no mouse yet (and with reduced motion), degrees. */
 const HOME = { rx: -14, ry: 24 };
-const turn = { ...HOME };
-/** The drift's own clock, s: stopped while the case is held, so it drifts on from where it was let go. */
-let drift = 0, last = 0, held = false;
+/** The turn now, and the turn the user's grab added (eased away once let go). */
+const turn = { ...HOME }, grab = { rx: 0, ry: 0 };
+let last = 0, held = false;
+/** The mouse on the page, or null before it moves. */
+let mouse: { x: number; y: number } | null = null;
+/** The most the face turns toward the mouse, each way; how far in front of the screen the mouse is taken to be, px. */
+const MAX = 20, DEPTH = 260;
+const clamp = (d: number) => Math.max(-MAX, Math.min(MAX, d));
+const deg = (r: number) => (r * 180) / Math.PI;
+addEventListener('pointermove', (e) => { mouse = { x: e.clientX, y: e.clientY }; }, { passive: true });
 
 /**
- * Turns every desk case in `root` for time `now` (ms): a slow figure in space, about its upright ±32°, tipping ±12°,
- * rolling ±4°, each on its own period so the path never quite repeats. Why: index.ts calls it each frame.
+ * Turns every desk case in `root` for time `now` (ms): its face turns slowly to look at the mouse, at most 20° each way
+ * (user, 2026-12-19: "should tilt more like 20 degrees and it should be following the mouse slowly pointing the clock
+ * face there", "slowly turns there"); about a second to get most of the way. A grab turns it by hand; let go, it eases
+ * back to the mouse. Why: index.ts calls it each frame.
  */
 export function driftDesk(root: Element, now = performance.now()): void {
   const dt = last ? Math.min(0.1, (now - last) / 1000) : 0;
   last = now;
-  if (!held && !matchMedia('(prefers-reduced-motion: reduce)').matches) drift += dt;
-  const ry = turn.ry + 32 * Math.sin(drift / 7.3), rx = turn.rx + 12 * Math.sin(drift / 4.1 + 1), rz = 4 * Math.sin(drift / 5.7 + 2);
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const k = 1 - Math.exp(-dt / 0.3);
+  if (!held) { grab.rx -= grab.rx * k; grab.ry -= grab.ry * k; }
   root.querySelectorAll<HTMLElement>('.stc-desk-3d').forEach((b) => {
-    b.style.setProperty('--rx', `${rx.toFixed(2)}deg`); b.style.setProperty('--ry', `${ry.toFixed(2)}deg`); b.style.setProperty('--rz', `${rz.toFixed(2)}deg`);
+    let ry = HOME.ry, rx = HOME.rx;
+    if (mouse && !still) {
+      const r = b.getBoundingClientRect();
+      ry = clamp(deg(Math.atan2(mouse.x - (r.left + r.width / 2), DEPTH)));
+      rx = clamp(deg(Math.atan2((r.top + r.height / 2) - mouse.y, DEPTH)));
+    }
+    turn.ry += (ry - turn.ry) * k; turn.rx += (rx - turn.rx) * k;
+    b.style.setProperty('--rx', `${(turn.rx + grab.rx).toFixed(2)}deg`); b.style.setProperty('--ry', `${(turn.ry + grab.ry).toFixed(2)}deg`); b.style.setProperty('--rz', '0deg');
   });
 }
 
-/** Grab the case to turn it (0.4° a pixel); a double-click sets it back. Why here: index.ts calls it once on its element. */
+/** Grab the case to turn it by hand (0.4° a pixel; let go, it eases back to the mouse); a double-click sets the zoom back. Why here: index.ts calls it once on its element. */
 export function wireDesk(el: HTMLElement): void {
   let from: { x: number; y: number; rx: number; ry: number; id: number } | null = null;
   el.addEventListener('pointerdown', (e) => {
     const scene = (e.target as Element).closest<HTMLElement>('.stc-desk-scene');
     if (!scene || e.button !== 0) return;
     held = true;
-    from = { x: e.clientX, y: e.clientY, rx: turn.rx, ry: turn.ry, id: e.pointerId };
+    from = { x: e.clientX, y: e.clientY, rx: grab.rx, ry: grab.ry, id: e.pointerId };
     scene.setPointerCapture(e.pointerId); scene.classList.add('grab'); e.preventDefault();
   });
   el.addEventListener('pointermove', (e) => {
     if (!from || e.pointerId !== from.id) return;
-    turn.ry = from.ry + (e.clientX - from.x) * 0.4;
-    turn.rx = from.rx - (e.clientY - from.y) * 0.4;
+    grab.ry = from.ry + (e.clientX - from.x) * 0.4;
+    grab.rx = from.rx - (e.clientY - from.y) * 0.4;
   });
   const end = (e: PointerEvent) => { if (from && e.pointerId === from.id) { from = null; held = false; el.querySelectorAll('.stc-desk-scene.grab').forEach((s) => s.classList.remove('grab')); } };
   el.addEventListener('pointerup', end);
@@ -136,5 +153,5 @@ export function wireDesk(el: HTMLElement): void {
     zoom = Math.min(5, Math.max(1, zoom * Math.exp(-e.deltaY * 0.0015)));
     el.style.setProperty('--stc-desk-zoom', zoom.toFixed(3));
   }, { passive: false });
-  el.addEventListener('dblclick', (e) => { if ((e.target as Element).closest('.stc-desk-scene')) { Object.assign(turn, HOME); drift = 0; zoom = 1; el.style.removeProperty('--stc-desk-zoom'); } });
+  el.addEventListener('dblclick', (e) => { if ((e.target as Element).closest('.stc-desk-scene')) { grab.rx = 0; grab.ry = 0; zoom = 1; el.style.removeProperty('--stc-desk-zoom'); } });
 }
