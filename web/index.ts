@@ -1,12 +1,12 @@
 /*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
 /**
- * The LEITCH CLOCKS bucket (TIMING ▸ LEITCH CLOCKS; the first view on leitchclocks.com). User, 2026-12-17: "When the
+ * The LEITCH (Leitch Technology) CLOCKS bucket (`TIMING ▸ LEITCH CLOCKS`; the first view on leitchclocks.com). User, 2026-12-17: "When the
  * domain name is Leitchclocks.com it should go to a new rack that is leitch clocks", "2 modules that are 3 modules
- * wide each", "SMPTE readers on both sides", a 1-wide open module with "a cute little clock", "all should generate ANC
- * and SMPTE audio out".
+ * wide each", "SMPTE readers on both sides" (SMPTE (Society of Motion Picture and Television Engineers) timecode), a 1-wide open module with "a cute little clock", "all should generate ANC
+ * and SMPTE audio out" (ANC (Ancillary data)).
  *
  *   M752R (1)     reader.ts   receiver 1 of the TC-R
- *   M752C-L (3)   led.ts      the LED studio clock: 60 red bars, seven-segment HH:MM:SS
+ *   M752C-L (3)   led.ts      the LED studio clock: 60 red bars, seven-segment `HH:MM:SS`
  *   M752C-D (2)   desk.ts     the desk clock in an open module, its case drifting round in 3D
  *   M752C-A (3)   analog.ts   the analog studio clock: pointed hands, the second hand steps (touch: SMOOTH)
  *   M752U-L (2)   Timer.WBSps.ca U57Face  the UDT-5701 up/down timer (user, 2026-12-18: "the other 2 spare modules
@@ -16,11 +16,11 @@
  *   M752G (1 × 3) spg.ts      the sync pulse generator's front in three modules (SPG-120N), bucket 3
  *   M752C-U (3)   udc.ts      the 12-inch digital clock (UDC-5212), white front and black front (M752C-UB)
  *   M752C-V (6)   dtd.ts      the digital time display's 1 RU panel (DTD-5200)
- *   M752C-W (3)   wall14.ts   the 14-inch wall clocks, chunky hands (ADC-5110): one in bucket 3 after the UDC, then
+ *   M752C-W (3)   wall14.ts   the 14-inch wall clocks, chunky hands (ADC-5110): one in bucket 3 after the UDC (UDC-5212), then
  *                             buckets 4 and 5 of three each (user, 2026-12-17: "the user should be able to have n
- *                             clocks so make a few buckets of clocks"); each its own LTC leads on its back (rear.ts)
+ *                             clocks so make a few buckets of clocks"); each its own LTC (Linear Timecode) leads on its back (rear.ts)
  *   M752C-B (6)   box.ts      the desk-top digital clock (the "hamburger"), tilted in an open module: bucket 2
- *   M752C-K (2)   clk1.ts     the McCurdy master clock CLK-1: a stepping pulse clock, HOLD / 2X / 5X / Ø / OFF on its apron
+ *   M752C-K (2)   clk1.ts     the McCurdy master clock CLK-1: a stepping pulse clock, `HOLD / 2X / 5X / Ø / OFF` on its apron
  *   M752C-T (3)   apk4483.ts  the one-hour up/down timer, a made-up Leitch (APK-4483), FAT hands: the last bucket
  *   M752C-P (3)   parliament.ts the Ward-Beck parliamentary prototype, metric day-hour countdown: the last bucket
  *   M752C-H (1)   dtd5200v.ts the digital time display stood on end (DTD-5200V), receiver 1's timecode, switches on its back
@@ -47,7 +47,7 @@ import { wall14Html, paintWall14 } from './wall14';
 import { apk4483Html, apk4483Touch, paintApk4483 } from './apk4483';
 import { clk1Html, clk1Touch, paintClk1 } from './clk1';
 import { parliamentHtml, parliamentMathHtml, parliamentTouch, paintParliament } from './parliament';
-import { dtd5200vHtml, dtd5200vTouch, paintDtd5200v } from './dtd5200v';
+import { dtd5200VerticalHtml, dtd5200VerticalTouch, paintDtd5200Vertical } from './dtd5200v';
 
 /** How many 14-inch wall clocks: one in bucket 3, then two buckets of three. */
 const WALLS = 7;
@@ -61,140 +61,140 @@ import { clockAt, takePick, type ClockEntry } from './clock-list';
 
 /** The clock alone at its own address (clock-list.ts), or undefined: every bucket. */
 const SOLO = clockAt(location.pathname, location.search);
-/** Gives the HTML of one clock (its pick), or '' for none. Why: a clock at its own address is drawn alone. */
-function clockHtml(c: ClockEntry): string {
-  const w = /^m752c-w(\d*)$/.exec(c.key);
-  if (w) return wall14Html(+(w[1] || 1));
+/** Gives the HTML (HyperText Markup Language) of one clock (its pick), or '' for none. Why: a clock at its own address is drawn alone. */
+function clockHtml(clock: ClockEntry): string {
+  const wallMatch = /^m752c-w(\d*)$/.exec(clock.key);
+  if (wallMatch) return wall14Html(+(wallMatch[1] || 1));
   const one: Record<string, () => string> = {
     'm752c-l': ledHtml, 'm752c-d': deskHtml, 'm752c-a': analogHtml,
     'm752c-b': boxHtml, 'm752c-s': driverHtml, 'm752g-a': spgHtml, 'm752c-u': () => udcHtml('white'), 'm752c-ub': () => udcHtml('black'),
-    'm752c-v': dtdHtml, 'm752c-h': dtd5200vHtml, 'm752c-t': apk4483Html, 'm752c-p': () => parliamentHtml() + parliamentMathHtml(), 'm752c-k': clk1Html,
+    'm752c-v': dtdHtml, 'm752c-h': dtd5200VerticalHtml, 'm752c-t': apk4483Html, 'm752c-p': () => parliamentHtml() + parliamentMathHtml(), 'm752c-k': clk1Html,
   };
-  return one[c.key]?.() ?? '';
+  return one[clock.key]?.() ?? '';
 }
 
 /**
- * Gives the bucket (0 …) that holds the module `sel` finds: the pieces of the bay go into buckets of ten units in turn,
+ * Gives the bucket (0 …) that holds the module `selector` finds: the pieces of the bay go into buckets of ten units in turn,
  * a piece that does not fit starting the next. Why: a pick key of the TIMING drop-up opens the bucket of its clock.
  */
-function bucketOf(stage: HTMLElement, sel: string): number {
-  const target = stage.querySelector(sel);
+function bucketOf(stage: HTMLElement, selector: string): number {
+  const target = stage.querySelector(selector);
   let page = 0, used = 0;
-  for (const m of stage.querySelectorAll<HTMLElement>('.stc-bay > .wbs-mod')) {
-    const u = +(m.dataset.rackUnits ?? 1) || 1;
-    if (used + u > 10) { page++; used = 0; }
-    used += u;
-    if (m === target) return page;
+  for (const module of stage.querySelectorAll<HTMLElement>('.stc-bay > .wbs-mod')) {
+    const units = +(module.dataset.rackUnits ?? 1) || 1;
+    if (used + units > 10) { page++; used = 0; }
+    used += units;
+    if (module === target) return page;
   }
   return 0;
 }
 
 export class ClocksView {
   /** The UDT-5701 after the analog clock. */
-  private udt = new U57Face();
+  private timerFace = new U57Face();
   /**
    * `solo`: the one clock it draws (its own address, or the clock window's LEITCH pill), else the buckets.
-   * Why: the clock window (src/time/clock-popup.ts) shows a Leitch clock with the WBS and MXL clocks (user, 2026-12-18).
+   * Why: the clock window (src/time/clock-popup.ts) shows a Leitch clock with the WBS (Ward-Beck Systems) and MXL (Media eXchange Layer) clocks (user, 2026-12-18).
    */
-  constructor(private el: HTMLElement, private solo: ClockEntry | undefined = SOLO) {}
+  constructor(private element: HTMLElement, private solo: ClockEntry | undefined = SOLO) {}
 
-  /** Draws `c` alone in place of the clock it drew. Why: the clock window's LEITCH pills change its clock. */
-  show(c: ClockEntry): void {
-    this.solo = c;
+  /** Draws `clock` alone in place of the clock it drew. Why: the clock window's LEITCH pills change its clock. */
+  show(clock: ClockEntry): void {
+    this.solo = clock;
     this.render();
   }
 
-  /** Draws the bucket and starts its frame loop and the poll of the readers. Why: the XTM calls it once. */
+  /** Draws the bucket and starts its frame loop and the poll of the readers. Why: the XTM (Ward-Beck XTM console) calls it once. */
   build(): this {
     // left-anchored (user, 2026-12-18: "shift left"): the UDT-5701 fills the two units the centring left spare
     ltc.onChange(() => this.render());
     timer.onChange(() => this.render());
-    timer.watch(this.el);
-    ltc.watch(this.el);
-    racks.onChange(drawWhenShown(this.el, () => this.render())); // the flows the readers offer
-    racks.watch(this.el);
+    timer.watch(this.element);
+    ltc.watch(this.element);
+    racks.onChange(drawWhenShown(this.element, () => this.render())); // the flows the readers offer
+    racks.watch(this.element);
     this.render();
-    this.el.addEventListener('change', (e) => {
-      const rx = (e.target as HTMLElement).closest<HTMLSelectElement>('select[data-ltc-rx]');
-      if (rx) void ltc.setReader(rx.value, +(rx.dataset.ltcRx || 0));
+    this.element.addEventListener('change', (changeEvent) => {
+      const readerSelect = (changeEvent.target as HTMLElement).closest<HTMLSelectElement>('select[data-ltc-rx]');
+      if (readerSelect) void ltc.setReader(readerSelect.value, +(readerSelect.dataset.ltcRx || 0));
     });
-    const touch = (e: Event) => {
-      const t = e.target as Element;
+    const touch = (touchEvent: Event) => {
+      const target = touchEvent.target as Element;
       // the top screw of a hand clock: the next fault (mishaps.ts: JITTER, JAM, DEAD ARM), 5 s, a red blink, back
-      const screw = t.closest<HTMLElement>('.stc-mod > .wbs-mod-top > .wbs-screw');
-      if (screw) { const m = screw.closest<HTMLElement>('.stc-mod')!; if (FAULTY.test(m.dataset.stc ?? '')) { hit(m.dataset.stc!); e.stopPropagation(); } return; }
+      const screw = target.closest<HTMLElement>('.stc-mod > .wbs-mod-top > .wbs-screw');
+      if (screw) { const module = screw.closest<HTMLElement>('.stc-mod')!; if (FAULTY.test(module.dataset.stc ?? '')) { hit(module.dataset.stc!); touchEvent.stopPropagation(); } return; }
       // the UDT-5701's keys
-      if (this.udt.touch(t, () => this.render())) return;
-      // the back of the wall clock: turn it, its LTC terminals, MANUAL SET, CW / CCW, the DIP switches
-      if (rearTouch(t)) { this.render(); return; }
+      if (this.timerFace.touch(target, () => this.render())) return;
+      // the back of the wall clock: turn it, its LTC terminals, `MANUAL SET`, `CW` / `CCW` (clockwise, counterclockwise), the DIP switches
+      if (rearTouch(target)) { this.render(); return; }
       // the timer and the prototype: their keys (and the timer's dial) draw themselves next frame
-      if (apkTouchOr(t, e)) return;
+      if (apkTouchOr(target, touchEvent)) return;
       // a masking tape (the time displays'): write on it
-      const tape = t.closest<HTMLElement>('.mtape[data-mtape]');
+      const tape = target.closest<HTMLElement>('.mtape[data-mtape]');
       if (tape) { editTape(tape, dtdTapes, () => this.render(), 12); return; }
       // the hand clocks' WIND key and their mode DIP switch (MOTOR 1 / 3, HANDS STEP / SMOOTH)
-      const wk = t.closest<HTMLElement>('[data-stc-wind]');
-      if (wk) { const d = wk.closest('.stc-mod')?.querySelector<SVGSVGElement>('svg[data-stc-dial]'); if (d) wind(d); return; }
-      const dip = t.closest<HTMLElement>('[data-stc-dip]');
+      const windKey = target.closest<HTMLElement>('[data-stc-wind]');
+      if (windKey) { const dial = windKey.closest('.stc-mod')?.querySelector<SVGSVGElement>('svg[data-stc-dial]'); if (dial) wind(dial); return; }
+      const dip = target.closest<HTMLElement>('[data-stc-dip]');
       if (dip) {
-        const d = dip.closest('.stc-mod')?.querySelector<SVGSVGElement>('svg[data-stc-dial]');
-        if (d) { if (dip.dataset.stcDip === 'motor') toggleMotor(d); else toggleSmooth(d.dataset.stcDial!); paintDips(this.el); }
+        const dial = dip.closest('.stc-mod')?.querySelector<SVGSVGElement>('svg[data-stc-dial]');
+        if (dial) { if (dip.dataset.stcDip === 'motor') toggleMotor(dial); else toggleSmooth(dial.dataset.stcDial!); paintDips(this.element); }
         return;
       }
       // LTC IN: COMPUTER, or the next running timecode
-      const pk = t.closest<HTMLElement>('[data-stc-patch]');
-      if (pk) { patchNext(pk.dataset.stcPatch!); paintPatches(this.el); return; }
-      const z = t.closest<SVGElement>('[data-stc-zone]');
-      if (z) { nextZone(z.dataset.stcZone!, z.dataset.stcZoneDefault); if (z.closest('.stc-dtd')) this.render(); return; }
+      const patchKey = target.closest<HTMLElement>('[data-stc-patch]');
+      if (patchKey) { patchNext(patchKey.dataset.stcPatch!); paintPatches(this.element); return; }
+      const zoneElement = target.closest<SVGElement>('[data-stc-zone]');
+      if (zoneElement) { nextZone(zoneElement.dataset.stcZone!, zoneElement.dataset.stcZoneDefault); if (zoneElement.closest('.stc-dtd')) this.render(); return; }
       // the modes (1 / 3 motors, STEP / SMOOTH) are the DIP switch's now, not a touch on the status line or the dial
       // (user, 2026-12-19: "the modes should be a dip switch")
     };
-    this.el.addEventListener('click', touch);
-    wireBox(this.el);
-    wireDesk(this.el);
+    this.element.addEventListener('click', touch);
+    wireBox(this.element);
+    wireDesk(this.element);
     // a clock's key in the TIMING drop-up: once its view is open, the bucket that holds it, the clock lit a moment
     const pickNow = (field: string) => {
-      const c = clockAt(`/${field}`) ?? clockAt(`/${field.toUpperCase()}`);
+      const clock = clockAt(`/${field}`) ?? clockAt(`/${field.toUpperCase()}`);
       // the view draws its clocks when it opens: wait for the module (at most 3 s), then its bucket
-      const sel = c?.sel ?? `[data-stc="${field}"]`;
+      const selector = clock?.sel ?? `[data-stc="${field}"]`;
       let tries = 0;
       const go = () => {
-        const m = this.el.querySelector<HTMLElement>(sel);
+        const module = this.element.querySelector<HTMLElement>(selector);
         // until the view shows (its first opening sets its own address last), at most 3 s
-        if (!m || !this.el.getBoundingClientRect().width || !location.hash.startsWith('#clocks')) { if (++tries < 60) setTimeout(go, 50); return; }
-        const page = bucketOf(this.el, sel);
+        if (!module || !this.element.getBoundingClientRect().width || !location.hash.startsWith('#clocks')) { if (++tries < 60) setTimeout(go, 50); return; }
+        const page = bucketOf(this.element, selector);
         // #clocks[-n][+b=…]/<skin>: only the bucket number changes
         const want = location.hash.replace(/^#clocks(?:-\d+)?/, `#clocks${page ? `-${page + 1}` : ''}`);
         if (want.startsWith('#clocks') && location.hash !== want) location.hash = want;
-        m.classList.add('stc-picked');
-        setTimeout(() => m.classList.remove('stc-picked'), 2500);
+        module.classList.add('stc-picked');
+        setTimeout(() => module.classList.remove('stc-picked'), 2500);
       };
       setTimeout(go, 60);
     };
     // the picks are the buckets': not for a clock in the clock window (it would take the pick and move the address)
     // (nor for the second rack, clocks2Stage: the first rack's view takes them)
-    if (!this.el.closest('.clock-modal-overlay') && this.el.id !== 'clocks2Stage') {
-      window.addEventListener('xtm-pick', (e) => {
-        const d = (e as CustomEvent<{ view: string; field: string }>).detail;
-        if (d?.view === 'clocks') { takePick(); pickNow(d.field); }
+    if (!this.element.closest('.clock-modal-overlay') && this.element.id !== 'clocks2Stage') {
+      window.addEventListener('xtm-pick', (pickEvent) => {
+        const detail = (pickEvent as CustomEvent<{ view: string; field: string }>).detail;
+        if (detail?.view === 'clocks') { takePick(); pickNow(detail.field); }
       });
       // picked before this view had loaded: its bucket now
       const first = takePick();
       if (first) pickNow(first);
     }
-    this.el.addEventListener('keydown', (e) => { if ((e.key === 'Enter' || e.key === ' ') && (e.target as Element).closest('[data-stc-zone], [data-stc-status], [data-stc-post], [data-stc-btn], [data-stc-dip], [data-dtdv-dip]')) { e.preventDefault(); touch(e); } });
-    shownFrames(this.el, () => this.paint());
+    this.element.addEventListener('keydown', (keyEvent) => { if ((keyEvent.key === 'Enter' || keyEvent.key === ' ') && (keyEvent.target as Element).closest('[data-stc-zone], [data-stc-status], [data-stc-post], [data-stc-btn], [data-stc-dip], [data-dtdv-dip]')) { keyEvent.preventDefault(); touch(keyEvent); } });
+    shownFrames(this.element, () => this.paint());
     return this;
   }
 
   /** Draws the five modules again (only the ones that changed). Why: the readers' picks change with the Tap. */
   private render(): void {
-    if (tapeBusy(this.el)) return; // a tape is being written on: not under the pen
+    if (tapeBusy(this.element)) return; // a tape is being written on: not under the pen
     this.stamp = -1;
-    if (this.solo) { patchRack(this.el, `<div class="wbs-bay stc-bay">${clockHtml(this.solo)}</div>`); addPatches(this.el); addWinds(this.el); this.paint(); return; }
-    patchRack(this.el, `<div class="wbs-bay stc-bay">${ledHtml()}${deskHtml()}${analogHtml()}${this.udt.html()}${boxHtml()}${driverHtml()}${spgHtml()}${udcHtml('white')}${udcHtml('black')}${dtdHtml()}${dtd5200vHtml()}${Array.from({ length: WALLS }, (_, i) => wall14Html(i + 1)).join('')}${apk4483Html()}${parliamentHtml()}${parliamentMathHtml()}${clk1Html()}</div>`);
-    addPatches(this.el);
-    addWinds(this.el);
+    if (this.solo) { patchRack(this.element, `<div class="wbs-bay stc-bay">${clockHtml(this.solo)}</div>`); addPatches(this.element); addWinds(this.element); this.paint(); return; }
+    patchRack(this.element, `<div class="wbs-bay stc-bay">${ledHtml()}${deskHtml()}${analogHtml()}${this.timerFace.html()}${boxHtml()}${driverHtml()}${spgHtml()}${udcHtml('white')}${udcHtml('black')}${dtdHtml()}${dtd5200VerticalHtml()}${Array.from({ length: WALLS }, (_, wallIndex) => wall14Html(wallIndex + 1)).join('')}${apk4483Html()}${parliamentHtml()}${parliamentMathHtml()}${clk1Html()}</div>`);
+    addPatches(this.element);
+    addWinds(this.element);
     this.paint();
   }
 
@@ -208,30 +208,30 @@ export class ClocksView {
    * line left on HOMING / SLEWING / WINDING (user, 2026-12-18: "gets stuck aligning its hands").
    */
   private paint(): void {
-    const now = Date.now(), el = this.el;
-    const each = (f: () => void) => {
-      try { f(); } catch (e) { if (!this.told) { this.told = true; console.error('LEITCH CLOCKS: a face did not draw', e); } }
+    const now = Date.now(), element = this.element;
+    const each = (painter: () => void) => {
+      try { painter(); } catch (paintError) { if (!this.told) { this.told = true; console.error('LEITCH CLOCKS: a face did not draw', paintError); } }
     };
-    each(() => paintHands(el, zoneOf, now));
-    each(() => paintLed(el, now));
-    each(() => paintBox(el, now));
-    each(() => driftDesk(el));
-    each(() => paintDriver(el, now));
-    each(() => paintSpg(el));
-    each(() => paintUdc(el, now));
-    each(() => paintDtd(el, now));
-    each(() => paintDtd5200v(el, now));
-    each(() => paintWall14(el, now));
-    each(() => this.udt.paint(el));
-    each(() => paintApk4483(el, now));
-    each(() => paintClk1(el, now));
-    each(() => paintParliament(el, now));
-    if (ltc.stamp !== this.stamp) { this.stamp = ltc.stamp; each(() => paintPatches(el)); }
+    each(() => paintHands(element, zoneOf, now));
+    each(() => paintLed(element, now));
+    each(() => paintBox(element, now));
+    each(() => driftDesk(element));
+    each(() => paintDriver(element, now));
+    each(() => paintSpg(element));
+    each(() => paintUdc(element, now));
+    each(() => paintDtd(element, now));
+    each(() => paintDtd5200Vertical(element, now));
+    each(() => paintWall14(element, now));
+    each(() => this.timerFace.paint(element));
+    each(() => paintApk4483(element, now));
+    each(() => paintClk1(element, now));
+    each(() => paintParliament(element, now));
+    if (ltc.stamp !== this.stamp) { this.stamp = ltc.stamp; each(() => paintPatches(element)); }
   }
 }
 
 /** A touch the timer (M752C-T), the prototype (M752C-P) or the vertical display (M752C-H) takes. */
-const apkTouchOr = (t: Element, e: Event) => apk4483Touch(t, e) || clk1Touch(t) || parliamentTouch(t) || dtd5200vTouch(t);
+const apkTouchOr = (target: Element, touchEvent: Event) => apk4483Touch(target, touchEvent) || clk1Touch(target) || parliamentTouch(target) || dtd5200VerticalTouch(target);
 
 /**
  * The clocks that tell the time of day: each has an LTC IN key under its face (user, 2026-12-17: "all clock modules
@@ -241,15 +241,15 @@ const apkTouchOr = (t: Element, e: Event) => apk4483Touch(t, e) || clk1Touch(t) 
 const TELLS_TIME = /^m752c-(l|d|a|b|s|u|ub|v|h|w\d*)$/;
 /** Puts the LTC IN key on each clock in `root` that has none (after a draw). */
 function addPatches(root: Element): void {
-  root.querySelectorAll<HTMLElement>('.stc-mod[data-stc]').forEach((m) => {
-    const id = m.dataset.stc!;
-    if (!TELLS_TIME.test(id) || m.querySelector('[data-stc-patch]')) return;
-    const b = document.createElement('button');
-    b.type = 'button';
-    b.className = 'wbs-key stc-patch';
-    b.dataset.stcPatch = id;
-    b.title = 'LTC IN: this computer\'s clock, or a running timecode patched to it (touch: the next)';
-    (m.querySelector('.wbs-mod-does') ?? m).before(b);
+  root.querySelectorAll<HTMLElement>('.stc-mod[data-stc]').forEach((module) => {
+    const id = module.dataset.stc!;
+    if (!TELLS_TIME.test(id) || module.querySelector('[data-stc-patch]')) return;
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'wbs-key stc-patch';
+    button.dataset.stcPatch = id;
+    button.title = 'LTC IN: this computer\'s clock, or a running timecode patched to it (touch: the next)';
+    (module.querySelector('.wbs-mod-does') ?? module).before(button);
   });
   paintPatches(root);
 }
@@ -263,32 +263,32 @@ const HAND_CLOCK = /^m752c-(a|d)$/;
  * should be a wind button", "the modes should be a dip switch" (they were a touch on the status line and on the dial).
  */
 function addWinds(root: Element): void {
-  root.querySelectorAll<HTMLElement>('.stc-mod[data-stc]').forEach((m) => {
-    if (!HAND_CLOCK.test(m.dataset.stc!) || m.querySelector('[data-stc-wind]')) return;
+  root.querySelectorAll<HTMLElement>('.stc-mod[data-stc]').forEach((module) => {
+    if (!HAND_CLOCK.test(module.dataset.stc!) || module.querySelector('[data-stc-wind]')) return;
     const row = document.createElement('div');
     row.className = 'stc-wind-row';
-    const sw = (k: string, n: number, up: string, down: string) => `<button type="button" class="stc-dip-sw" data-stc-dip="${k}" title="${n} ${k.toUpperCase()}: up ${up}, down ${down}"><i></i><b>${n}</b></button>`;
+    const dipSwitch = (mode: string, number: number, up: string, down: string) => `<button type="button" class="stc-dip-sw" data-stc-dip="${mode}" title="${number} ${mode.toUpperCase()}: up ${up}, down ${down}"><i></i><b>${number}</b></button>`;
     row.innerHTML = `<button type="button" class="wbs-key stc-wind" data-stc-wind title="WIND: the hands catch up again, as at power-up">WIND</button>
-      <span class="stc-dip" aria-label="Mode switches"><em>ON</em>${sw('motor', 1, '3 MOTORS', '1 MOTOR')}${sw('hands', 2, 'SMOOTH', 'STEP')}</span>`;
-    (m.querySelector('[data-stc-patch]') ?? m.querySelector('.wbs-mod-does') ?? m).before(row);
+      <span class="stc-dip" aria-label="Mode switches"><em>ON</em>${dipSwitch('motor', 1, '3 MOTORS', '1 MOTOR')}${dipSwitch('hands', 2, 'SMOOTH', 'STEP')}</span>`;
+    (module.querySelector('[data-stc-patch]') ?? module.querySelector('.wbs-mod-does') ?? module).before(row);
   });
   paintDips(root);
 }
 /** Sets each DIP switch up or down from its clock's mode. */
 function paintDips(root: Element): void {
-  root.querySelectorAll<HTMLElement>('[data-stc-dip]').forEach((b) => {
-    const d = b.closest('.stc-mod')?.querySelector<SVGSVGElement>('svg[data-stc-dial]');
-    if (!d) return;
-    const on = b.dataset.stcDip === 'motor' ? motorNow(d) === 3 : smooth(d.dataset.stcDial!);
-    if (b.getAttribute('aria-pressed') !== String(on)) b.setAttribute('aria-pressed', String(on));
+  root.querySelectorAll<HTMLElement>('[data-stc-dip]').forEach((dipButton) => {
+    const dial = dipButton.closest('.stc-mod')?.querySelector<SVGSVGElement>('svg[data-stc-dial]');
+    if (!dial) return;
+    const on = dipButton.dataset.stcDip === 'motor' ? motorNow(dial) === 3 : smooth(dial.dataset.stcDial!);
+    if (dipButton.getAttribute('aria-pressed') !== String(on)) dipButton.setAttribute('aria-pressed', String(on));
   });
 }
 
 /** Writes what each clock runs on, on its LTC IN key; lit while patched to timecode. */
 function paintPatches(root: Element): void {
-  root.querySelectorAll<HTMLElement>('[data-stc-patch]').forEach((b) => {
-    const name = patchName(b.dataset.stcPatch!), t = `LTC IN · ${name}`, on = name !== 'COMPUTER';
-    if (b.textContent !== t) b.textContent = t;
-    if (b.classList.contains('on') !== on) { b.classList.toggle('on', on); b.classList.toggle('active', on); b.setAttribute('aria-pressed', String(on)); }
+  root.querySelectorAll<HTMLElement>('[data-stc-patch]').forEach((patchButton) => {
+    const name = patchName(patchButton.dataset.stcPatch!), keyText = `LTC IN · ${name}`, on = name !== 'COMPUTER';
+    if (patchButton.textContent !== keyText) patchButton.textContent = keyText;
+    if (patchButton.classList.contains('on') !== on) { patchButton.classList.toggle('on', on); patchButton.classList.toggle('active', on); patchButton.setAttribute('aria-pressed', String(on)); }
   });
 }
