@@ -12,6 +12,7 @@
 
 import { dialHtml, handHtml, pinHtml, type Dial } from './hands';
 import { ANALOG_ID } from './analog';
+import { faceDial, faceOf } from '../../src/views/xtm/controls/desk-faces';
 
 /** The sizes of the little dial. */
 const SMALL: Dial = { face: 30, tick: 29, n12: 21.5, f12: 6.6, n24: 14.5, f24: 3.6, hour: 13, min: 21, sec: 24, w: 0.7 };
@@ -23,6 +24,23 @@ const HOLE = 33.5;
 const RINGS = 28;
 
 /** Gives the HTML of the M752C-D module. */
+/** The dial of the desk clock as it is drawn: the clock's own, or (in MXL) its country's face. */
+const OWN_DIAL = () => `<circle r="${SMALL.face}" fill="url(#stcGlass)"/>${dialHtml(SMALL)}`;
+/**
+ * In MXL the desk clock's dial is the face of the console's language's country, as the MXL desk clock's (user,
+ * 2026-12-19: "look at the spok clocks... Big Ben for the English, the cat clock, the cuckoo clock..."; desk-faces.ts).
+ * Checked each second: the language or the look changes after the rack is drawn.
+ */
+function followFace(): void {
+  const f = document.body.classList.contains('theme-mxl') ? faceOf(document.documentElement.lang) : 'leitch';
+  document.querySelectorAll<SVGGElement>('[data-stc-face]').forEach((g) => {
+    if (g.dataset.stcFace === f) return;
+    g.dataset.stcFace = f;
+    g.innerHTML = f === 'leitch' ? OWN_DIAL() : `<g transform="scale(${(HOLE / 44).toFixed(3)})">${faceDial(f)}</g>`;
+  });
+}
+if (typeof window !== 'undefined') setInterval(() => { if (!document.hidden) followFace(); }, 1000);
+
 export function deskHtml(): string {
   // the front in layers one behind the other, as the real clock is built (user, 2026-12-19: "when off to the side... I
   // want to see the layers of glass. the hands then the face like it's 1\" deep", "in real life with the glowing"):
@@ -64,12 +82,14 @@ export function deskHtml(): string {
   });
   // back to front: the outer tube, the hour hand, the middle tube, the minute hand, the inner tube, the second hand
   const hands = `${shaft[0]}${plates[0]}${shaft[1]}${plates[1]}${shaft[2]}${plates[2]}`;
+  // in MXL the dial is the face of the console's language's country, as the MXL desk clock (user, 2026-12-19: "look
+  // at the spok clocks... Big Ben for the English, the cat clock, the cuckoo clock..."; desk-faces.ts)
   // the dial at the back: lit from behind, its light round the edge of the face
   const dial = layer('calc(var(--stc-desk-deep) * -1)', `<defs>
         <radialGradient id="stcGlass" cx="40%" cy="30%" r="75%"><stop offset="0%" stop-color="#ffffff"/><stop offset="70%" stop-color="#f1f1ee"/><stop offset="100%" stop-color="#d6d6d2"/></radialGradient>
         <radialGradient id="stcDeskGlow" r="50%"><stop offset="80%" stop-color="#e6f4ff"/><stop offset="100%" stop-color="#7fb4d6"/></radialGradient>
       </defs>
-      <g transform="${AT}"><circle r="${HOLE}" fill="url(#stcDeskGlow)"/><circle r="${SMALL.face}" fill="url(#stcGlass)"/>${dialHtml(SMALL)}</g>`);
+      <g transform="${AT}"><circle r="${HOLE}" fill="url(#stcDeskGlow)"/><g data-stc-face="leitch">${OWN_DIAL()}</g></g>`);
   const front = `${dial}${hands}${wall}${glass}${plate}`;
   return `<section class="wbs-mod stc-mod stc-desk" data-rack-units="2" style="--rack-units:2" data-stc="m752c-d" aria-label="M752C-D desk clock" title="M752C-D: the desk clock, in an open module (the analog clock's time)">
     <div class="wbs-mod-top"><span>WBS</span><i class="wbs-screw"></i><span data-homage="ADC-5112">M752C-D</span></div>
