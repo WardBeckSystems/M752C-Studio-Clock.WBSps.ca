@@ -73,7 +73,7 @@ export function deskHtml(): string {
   const front = `${dial}${hands}${wall}${glass}${plate}`;
   return `<section class="wbs-mod stc-mod stc-desk" data-rack-units="2" style="--rack-units:2" data-stc="m752c-d" aria-label="M752C-D desk clock" title="M752C-D: the desk clock, in an open module (the analog clock's time)">
     <div class="wbs-mod-top"><span>WBS</span><i class="wbs-screw"></i><span data-homage="ADC-5112">M752C-D</span></div>
-    <div class="stc-well stc-desk-well"><div class="stc-desk-scene" title="Drag to turn the clock; double-click sets it back">
+    <div class="stc-well stc-desk-well"><div class="stc-desk-scene" title="Drag to turn the clock; the wheel zooms; double-click sets it back">
       <div class="stc-box-floor"></div>
       <div class="stc-desk-3d">
         <div class="stc-box-face stc-desk-front" data-stc-hand-scope>${front}</div>
@@ -127,5 +127,14 @@ export function wireDesk(el: HTMLElement): void {
   const end = (e: PointerEvent) => { if (from && e.pointerId === from.id) { from = null; held = false; el.querySelectorAll('.stc-desk-scene.grab').forEach((s) => s.classList.remove('grab')); } };
   el.addEventListener('pointerup', end);
   el.addEventListener('pointercancel', end);
-  el.addEventListener('dblclick', (e) => { if ((e.target as Element).closest('.stc-desk-scene')) { Object.assign(turn, HOME); drift = 0; } });
+  // the mouse wheel zooms into the clock, 1 to 5 times (user, 2026-12-19: "the mouse zoom wheel should zoom into this");
+  // kept on the stage (--stc-desk-zoom), so a rebuilt module keeps it; a double-click sets it back with the turn
+  let zoom = 1;
+  el.addEventListener('wheel', (e) => {
+    if (!(e.target as Element).closest('.stc-desk-scene')) return;
+    e.preventDefault();
+    zoom = Math.min(5, Math.max(1, zoom * Math.exp(-e.deltaY * 0.0015)));
+    el.style.setProperty('--stc-desk-zoom', zoom.toFixed(3));
+  }, { passive: false });
+  el.addEventListener('dblclick', (e) => { if ((e.target as Element).closest('.stc-desk-scene')) { Object.assign(turn, HOME); drift = 0; zoom = 1; el.style.removeProperty('--stc-desk-zoom'); } });
 }
