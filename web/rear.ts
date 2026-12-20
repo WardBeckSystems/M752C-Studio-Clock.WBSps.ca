@@ -30,7 +30,11 @@
  */
 
 import { ltc } from '../../LTC.WBSps.ca/web/ltc';
+import { masterOffsetMilliseconds } from './clk1';
 import { cityOf, wall, type Wall } from './zone';
+
+/** The input assignment id for the McCurdy CLK-1 impulse master clock. */
+export const MASTER_CLOCK_SOURCE = 'clk1';
 
 /** The back of one clock: the generator's flow on the red terminal ('' = none), the ground, the six DIP switches
  *  (true = to the right), the manual shift (minutes) and MANUAL SET. */
@@ -131,28 +135,51 @@ export function ltcDayMilliseconds(id: string, now = Date.now()): number | null 
   return (((now + source.shift * 1000) % 86_400_000) + 86_400_000) % 86_400_000;
 }
 
+/** True when clock `id` is explicitly patched to the McCurdy CLK-1 impulse master clock. */
+export function isMasterClockPatched(id: string): boolean {
+  const leads = leadsOf(id);
+  return leads.src === MASTER_CLOCK_SOURCE && leads.black && !leads.dips[3];
+}
+
 /**
  * LTC IN of every clock (user, 2026-12-17: "reduce the LTC readers to as needed", "if it's a clock it should be able to
  * receive", "cheap WITH the capability to patch to it", "more computer", "all clock modules have it"): a clock runs on
- * this computer's clock, which costs nothing, until it is patched to a running timecode. Patched, it takes that
- * generator's time (its offset from this clock), not a decoded signal: no reader, no CPU (Central Processing Unit). The wall clocks patch the
- * same leads on their back.
+ * this computer's clock, which costs nothing, until it is patched to the CLK-1 master or a running timecode. Patched
+ * to LTC, it takes that generator's time (its offset from this clock), not a decoded signal: no reader, no CPU
+ * (Central Processing Unit). Only clocks assigned to CLK-1 follow the CLK-1 master offset.
  */
 export function clockWall(id: string, zone: string, now = Date.now()): Wall {
+  if (isMasterClockPatched(id)) {
+    const masterWall = wall(zone, now + masterOffsetMilliseconds(now));
+    return { ...masterWall, name: 'CLK-1' };
+  }
   const source = sourceOf(id, now);
   const ltcMilliseconds = ltcDayMilliseconds(id, now);
   if (ltcMilliseconds === null || !source) return wall(zone, now);
   return { hours: Math.floor(ltcMilliseconds / 3_600_000), minutes: Math.floor(ltcMilliseconds / 60_000) % 60, seconds: Math.floor(ltcMilliseconds / 1000) % 60, milliseconds: ltcMilliseconds % 1000, name: source.rate };
 }
-/** Patches clock `id` to the next running timecode, then back to COMPUTER. */
-export function patchNext(id: string): void {
-  const leads = leadsOf(id), ids = ['', ...sources().map((source) => source.id)];
-  const source = ids[(ids.indexOf(sourceOf(id)?.id ?? '') + 1) % ids.length]!;
-  leads.src = source; leads.black = !!source; leads.dips[3] = false;
+/** Gives the current input assignment id of clock `id`: '', 'clk1', or an active LTC generator flow id. */
+export function patchCurrent(id: string): string {
+  if (isMasterClockPatched(id)) return MASTER_CLOCK_SOURCE;
+  return sourceOf(id)?.id ?? '';
+}
+/** Assigns clock `id` to `sourceId` ('' = COMPUTER, 'clk1' = CLK-1 MASTER, or an LTC generator flow id). */
+export function patchSet(id: string, sourceId: string): void {
+  const leads = leadsOf(id);
+  leads.src = sourceId;
+  leads.black = !!sourceId;
+  leads.dips[3] = false;
   keep(id, leads);
 }
-/** What clock `id` runs on, for its LTC IN key: the timecode's name, or COMPUTER. */
-export const patchName = (id: string): string => sourceOf(id)?.label ?? 'COMPUTER';
+/** Patches clock `id` to the next input source (COMPUTER → CLK-1 MASTER → running LTC generators). */
+export function patchNext(id: string): void {
+  const ids = ['', MASTER_CLOCK_SOURCE, ...sources().map((source) => source.id)];
+  const current = patchCurrent(id);
+  const nextSource = ids[(ids.indexOf(current) + 1) % ids.length]!;
+  patchSet(id, nextSource);
+}
+/** What clock `id` runs on, for its LTC IN key and bottom-screw assignment: CLK-1 MASTER, timecode name, or COMPUTER. */
+export const patchName = (id: string): string => (isMasterClockPatched(id) ? 'CLK-1 MASTER' : sourceOf(id)?.label ?? 'COMPUTER');
 
 /** Gives the manual shift of clock `id` in milliseconds (`CW` / `CCW`), for its internal time. */
 export const shiftMilliseconds = (id: string) => leadsOf(id).shift * 60_000;

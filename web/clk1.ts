@@ -41,10 +41,10 @@ const state: MasterState = (() => {
   try {
     const kept = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null') as (MasterState & { offset?: number }) | null;
     if (!kept) return fresh;
-    // the clocks ran on (or stood) while the page was closed: as they would have, from where they were
+    // the clocks ran on (or stood) while the page was closed: never resume a runaway 5X fast-wind across reloads
     const stood = kept.hold || kept.off;
-    const rate = stood ? 0 : kept.fiveTimes ? 5 : 1;
-    return { ...fresh, ...kept, shown: kept.shown + ((now - kept.stamp) / 1000) * rate, stamp: now };
+    const rate = stood ? 0 : 1;
+    return { ...fresh, ...kept, fiveTimes: false, shown: (kept.shown + ((now - kept.stamp) / 1000) * rate) % 86400, stamp: now };
   } catch { return fresh; }
 })();
 const save = () => { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch { /* private mode */ } };

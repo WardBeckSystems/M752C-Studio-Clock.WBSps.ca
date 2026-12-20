@@ -53,8 +53,8 @@ import { dtd5200VerticalHtml, dtd5200VerticalTouch, paintDtd5200Vertical } from 
 const WALLS = 7;
 import { hit } from './mishaps';
 import { paintHands, toggleMotor, toggleSmooth, wind, motorNow, smooth } from './hands';
-import { patchName, patchNext } from './rear';
-import { rearTouch } from './rear';
+import { MASTER_CLOCK_SOURCE, offsetName, patchCurrent, patchName, patchSet, rearTouch, sources } from './rear';
+import { openDotMenu, type DotChoice } from '../../src/views/xtm/lib/dot-select';
 import { nextZone, zoneOf } from './zone';
 
 import { clockAt, takePick, type ClockEntry } from './clock-list';
@@ -141,9 +141,16 @@ export class ClocksView {
         if (dial) { if (dip.dataset.stcDip === 'motor') toggleMotor(dial); else toggleSmooth(dial.dataset.stcDial!); paintDips(this.element); }
         return;
       }
-      // LTC IN: COMPUTER, or the next running timecode
-      const patchKey = target.closest<HTMLElement>('[data-stc-patch]');
-      if (patchKey) { patchNext(patchKey.dataset.stcPatch!); paintPatches(this.element); return; }
+      // Bottom mounting screw or LTC IN key: open the clock input assignment menu (COMPUTER, CLK-1 MASTER, or LTC).
+      const assignAnchor = target.closest<HTMLElement>('[data-stc-assign], [data-stc-patch]');
+      if (assignAnchor) {
+        const clockId = assignAnchor.dataset.stcAssign ?? assignAnchor.dataset.stcPatch ?? '';
+        if (clockId) {
+          openClockInputMenu(assignAnchor, clockId, () => { paintPatches(this.element); this.paint(); });
+          touchEvent.stopPropagation();
+        }
+        return;
+      }
       const zoneElement = target.closest<SVGElement>('[data-stc-zone]');
       if (zoneElement) { nextZone(zoneElement.dataset.stcZone!, zoneElement.dataset.stcZoneDefault); if (zoneElement.closest('.stc-dtd')) this.render(); return; }
       // the modes (1 / 3 motors, STEP / SMOOTH) are the DIP switch's now, not a touch on the status line or the dial
@@ -182,7 +189,7 @@ export class ClocksView {
       const first = takePick();
       if (first) pickNow(first);
     }
-    this.element.addEventListener('keydown', (keyEvent) => { if ((keyEvent.key === 'Enter' || keyEvent.key === ' ') && (keyEvent.target as Element).closest('[data-stc-zone], [data-stc-status], [data-stc-post], [data-stc-btn], [data-stc-dip], [data-dtdv-dip]')) { keyEvent.preventDefault(); touch(keyEvent); } });
+    this.element.addEventListener('keydown', (keyEvent) => { if ((keyEvent.key === 'Enter' || keyEvent.key === ' ') && (keyEvent.target as Element).closest('[data-stc-zone], [data-stc-status], [data-stc-post], [data-stc-btn], [data-stc-dip], [data-dtdv-dip], [data-stc-assign], [data-stc-patch]')) { keyEvent.preventDefault(); touch(keyEvent); } });
     shownFrames(this.element, () => this.paint());
     return this;
   }
@@ -239,17 +246,58 @@ const apkTouchOr = (target: Element, touchEvent: Event) => apk4483Touch(target, 
  * and the metric clock run on their own.
  */
 const TELLS_TIME = /^m752c-(l|d|a|b|s|u|ub|v|h|w\d*)$/;
-/** Puts the LTC IN key on each clock in `root` that has none (after a draw). */
+/** Opens the clock input assignment menu (COMPUTER, CLK-1 MASTER, or any running LTC generator) at `anchor`. */
+function openClockInputMenu(anchor: HTMLElement, clockId: string, onPicked: () => void): void {
+  const activeSources = sources();
+  const choices: DotChoice[] = [
+    { value: '', label: 'COMPUTER (Local / Zone)', group: 'CLOCK SOURCE', title: 'This computer\'s wall clock at 1× normal speed' },
+    { value: MASTER_CLOCK_SOURCE, label: 'CLK-1 MASTER (Impulse)', group: 'CLOCK SOURCE', title: 'Follow the McCurdy CLK-1 master clock (HOLD / 2X / 5X)' },
+    ...activeSources.map((source) => ({
+      value: source.id,
+      label: `${source.label} (${source.rate} · ${offsetName(source)})`,
+      group: 'LTC TIMECODE',
+      title: `Patch to ${source.label} (${source.id})`,
+    })),
+  ];
+  if (!activeSources.length) {
+    choices.push({ value: '__none__', label: 'No active LTC generators', group: 'LTC TIMECODE', disabled: true });
+  }
+  openDotMenu(
+    anchor,
+    choices,
+    patchCurrent(clockId),
+    (selectedValue) => {
+      if (selectedValue === '__none__') return;
+      patchSet(clockId, selectedValue);
+      onPicked();
+    },
+    anchor,
+    'Clock input assignment',
+  );
+}
+
+/** Puts the LTC IN key and clickable bottom-screw input assignment button on each clock in `root`. */
 function addPatches(root: Element): void {
   root.querySelectorAll<HTMLElement>('.stc-mod[data-stc]').forEach((module) => {
     const id = module.dataset.stc!;
-    if (!TELLS_TIME.test(id) || module.querySelector('[data-stc-patch]')) return;
-    const button = document.createElement('button');
-    button.type = 'button';
-    button.className = 'wbs-key stc-patch';
-    button.dataset.stcPatch = id;
-    button.title = 'LTC IN: this computer\'s clock, or a running timecode patched to it (touch: the next)';
-    (module.querySelector('.wbs-mod-does') ?? module).before(button);
+    if (!TELLS_TIME.test(id)) return;
+    if (!module.querySelector('[data-stc-patch]')) {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'wbs-key stc-patch';
+      button.dataset.stcPatch = id;
+      button.title = 'Clock input assignment: click to pick COMPUTER, CLK-1 MASTER, or a running LTC timecode';
+      (module.querySelector('.wbs-mod-does') ?? module).before(button);
+    }
+    if (!module.querySelector('[data-stc-assign]')) {
+      const screwButton = document.createElement('button');
+      screwButton.type = 'button';
+      screwButton.className = 'stc-bot-screw';
+      screwButton.dataset.stcAssign = id;
+      screwButton.setAttribute('aria-label', 'Clock input assignment');
+      screwButton.title = 'Bottom screw input assignment: click to assign COMPUTER, CLK-1 MASTER, or LTC';
+      module.append(screwButton);
+    }
   });
   paintPatches(root);
 }
@@ -284,11 +332,17 @@ function paintDips(root: Element): void {
   });
 }
 
-/** Writes what each clock runs on, on its LTC IN key; lit while patched to timecode. */
+/** Writes what each clock runs on, on its LTC IN key and bottom-screw assignment control; lit while patched externally. */
 function paintPatches(root: Element): void {
   root.querySelectorAll<HTMLElement>('[data-stc-patch]').forEach((patchButton) => {
     const name = patchName(patchButton.dataset.stcPatch!), keyText = `LTC IN · ${name}`, on = name !== 'COMPUTER';
     if (patchButton.textContent !== keyText) patchButton.textContent = keyText;
     if (patchButton.classList.contains('on') !== on) { patchButton.classList.toggle('on', on); patchButton.classList.toggle('active', on); patchButton.setAttribute('aria-pressed', String(on)); }
+  });
+  root.querySelectorAll<HTMLElement>('[data-stc-assign]').forEach((screwButton) => {
+    const name = patchName(screwButton.dataset.stcAssign!), on = name !== 'COMPUTER';
+    const tip = `Input assignment: ${name} — click bottom screw to assign COMPUTER, CLK-1 MASTER, or LTC`;
+    if (screwButton.title !== tip) screwButton.title = tip;
+    if (screwButton.classList.contains('on') !== on) { screwButton.classList.toggle('on', on); screwButton.setAttribute('aria-pressed', String(on)); }
   });
 }
