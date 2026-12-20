@@ -36,6 +36,9 @@ function followFace(): void {
   document.querySelectorAll<SVGGElement>('[data-stc-face]').forEach((g) => {
     if (g.dataset.stcFace === f) return;
     g.dataset.stcFace = f;
+    // the hands follow the face (gold on the Swiss watch's black dial: clocks.css)
+    const scope = g.closest<HTMLElement>('[data-stc-hand-scope]');
+    if (scope) scope.dataset.stcFace = f;
     g.innerHTML = f === 'leitch' ? OWN_DIAL() : `<g transform="scale(${(HOLE / 44).toFixed(3)})">${faceDial(f)}</g>`;
   });
 }

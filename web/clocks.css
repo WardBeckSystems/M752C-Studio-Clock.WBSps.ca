@@ -316,3 +316,6 @@
 @keyframes stc-fault-blink { 50% { opacity: 0; } }
 /* the top screw of a clock with faults: a hit makes the next (JITTER, JAM, DEAD ARM) */
 :is(.stc-analog, .stc-desk, .stc-w14) > .wbs-mod-top > .wbs-screw { cursor: pointer; pointer-events: auto; }
+/* the desk clock in MXL wears its country's face (desk.ts followFace): on the Swiss watch's black dial, gold hands */
+.stc-desk-front[data-stc-face="swiss"] :is(.stc-hour, .stc-min) polygon { fill: #e8c76a; }
+.stc-desk-front[data-stc-face="swiss"] [data-stc-edge] :is(.stc-hour, .stc-min) polygon { fill: #8a6a20; }
