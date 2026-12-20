@@ -1,28 +1,28 @@
 /*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
 /**
- * The back of the 14-inch wall clock (ADC 5100 series), drawn from the user's two drawings of its rear (2026-12-17):
+ * The back of the 14-inch wall clock (`ADC 5100` series), with its LTC (Linear Timecode) terminals, drawn from the user's two drawings of its rear (2026-12-17):
  * the recess at the top with the plate of two spring terminals, red and black, and the lower panel (the line-voltage
- * table, CW / CCW / MANUAL SET, the DIP switches, LEITCH, ADC 5100 SERIES).
+ * table, `CW` / `CCW` / `MANUAL SET` (clockwise, counterclockwise), the DIP switches, LEITCH (Leitch Technology), `ADC 5100 SERIES`).
  *
  * User, 2026-12-17: "on the back the user needs to click 2 banana plugs to connect ltc from the LTC sources being
  * generated". A touch on the case turns the clock around; a touch on the back turns it again.
- *   RED     puts the lead of the first LTC generator that runs (TIMING ▸ LTC) into the red terminal; the next touch
+ *   `RED`   puts the lead of the first LTC generator that runs (`TIMING ▸ LTC`) into the red terminal; the next touch
  *           takes the next generator, after the last one the lead comes out
- *   BLACK   puts the ground lead in, or takes it out
- * With both leads in, the hands follow that generator's time of day (UTC and its shift, as the Tap makes it). Without,
- * the clock runs on its own (SECONDARY REF - INTERNAL), in the LED clock's zone.
+ *   `BLACK` puts the ground lead in, or takes it out
+ * With both leads in, the hands follow that generator's time of day (UTC (Coordinated Universal Time) and its shift, as the Tap makes it). Without,
+ * the clock runs on its own (`SECONDARY REF - INTERNAL`), in the LED clock's zone.
  * The rest of the back works too (the user's drawing of its controls, 2026-12-17):
- *   MANUAL SET  lit while setting; CW / CCW then step the internal time a minute on or back (STANDALONE TIME ADJUSTMENT)
+ *   `MANUAL SET`  lit while setting; `CW` / `CCW` then step the internal time a minute on or back (`STANDALONE TIME ADJUSTMENT`)
  *   DIP 4       RUN ON SECONDARY: the internal time, LTC or not
  *   DIP 5       SWEEP SECONDS: the second hand sweeps; else it steps
  *   DIP 6       WARM GLOW: the dial lit warm from behind, amber as an old lamp (user, 2026-12-17: "add this warm glow to
  *               the lights of the clock dip switches", their drawing of the lit dial); off, the cold light of the GLOW
- *   DIP 1-3     EBU, LINE, USE OFFSET: set and kept, as the drawing has them
+ *   DIP 1-3     `EBU, LINE, USE OFFSET` (EBU (European Broadcasting Union)): set and kept, as the drawing has them
  *   GLOW        the trimmer in the top lip: how bright the blue glow round the dial is, off and four steps (user,
  *               2026-12-17: "Leitch has a GLOW to them ... the user should be able to adjust the intensity in the panel
  *               and the glow colour based on the time code sent")
- * The glow's colour tells the timecode on the lead: UTC blue, COMPUTER green, OFFSET amber, TAI violet; on its own,
- * a pale white. The lead carries a strip of masking tape with the SDP of its timecode: the name, the rate, the offset
+ * The glow's colour tells the timecode on the lead: UTC blue, COMPUTER green, OFFSET amber, TAI (International Atomic Time) violet; on its own,
+ * a pale white. The lead carries a strip of masking tape with the SDP (Session Description Protocol) of its timecode: the name, the rate, the offset
  * (user, 2026-12-17: "The SDP of the time codes and time zones and offsets should be labels with masking tape").
  * Each clock has its own back, kept under its own id: there are several of them.
  *
@@ -40,7 +40,7 @@ export const GLOW_STEPS = 4;
 /** The DIP switches as the drawing has them. */
 const DIPS = [false, true, false, false, false, true];
 /** One LTC generator that runs: its flow, its name, its shift from UTC (s). */
-interface Source { id: string; label: string; shift: number; ref: string; rate: string }
+interface Source { id: string; label: string; shift: number; reference: string; rate: string }
 
 const key = (id: string) => `stc-leads:${id}`;
 /** The faces turned to their back (for this page). */
@@ -49,59 +49,59 @@ const turned = new Set<string>();
 /** Gives the leads of clock `id`. Why: they are kept, as patched leads stay patched. */
 export function leadsOf(id: string): Leads {
   try {
-    const v = JSON.parse(localStorage.getItem(key(id)) || '{}');
-    const dips = Array.isArray(v.dips) && v.dips.length === 6 ? v.dips.map(Boolean) : [...DIPS];
-    const glow = Number.isInteger(v.glow) && v.glow >= 0 && v.glow <= GLOW_STEPS ? v.glow : 3;
-    return { src: typeof v.src === 'string' ? v.src : '', black: !!v.black, dips, shift: Number.isFinite(v.shift) ? v.shift : 0, setting: !!v.setting, glow };
+    const saved = JSON.parse(localStorage.getItem(key(id)) || '{}');
+    const dips = Array.isArray(saved.dips) && saved.dips.length === 6 ? saved.dips.map(Boolean) : [...DIPS];
+    const glow = Number.isInteger(saved.glow) && saved.glow >= 0 && saved.glow <= GLOW_STEPS ? saved.glow : 3;
+    return { src: typeof saved.src === 'string' ? saved.src : '', black: !!saved.black, dips, shift: Number.isFinite(saved.shift) ? saved.shift : 0, setting: !!saved.setting, glow };
   } catch { return { src: '', black: false, dips: [...DIPS], shift: 0, setting: false, glow: 3 }; }
 }
-function keep(id: string, l: Leads): void {
-  try { localStorage.setItem(key(id), JSON.stringify(l)); } catch { /* storage blocked */ }
+function keep(id: string, leads: Leads): void {
+  try { localStorage.setItem(key(id), JSON.stringify(leads)); } catch { /* storage blocked */ }
 }
 
 /** Gives the LTC generators that run now. Why: only a running generator has a signal on its lead. */
 export function sources(): Source[] {
-  return ltc.state?.rates.flatMap((r) => r.gens.filter((g) => g.active).map((g) => ({ id: g.flow_id, label: g.label || `${r.name} ${g.ref.toUpperCase()}`, shift: g.shift_s, ref: g.ref, rate: r.name }))) ?? [];
+  return ltc.state?.rates.flatMap((rate) => rate.gens.filter((generator) => generator.active).map((generator) => ({ id: generator.flow_id, label: generator.label || `${rate.name} ${generator.ref.toUpperCase()}`, shift: generator.shift_s, reference: generator.ref, rate: rate.name }))) ?? [];
 }
 
 /** The glow of each timecode's reference. */
 const GLOW: Record<string, string> = { utc: '#7cc4ff', computer: '#7dffb0', offset: '#ffc46b', tai: '#c49bff', internal: '#eef6ff' };
 
-/** The timecode each patched clock last heard, and when (ms). Why: holdover, sourceOf. */
-const heard = new Map<string, { s: Source; at: number }>();
-/** How long a patched clock runs on the timecode it last heard while the Tap does not answer (ms). */
-const HOLDOVER_MS = 30_000;
+/** The timecode each patched clock last heard, and when (milliseconds). Why: holdover, sourceOf. */
+const heard = new Map<string, { source: Source; at: number }>();
+/** How long a patched clock runs on the timecode it last heard while the Tap does not answer (milliseconds). */
+const HOLDOVER_MILLISECONDS = 30_000;
 /**
  * Gives the source clock `id` runs on, when its leads are in and the generator runs. While the Tap does not answer
- * (its LTC state gone: one missed poll of ten a second), the clock runs on the timecode it last heard for 30 s, as a
+ * (its LTC state gone: one missed poll of ten a second), the clock runs on the timecode it last heard for 30 seconds, as a
  * slave clock flywheels through a dropout. Why: before, each missed poll put the clock on this computer's zone for
- * 100 ms, hours from UTC: a jump, and the hands went home and slewed again, over and over (user, 2026-12-18: "the
+ * 100 milliseconds, hours from UTC: a jump, and the hands went home and slewed again, over and over (user, 2026-12-18: "the
  * leitch clock reset sometimes gets stuck aligning its hands"). A generator the Tap says is stopped drops at once.
  */
 export function sourceOf(id: string, now = Date.now()): Source | undefined {
-  const l = leadsOf(id);
-  if (!l.src || !l.black || l.dips[3]) { heard.delete(id); return undefined; }
-  const s = sources().find((x) => x.id === l.src);
-  if (s) { heard.set(id, { s, at: now }); return s; }
-  const h = heard.get(id);
-  if (!ltc.state && h && h.s.id === l.src && now - h.at < HOLDOVER_MS) return h.s;
+  const leads = leadsOf(id);
+  if (!leads.src || !leads.black || leads.dips[3]) { heard.delete(id); return undefined; }
+  const source = sources().find((candidate) => candidate.id === leads.src);
+  if (source) { heard.set(id, { source: source, at: now }); return source; }
+  const lastHeard = heard.get(id);
+  if (!ltc.state && lastHeard && lastHeard.source.id === leads.src && now - lastHeard.at < HOLDOVER_MILLISECONDS) return lastHeard.source;
   return undefined;
 }
 /** Gives the glow of clock `id`: its colour (the timecode on its lead) and its strength, 0 … 1 (GLOW). */
 export function glowOf(id: string): { colour: string; level: number } {
-  return { colour: GLOW[sourceOf(id)?.ref ?? 'internal'] ?? GLOW.internal!, level: leadsOf(id).glow / GLOW_STEPS };
+  return { colour: GLOW[sourceOf(id)?.reference ?? 'internal'] ?? GLOW.internal!, level: leadsOf(id).glow / GLOW_STEPS };
 }
 /** Gives the offset of a source from UTC as text: "UTC+05:30". */
-export function offsetName(s: Source): string {
-  const m = Math.round(s.shift / 60), a = Math.abs(m);
-  return `UTC${m < 0 ? '−' : '+'}${String(Math.floor(a / 60)).padStart(2, '0')}:${String(a % 60).padStart(2, '0')}`;
+export function offsetName(source: Source): string {
+  const minutes = Math.round(source.shift / 60), absoluteMinutes = Math.abs(minutes);
+  return `UTC${minutes < 0 ? '−' : '+'}${String(Math.floor(absoluteMinutes / 60)).padStart(2, '0')}:${String(absoluteMinutes % 60).padStart(2, '0')}`;
 }
 /** Gives the lines of the masking tape of clock `id`: the SDP of its timecode, or what it runs on. */
 export function tapeOf(id: string, zone: string): string[] {
-  const s = sourceOf(id), l = leadsOf(id);
-  if (s) return [s.label, `${s.rate} · ${offsetName(s)}`];
+  const source = sourceOf(id), leads = leadsOf(id);
+  if (source) return [source.label, `${source.rate} · ${offsetName(source)}`];
   // on its own: the city of its zone, big, then what it runs on (user, 2026-12-17: "these should be major cities around the world")
-  return [`${l.dips[3] ? 'RUN ON SECONDARY' : 'INTERNAL'} · ${wall(zone).name}${l.shift ? ` ${l.shift > 0 ? '+' : '−'}${Math.abs(l.shift)} MIN` : ''}`];
+  return [`${leads.dips[3] ? 'RUN ON SECONDARY' : 'INTERNAL'} · ${wall(zone).name}${leads.shift ? ` ${leads.shift > 0 ? '+' : '−'}${Math.abs(leads.shift)} MIN` : ''}`];
 }
 /**
  * Gives the city of clock `id`'s zone, for the big tape at the bottom of its case (user, 2026-12-19: "two piece of tape,
@@ -111,51 +111,51 @@ export function cityTape(zone: string): string {
   return cityOf(zone);
 }
 
-/** Draws a strip of masking tape with lines of marker writing on it, centred at (x, y), turned `deg`. */
-export function tape(x: number, y: number, w: number, lines: string[], deg = -2, size = 11): string {
-  const h = size * (lines.length * 1.25 + 0.6);
-  return `<g class="stc-tape" transform="translate(${x} ${y}) rotate(${deg})" pointer-events="none">
-    <path d="M${-w / 2},${-h / 2} l${w * 0.25},1 l${w * 0.25},-1.2 l${w * 0.25},1 l${w * 0.25},-0.8 l1.5,${h * 0.3} l-1.2,${h * 0.4} l1,${h * 0.3} l${-w * 0.25},-0.9 l${-w * 0.25},1.2 l${-w * 0.25},-1 l${-w * 0.25},0.8 l-1.2,${-h * 0.35} l1.4,${-h * 0.3} z" fill="#e8dfc4" opacity="0.94"/>
-    ${lines.map((t, i) => `<text y="${(i - (lines.length - 1) / 2) * size * 1.25}" font-size="${size}">${esc(t)}</text>`).join('')}
+/** Draws a strip of masking tape with lines of marker writing on it, centred at (across, down), turned `degrees`. */
+export function tape(across: number, down: number, width: number, lines: string[], degrees = -2, size = 11): string {
+  const height = size * (lines.length * 1.25 + 0.6);
+  return `<g class="stc-tape" transform="translate(${across} ${down}) rotate(${degrees})" pointer-events="none">
+    <path d="M${-width / 2},${-height / 2} l${width * 0.25},1 l${width * 0.25},-1.2 l${width * 0.25},1 l${width * 0.25},-0.8 l1.5,${height * 0.3} l-1.2,${height * 0.4} l1,${height * 0.3} l${-width * 0.25},-0.9 l${-width * 0.25},1.2 l${-width * 0.25},-1 l${-width * 0.25},0.8 l-1.2,${-height * 0.35} l1.4,${-height * 0.3} z" fill="#e8dfc4" opacity="0.94"/>
+    ${lines.map((line, lineIndex) => `<text y="${(lineIndex - (lines.length - 1) / 2) * size * 1.25}" font-size="${size}">${escapeText(line)}</text>`).join('')}
   </g>`;
 }
-const esc = (t: string) => t.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
+const escapeText = (text: string) => text.replace(/[&<>"]/g, (character) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[character]!);
 
 /**
  * Gives the milliseconds after midnight of the LTC that clock `id` is patched to, or null: no lead, no ground, or the
  * generator stopped. Why: the hands follow it.
  */
-export function ltcDayMs(id: string, now = Date.now()): number | null {
-  const s = sourceOf(id, now);
-  if (!s) return null;
-  return (((now + s.shift * 1000) % 86_400_000) + 86_400_000) % 86_400_000;
+export function ltcDayMilliseconds(id: string, now = Date.now()): number | null {
+  const source = sourceOf(id, now);
+  if (!source) return null;
+  return (((now + source.shift * 1000) % 86_400_000) + 86_400_000) % 86_400_000;
 }
 
 /**
  * LTC IN of every clock (user, 2026-12-17: "reduce the LTC readers to as needed", "if it's a clock it should be able to
  * receive", "cheap WITH the capability to patch to it", "more computer", "all clock modules have it"): a clock runs on
  * this computer's clock, which costs nothing, until it is patched to a running timecode. Patched, it takes that
- * generator's time (its offset from this clock), not a decoded signal: no reader, no CPU. The wall clocks patch the
+ * generator's time (its offset from this clock), not a decoded signal: no reader, no CPU (Central Processing Unit). The wall clocks patch the
  * same leads on their back.
  */
 export function clockWall(id: string, zone: string, now = Date.now()): Wall {
-  const src = sourceOf(id, now);
-  const lt = ltcDayMs(id, now);
-  if (lt === null || !src) return wall(zone, now);
-  return { hours: Math.floor(lt / 3_600_000), minutes: Math.floor(lt / 60_000) % 60, seconds: Math.floor(lt / 1000) % 60, milliseconds: lt % 1000, name: src.rate };
+  const source = sourceOf(id, now);
+  const ltcMilliseconds = ltcDayMilliseconds(id, now);
+  if (ltcMilliseconds === null || !source) return wall(zone, now);
+  return { hours: Math.floor(ltcMilliseconds / 3_600_000), minutes: Math.floor(ltcMilliseconds / 60_000) % 60, seconds: Math.floor(ltcMilliseconds / 1000) % 60, milliseconds: ltcMilliseconds % 1000, name: source.rate };
 }
 /** Patches clock `id` to the next running timecode, then back to COMPUTER. */
 export function patchNext(id: string): void {
-  const l = leadsOf(id), ids = ['', ...sources().map((s) => s.id)];
-  const src = ids[(ids.indexOf(sourceOf(id)?.id ?? '') + 1) % ids.length]!;
-  l.src = src; l.black = !!src; l.dips[3] = false;
-  keep(id, l);
+  const leads = leadsOf(id), ids = ['', ...sources().map((source) => source.id)];
+  const source = ids[(ids.indexOf(sourceOf(id)?.id ?? '') + 1) % ids.length]!;
+  leads.src = source; leads.black = !!source; leads.dips[3] = false;
+  keep(id, leads);
 }
 /** What clock `id` runs on, for its LTC IN key: the timecode's name, or COMPUTER. */
 export const patchName = (id: string): string => sourceOf(id)?.label ?? 'COMPUTER';
 
-/** Gives the manual shift of clock `id` in ms (CW / CCW), for its internal time. */
-export const shiftMs = (id: string) => leadsOf(id).shift * 60_000;
+/** Gives the manual shift of clock `id` in milliseconds (`CW` / `CCW`), for its internal time. */
+export const shiftMilliseconds = (id: string) => leadsOf(id).shift * 60_000;
 /** Tells if clock `id` sweeps its second hand (DIP 5). */
 export const sweeps = (id: string) => leadsOf(id).dips[4]!;
 /** Says whether clock `id` glows warm (DIP 6). */
@@ -168,32 +168,32 @@ export const isTurned = (id: string) => turned.has(id);
  * Does a touch on a clock that has a back: the case turns it, the terminals take or give their leads. Gives true when
  * the touch was for it (the bucket then draws again). Why: index.ts passes each touch here first.
  */
-export function rearTouch(t: Element): boolean {
-  const post = t.closest<SVGElement>('[data-stc-post]');
-  const id = t.closest<HTMLElement>('[data-stc]')?.dataset.stc;
+export function rearTouch(target: Element): boolean {
+  const post = target.closest<SVGElement>('[data-stc-post]');
+  const id = target.closest<HTMLElement>('[data-stc]')?.dataset.stc;
   if (!id) return false;
-  const dip = t.closest<SVGElement>('[data-stc-dip]'), btn = t.closest<SVGElement>('[data-stc-btn]'), trim = t.closest('[data-stc-glow]');
-  if (dip || btn || trim) {
-    const l = leadsOf(id);
-    if (trim) l.glow = (l.glow + 1) % (GLOW_STEPS + 1);
-    else if (dip) l.dips[+dip.dataset.stcDip!] = !l.dips[+dip.dataset.stcDip!];
-    else if (btn!.dataset.stcBtn === 'set') l.setting = !l.setting;
-    else if (l.setting) l.shift += btn!.dataset.stcBtn === 'cw' ? 1 : -1;
-    keep(id, l);
+  const dip = target.closest<SVGElement>('[data-stc-dip]'), button = target.closest<SVGElement>('[data-stc-btn]'), trim = target.closest('[data-stc-glow]');
+  if (dip || button || trim) {
+    const leads = leadsOf(id);
+    if (trim) leads.glow = (leads.glow + 1) % (GLOW_STEPS + 1);
+    else if (dip) leads.dips[+dip.dataset.stcDip!] = !leads.dips[+dip.dataset.stcDip!];
+    else if (button!.dataset.stcBtn === 'set') leads.setting = !leads.setting;
+    else if (leads.setting) leads.shift += button!.dataset.stcBtn === 'cw' ? 1 : -1;
+    keep(id, leads);
     return true;
   }
   if (post) {
-    const l = leadsOf(id);
-    if (post.dataset.stcPost === 'black') l.black = !l.black;
+    const leads = leadsOf(id);
+    if (post.dataset.stcPost === 'black') leads.black = !leads.black;
     else {
-      const all = sources(), i = all.findIndex((s) => s.id === l.src);
+      const all = sources(), sourceIndex = all.findIndex((source) => source.id === leads.src);
       // in: the first generator; again: the next; after the last: out
-      l.src = l.src && i < 0 ? '' : all[i + 1]?.id ?? '';
+      leads.src = leads.src && sourceIndex < 0 ? '' : all[sourceIndex + 1]?.id ?? '';
     }
-    keep(id, l);
+    keep(id, leads);
     return true;
   }
-  if (t.closest('[data-stc-flip]')) {
+  if (target.closest('[data-stc-flip]')) {
     if (turned.has(id)) turned.delete(id); else turned.add(id);
     return true;
   }
@@ -201,23 +201,23 @@ export function rearTouch(t: Element): boolean {
 }
 
 /** A Robertson screw head (square socket; user, 2026-12-19: "these screws should be robertson"). */
-const screw = (x: number, y: number, s = 1) => `<use href="#stcRScrew" transform="translate(${x} ${y}) scale(${s})"/>`;
+const screw = (across: number, down: number, scale = 1) => `<use href="#stcRScrew" transform="translate(${across} ${down}) scale(${scale})"/>`;
 
 /** A banana plug in a terminal, its lead hanging down. Why: a lead in shows in the picture. */
-function plug(x: number, y: number, red: boolean): string {
-  const c = red ? '#d8261f' : '#151617', hi = red ? '#ff5a4f' : '#4a4d50';
+function plug(across: number, down: number, red: boolean): string {
+  const colour = red ? '#d8261f' : '#151617', highlight = red ? '#ff5a4f' : '#4a4d50';
   return `<g class="stc-rear-plug" pointer-events="none">
-    <path d="M${x},${y + 6} C${x},${y + 40} ${x + (red ? -18 : 18)},${y + 60} ${x + (red ? -30 : 30)},${y + 105}" fill="none" stroke="${c}" stroke-width="4.5" stroke-linecap="round"/>
-    <rect x="${x - 5}" y="${y - 5}" width="10" height="15" rx="2.5" fill="${c}" stroke="${hi}" stroke-width="0.8"/>
-    <rect x="${x - 3}" y="${y - 4}" width="2" height="12" rx="1" fill="${hi}" opacity="0.7"/>
+    <path d="M${across},${down + 6} C${across},${down + 40} ${across + (red ? -18 : 18)},${down + 60} ${across + (red ? -30 : 30)},${down + 105}" fill="none" stroke="${colour}" stroke-width="4.5" stroke-linecap="round"/>
+    <rect x="${across - 5}" y="${down - 5}" width="10" height="15" rx="2.5" fill="${colour}" stroke="${highlight}" stroke-width="0.8"/>
+    <rect x="${across - 3}" y="${down - 4}" width="2" height="12" rx="1" fill="${highlight}" opacity="0.7"/>
   </g>`;
 }
 
-/** Gives the SVG of the back of clock `id` (`zone`: the zone it runs in on its own, for its tape). */
+/** Gives the SVG (Scalable Vector Graphics) of the back of clock `id` (`zone`: the zone it runs in on its own, for its tape). */
 export function rearHtml(id: string, zone = ''): string {
-  const l = leadsOf(id), all = sources(), src = all.find((s) => s.id === l.src);
-  const lit = !!src && l.black;
-  const say = l.dips[3] ? 'RUN ON SECONDARY: INTERNAL' : !l.src ? 'NO LTC: RUNS ON INTERNAL' : !src ? 'LEAD IN, GENERATOR STOPPED' : !l.black ? `${src.label}: NO GROUND` : `LTC IN: ${src.label}`;
+  const leads = leadsOf(id), all = sources(), source = all.find((candidate) => candidate.id === leads.src);
+  const lit = !!source && leads.black;
+  const say = leads.dips[3] ? 'RUN ON SECONDARY: INTERNAL' : !leads.src ? 'NO LTC: RUNS ON INTERNAL' : !source ? 'LEAD IN, GENERATOR STOPPED' : !leads.black ? `${source.label}: NO GROUND` : `LTC IN: ${source.label}`;
   // the two terminals: the plate at (590, 144), skewed as in the drawing; their holes at (+34.5, +29) and (+60.5, +29)
   const posts = `<g transform="translate(590 144) skewY(2)">
       <polygon points="0,-2 88,-2 88,2 0,2" fill="#7d725b"/>
@@ -231,13 +231,13 @@ export function rearHtml(id: string, zone = ''): string {
         <title>BLACK: the ground. Touch: in or out</title>
         <rect width="21" height="32" rx="2" fill="url(#stcRBlk)"/><rect x="4" y="4" width="13" height="6" fill="#0d0e0f"/>
         <rect x="3" y="9" width="15" height="5" rx="1" fill="#46494a"/><circle cx="10.5" cy="23" r="3" fill="#0d0e0f" stroke="#525557" stroke-width="0.8"/></g>
-      ${l.src ? plug(34.5, 29, true) : ''}${l.black ? plug(60.5, 29, false) : ''}
+      ${leads.src ? plug(34.5, 29, true) : ''}${leads.black ? plug(60.5, 29, false) : ''}
     </g>
-    ${src ? tape(560, 245, 120, [src.label, `${src.rate} · ${offsetName(src)}`], -4, 9) : ''}`;
+    ${source ? tape(560, 245, 120, [source.label, `${source.rate} · ${offsetName(source)}`], -4, 9) : ''}`;
   // the GLOW trimmer in the top lip, left of the terminals: its slot turns with the step
-  const trim = `<g transform="translate(520 186)" data-stc-glow role="button" tabindex="0" class="stc-rear-trim"><title>GLOW: ${l.glow ? `${l.glow} of ${GLOW_STEPS}` : 'off'}. Touch: the next step</title>
+  const trim = `<g transform="translate(520 186)" data-stc-glow role="button" tabindex="0" class="stc-rear-trim"><title>GLOW: ${leads.glow ? `${leads.glow} of ${GLOW_STEPS}` : 'off'}. Touch: the next step</title>
       <circle r="6" fill="#0a0b0c" stroke="#3c3f42"/><circle r="4.2" fill="url(#stcRHead)"/>
-      <rect x="-3.6" y="-0.7" width="7.2" height="1.4" fill="#1a1b1c" transform="rotate(${-135 + (l.glow / GLOW_STEPS) * 270})"/>
+      <rect x="-3.6" y="-0.7" width="7.2" height="1.4" fill="#1a1b1c" transform="rotate(${-135 + (leads.glow / GLOW_STEPS) * 270})"/>
       <text y="-9" class="stc-rear-say" text-anchor="middle" font-size="5.5">GLOW</text></g>`;
   // the lower panel: the user's second drawing from its y 87 down, moved to sit under the recess (y + 155)
   const lower = `<g transform="translate(0 155)">
@@ -263,12 +263,12 @@ export function rearHtml(id: string, zone = ''): string {
       <g font-size="5.5" text-anchor="middle"><text x="18" y="4">CW</text><text x="48" y="4">CCW</text><text x="77" y="1" font-size="5.2">MANUAL</text><text x="77" y="6.5" font-size="5.2">SET</text></g>
       <path d="M11,9 A8,8 0 0,1 25,9M55,9 A8,8 0 0,0 41,9" fill="none" stroke="#e6e8eb" stroke-width="0.9"/>
       <polygon points="26,10 23,6 22,10"/><polygon points="40,10 43,6 44,10"/>
-      ${(['cw', 'ccw', 'set'] as const).map((b, i) => `<rect x="${[9, 39, 68][i]}" y="13" width="18" height="16" rx="1.5" class="stc-rear-btn${b === 'set' && l.setting ? ' lit' : ''}" data-stc-btn="${b}" role="button" tabindex="0"><title>${b === 'set' ? 'MANUAL SET: lit while setting' : `${b.toUpperCase()}: a minute ${b === 'cw' ? 'on' : 'back'} (while MANUAL SET is lit)`}</title></rect>`).join('')}
-      ${l.shift ? `<text x="48" y="40" font-size="5" text-anchor="middle" fill="#ffd34d">${l.shift > 0 ? '+' : '−'}${Math.abs(l.shift)} MIN</text>` : ''}
+      ${(['cw', 'ccw', 'set'] as const).map((buttonName, buttonIndex) => `<rect x="${[9, 39, 68][buttonIndex]}" y="13" width="18" height="16" rx="1.5" class="stc-rear-btn${buttonName === 'set' && leads.setting ? ' lit' : ''}" data-stc-btn="${buttonName}" role="button" tabindex="0"><title>${buttonName === 'set' ? 'MANUAL SET: lit while setting' : `${buttonName.toUpperCase()}: a minute ${buttonName === 'cw' ? 'on' : 'back'} (while MANUAL SET is lit)`}</title></rect>`).join('')}
+      ${leads.shift ? `<text x="48" y="40" font-size="5" text-anchor="middle" fill="#ffd34d">${leads.shift > 0 ? '+' : '−'}${Math.abs(leads.shift)} MIN</text>` : ''}
       <g transform="translate(96 36)" font-size="4.6">
         <g text-anchor="end"><text x="-4" y="5">PRIMARY REF - TIME CODE</text><text x="-4" y="10.2">TIME CODE FORMAT - SMPTE</text><text x="-4" y="15.4">SECONDARY REF - INTERNAL</text><text x="-4" y="20.6">NORMAL</text><text x="-4" y="25.8">NORMAL</text><text x="-4" y="31">STEP SECONDS</text></g>
         <rect width="13" height="33" rx="0.5" fill="#b81d18" stroke="#5e0d0a" stroke-width="0.6"/>
-        <g transform="translate(2 2)">${l.dips.map((r, i) => `<g data-stc-dip="${i}" class="stc-rear-dip" role="button" tabindex="0"><title>DIP ${i + 1}: touch to switch</title><rect x="-1" y="${i * 5 - 0.9}" width="11" height="5" fill="transparent"/><rect y="${i * 5}" width="9" height="3.2" fill="#470a08"/><rect x="${r ? 5 : 0.5}" y="${i * 5 + 0.4}" width="3.5" height="2.4" fill="#f0f1f2"/></g>`).join('')}</g>
+        <g transform="translate(2 2)">${leads.dips.map((isOn, dipIndex) => `<g data-stc-dip="${dipIndex}" class="stc-rear-dip" role="button" tabindex="0"><title>DIP ${dipIndex + 1}: touch to switch</title><rect x="-1" y="${dipIndex * 5 - 0.9}" width="11" height="5" fill="transparent"/><rect y="${dipIndex * 5}" width="9" height="3.2" fill="#470a08"/><rect x="${isOn ? 5 : 0.5}" y="${dipIndex * 5 + 0.4}" width="3.5" height="2.4" fill="#f0f1f2"/></g>`).join('')}</g>
         <g><text x="17" y="5">EBU</text><text x="17" y="10.2">LINE</text><text x="17" y="15.4">USE OFFSET</text><text x="17" y="20.6">RUN ON SECONDARY</text><text x="17" y="25.8">SWEEP SECONDS</text><text x="17" y="31">WARM GLOW</text></g>
       </g>
       <g transform="translate(0 74)" text-anchor="middle"><text x="24" y="10" font-size="11.5" fill="#fff" letter-spacing="1.2">LEITCH</text><text x="24" y="15.6" font-size="4" fill="#fff" textLength="48" lengthAdjust="spacingAndGlyphs">CLOCKS AND TECHNOLOGIES</text>
@@ -277,7 +277,7 @@ export function rearHtml(id: string, zone = ''): string {
         <text x="166" y="21" font-size="5.2" fill="#d4d7d9">ADC 5100 SERIES</text></g>
     </g>
   </g>`;
-  const uid = id.replace(/\W/g, '');
+  const idSuffix = id.replace(/\W/g, '');
   // each clock has its own ids: a clock on a hidden tab must not take the gradients of the others with it
   return (`<svg class="stc-rear" viewBox="60 0 700 625" role="img" aria-label="the back of the clock: the LTC terminals" data-stc-flip="${id}">
     <title>The back: touch the case to turn the clock around</title>
@@ -311,5 +311,5 @@ export function rearHtml(id: string, zone = ''): string {
       <text x="570" y="301" class="stc-rear-say" dominant-baseline="central">${say}</text>
       ${posts}
     </g>
-  </svg>`).replace(/\bstcR([A-Z]\w*)/g, `stcR$1${uid}`);
+  </svg>`).replace(/\bstcR([A-Z]\w*)/g, `stcR$1${idSuffix}`);
 }

@@ -1,6 +1,6 @@
 /*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
 /**
- * M752C-T, the one-hour up/down timer: a made-up Leitch, the APK-4483 (user, 2026-12-17: "a made up leitch... the
+ * M752C-T, the one-hour up/down timer: a made-up Leitch (LEITCH (Leitch Technology)), the APK-4483 (user, 2026-12-17: "a made up leitch... the
  * APK-4483, this is a count DOWN timer or count up but only an hour"). 3 wide. The Leitch analog face of the user's
  * drawing (the room-lit and the backlit dial, the red LED at six, the FAT hands: "FAT!"), with one turn of the dial an
  * hour: black 0 … 55 count up, red 60 … 5 the minutes left counting down. A fat black minute hand goes round once an
@@ -18,34 +18,34 @@
 
 const HOUR = 3600;
 const KEY = 'wbs-m752c-t';
-const C = 300;
-const pt = (deg: number, r: number) => [C + r * Math.sin((deg * Math.PI) / 180), C - r * Math.cos((deg * Math.PI) / 180)] as const;
+const CENTRE = 300;
+const pointAt = (degrees: number, radius: number) => [CENTRE + radius * Math.sin((degrees * Math.PI) / 180), CENTRE - radius * Math.cos((degrees * Math.PI) / 180)] as const;
 
-interface T { dir: 'up' | 'down'; set: number; from: number; acc: number; base: number; run: boolean; light: boolean }
-/** The timer: `acc` seconds counted before `base` (ms) when it last started, from `from` (UP) or `set` (DOWN). */
-const t: T = (() => {
-  const d: T = { dir: 'down', set: HOUR, from: 0, acc: 0, base: 0, run: false, light: true };
-  try { return { ...d, ...JSON.parse(localStorage.getItem(KEY) || '{}') }; } catch { return d; }
+interface TimerState { dir: 'up' | 'down'; set: number; from: number; acc: number; base: number; run: boolean; light: boolean }
+/** The timer: `acc` seconds counted before `base` (milliseconds) when it last started, from `from` (UP) or `set` (DOWN). */
+const timer: TimerState = (() => {
+  const defaults: TimerState = { dir: 'down', set: HOUR, from: 0, acc: 0, base: 0, run: false, light: true };
+  try { return { ...defaults, ...JSON.parse(localStorage.getItem(KEY) || '{}') }; } catch { return defaults; }
 })();
-const save = () => { try { localStorage.setItem(KEY, JSON.stringify(t)); } catch { /* private mode */ } };
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(timer)); } catch { /* private mode */ } };
 
 /** How far it may count (s), and how far it has (s), at `now`. */
-const limit = () => (t.dir === 'up' ? HOUR - t.from : t.set);
-const counted = (now: number) => Math.min(limit(), t.acc + (t.run ? (now - t.base) / 1000 : 0));
+const limit = () => (timer.dir === 'up' ? HOUR - timer.from : timer.set);
+const counted = (now: number) => Math.min(limit(), timer.acc + (timer.run ? (now - timer.base) / 1000 : 0));
 /** What the dial shows at `now`: seconds from 0 (UP: up from its start; DOWN: the time left). */
-const shows = (now: number) => (t.dir === 'up' ? t.from + counted(now) : t.set - counted(now));
+const shows = (now: number) => (timer.dir === 'up' ? timer.from + counted(now) : timer.set - counted(now));
 
-/** Gives the HTML of the M752C-T module. */
+/** Gives the HTML (HyperText Markup Language) of the M752C-T module. */
 export function apk4483Html(): string {
-  const ticks = Array.from({ length: 60 }, (_, i) => {
-    if (i === 30) return ''; // six: the LED
-    const big = i % 5 === 0;
-    return `<rect x="${big ? 296 : 298}" y="${big ? 88 : 90}" width="${big ? 8 : 4}" height="${big ? 10 : 8}" transform="rotate(${i * 6} ${C} ${C})"/>`;
+  const ticks = Array.from({ length: 60 }, (_, tickIndex) => {
+    if (tickIndex === 30) return ''; // six: the LED
+    const big = tickIndex % 5 === 0;
+    return `<rect x="${big ? 296 : 298}" y="${big ? 88 : 90}" width="${big ? 8 : 4}" height="${big ? 10 : 8}" transform="rotate(${tickIndex * 6} ${CENTRE} ${CENTRE})"/>`;
   }).join('');
-  const up = Array.from({ length: 12 }, (_, i) => { const [x, y] = pt(i * 30, 170); return i === 6 ? '' : `<text x="${x.toFixed(1)}" y="${y.toFixed(1)}">${i * 5}</text>`; }).join('');
-  const down = Array.from({ length: 12 }, (_, i) => { const [x, y] = pt(i * 30, 122); return `<text x="${x.toFixed(1)}" y="${y.toFixed(1)}">${i ? 60 - i * 5 : 60}</text>`; }).join('');
+  const up = Array.from({ length: 12 }, (_, markIndex) => { const [across, down] = pointAt(markIndex * 30, 170); return markIndex === 6 ? '' : `<text x="${across.toFixed(1)}" y="${down.toFixed(1)}">${markIndex * 5}</text>`; }).join('');
+  const down = Array.from({ length: 12 }, (_, markIndex) => { const [across, down] = pointAt(markIndex * 30, 122); return `<text x="${across.toFixed(1)}" y="${down.toFixed(1)}">${markIndex ? 60 - markIndex * 5 : 60}</text>`; }).join('');
   const hands = (fill: [string, string]) => `<use href="#stcTMin" fill="${fill[0]}" data-apk-hand="min"/><use href="#stcTSec" fill="${fill[1]}" data-apk-hand="sec"/>`;
-  const key = (k: string, label: string, tip: string) => `<button type="button" class="wbs-key" data-apk-key="${k}" title="${tip}">${label}</button>`;
+  const key = (keyName: string, label: string, tip: string) => `<button type="button" class="wbs-key" data-apk-key="${keyName}" title="${tip}">${label}</button>`;
   return `<section class="wbs-mod stc-mod stc-apk" data-rack-units="3" style="--rack-units:3" data-stc="m752c-t" aria-label="M752C-T one-hour up/down timer" title="M752C-T: the one-hour up/down timer. Stopped, touch the dial to set the minutes">
     <div class="wbs-mod-top"><span>WBS</span><i class="wbs-screw"></i><span data-homage="APK-4483">M752C-T</span></div>
     <div class="stc-face"><svg viewBox="44 44 512 512" role="img" aria-label="One-hour timer dial" data-apk-dial>
@@ -57,28 +57,28 @@ export function apk4483Html(): string {
         <radialGradient id="stcTLed"><stop offset="0%" stop-color="#ff4d5a" stop-opacity="0.95"/><stop offset="35%" stop-color="#ff1a2c" stop-opacity="0.55"/><stop offset="100%" stop-color="#ff0018" stop-opacity="0"/></radialGradient>
         <filter id="stcTSoft" x="-35%" y="-35%" width="170%" height="170%"><feGaussianBlur stdDeviation="5.5"/></filter>
         <filter id="stcTCrisp" x="-35%" y="-35%" width="170%" height="170%"><feGaussianBlur stdDeviation="2.5"/></filter>
-        <clipPath id="stcTClip"><circle cx="${C}" cy="${C}" r="228"/></clipPath>
+        <clipPath id="stcTClip"><circle cx="${CENTRE}" cy="${CENTRE}" r="228"/></clipPath>
         <polygon id="stcTMin" points="290,352 310,352 304,104 296,104"/>
         <polygon id="stcTSec" points="293.5,376 306.5,376 303,102 297,102"/>
       </defs>
       <rect x="44" y="44" width="512" height="512" rx="4" fill="url(#stcTCase)" stroke="#2c2f34" stroke-width="2"/>
-      <circle cx="${C}" cy="${C}" r="233" fill="#0a0b0d"/>
-      <circle cx="${C}" cy="${C}" r="228" class="stc-apk-dial"/>
-      <circle cx="${C}" cy="${C}" r="228" fill="url(#stcTCore)" class="stc-apk-core"/>
+      <circle cx="${CENTRE}" cy="${CENTRE}" r="233" fill="#0a0b0d"/>
+      <circle cx="${CENTRE}" cy="${CENTRE}" r="228" class="stc-apk-dial"/>
+      <circle cx="${CENTRE}" cy="${CENTRE}" r="228" fill="url(#stcTCore)" class="stc-apk-core"/>
       <g class="stc-apk-ticks">${ticks}</g>
       <g class="stc-apk-up">${up}</g>
       <g class="stc-apk-down">${down}</g>
-      <text x="${C}" y="236" class="stc-apk-brand">LEITCH</text><text x="${C}" y="251" class="stc-apk-model" style="font-size:7px">CLOCKS AND TECHNOLOGIES</text>
-      <text x="${C}" y="266" class="stc-apk-model">APK-4483</text><text x="${C}" y="356" class="stc-apk-model">UP / DOWN · 1 HOUR</text>
-      <text x="${C}" y="519" class="stc-apk-made">MADE IN USA</text>
+      <text x="${CENTRE}" y="236" class="stc-apk-brand">LEITCH</text><text x="${CENTRE}" y="251" class="stc-apk-model" style="font-size:7px">CLOCKS AND TECHNOLOGIES</text>
+      <text x="${CENTRE}" y="266" class="stc-apk-model">APK-4483</text><text x="${CENTRE}" y="356" class="stc-apk-model">UP / DOWN · 1 HOUR</text>
+      <text x="${CENTRE}" y="519" class="stc-apk-made">MADE IN USA</text>
       <circle cx="249" cy="306" r="2.8" fill="#52565a"/><circle cx="352" cy="296" r="2.8" fill="#52565a"/>
-      <g class="stc-apk-led"><circle cx="${C}" cy="507" r="18" fill="url(#stcTLed)"/><circle cx="${C}" cy="507" r="4.2" fill="#ff2a3c"/><circle cx="${C}" cy="507" r="2" fill="#ffe5e8"/></g>
+      <g class="stc-apk-led"><circle cx="${CENTRE}" cy="507" r="18" fill="url(#stcTLed)"/><circle cx="${CENTRE}" cy="507" r="4.2" fill="#ff2a3c"/><circle cx="${CENTRE}" cy="507" r="2" fill="#ffe5e8"/></g>
       <g clip-path="url(#stcTClip)" class="stc-apk-shadow">
         <g transform="translate(8 10)" filter="url(#stcTSoft)" opacity="0.30">${hands(['#000', '#000'])}</g>
         <g transform="translate(4 5)" filter="url(#stcTCrisp)" opacity="0.36">${hands(['#000', '#000'])}</g>
       </g>
       ${hands(['#1c1e20', '#c8232c'])}
-      <circle cx="${C}" cy="${C}" r="10" fill="#1e2022"/><circle cx="${C}" cy="${C}" r="3.5" fill="#9ca3af"/>
+      <circle cx="${CENTRE}" cy="${CENTRE}" r="10" fill="#1e2022"/><circle cx="${CENTRE}" cy="${CENTRE}" r="3.5" fill="#9ca3af"/>
     </svg></div>
     <div class="wbs-keys stc-apk-keys">${key('up', 'UP', 'Count up from where the dial is set, to the hour')}${key('down', 'DOWN', 'Count down from the set time to 0')}${key('run', 'START', 'Start / stop')}${key('reset', 'RESET', 'UP: back to 0. DOWN: back to the set time')}${key('light', 'LIGHT', 'The backlight')}</div>
     <div class="wbs-mod-does">One-Hour Up/Down Timer</div>
@@ -86,40 +86,40 @@ export function apk4483Html(): string {
 }
 
 /** A touch on the timer's keys or dial. Gives true when it was the timer's. Why: index.ts passes every touch here first. */
-export function apk4483Touch(target: Element, e?: Event): boolean {
-  const k = target.closest<HTMLElement>('[data-apk-key]');
+export function apk4483Touch(target: Element, touchEvent?: Event): boolean {
+  const keyElement = target.closest<HTMLElement>('[data-apk-key]');
   const now = Date.now();
-  if (k) {
-    const v = shows(now);
-    switch (k.dataset.apkKey) {
+  if (keyElement) {
+    const dialSeconds = shows(now);
+    switch (keyElement.dataset.apkKey) {
       case 'up': case 'down': {
-        const dir = k.dataset.apkKey as T['dir'];
-        if (dir === t.dir) break;
+        const direction = keyElement.dataset.apkKey as TimerState['dir'];
+        if (direction === timer.dir) break;
         // carry what the dial shows over, so the turn keeps its place
-        t.dir = dir; t.acc = 0; t.base = now;
-        if (dir === 'up') t.from = Math.max(0, Math.min(HOUR, v) === HOUR ? 0 : v);
-        else t.set = Math.max(60, Math.round(v) || HOUR);
+        timer.dir = direction; timer.acc = 0; timer.base = now;
+        if (direction === 'up') timer.from = Math.max(0, Math.min(HOUR, dialSeconds) === HOUR ? 0 : dialSeconds);
+        else timer.set = Math.max(60, Math.round(dialSeconds) || HOUR);
         break;
       }
       case 'run':
-        if (t.run) { t.acc = counted(now); t.run = false; }
-        else { if (counted(now) >= limit()) t.acc = 0; t.base = now; t.run = true; }
+        if (timer.run) { timer.acc = counted(now); timer.run = false; }
+        else { if (counted(now) >= limit()) timer.acc = 0; timer.base = now; timer.run = true; }
         break;
-      case 'reset': t.acc = 0; t.base = now; if (t.dir === 'up') t.from = 0; break;
-      case 'light': t.light = !t.light; break;
+      case 'reset': timer.acc = 0; timer.base = now; if (timer.dir === 'up') timer.from = 0; break;
+      case 'light': timer.light = !timer.light; break;
     }
     save();
     return true;
   }
   const dial = target.closest<SVGSVGElement>('svg[data-apk-dial]');
   if (!dial) return false;
-  if (t.run || !(e instanceof MouseEvent)) return true;
+  if (timer.run || !(touchEvent instanceof MouseEvent)) return true;
   // the minute under the touch (from the centre of the drawn dial)
-  const r = dial.getBoundingClientRect();
-  const x = e.clientX - (r.left + r.width / 2), y = e.clientY - (r.top + r.height / 2);
-  const min = Math.round((((Math.atan2(x, -y) * 180) / Math.PI + 360) % 360) / 6) % 60;
-  if (t.dir === 'down') t.set = (min || 60) * 60; else t.from = min * 60;
-  t.acc = 0; t.base = now;
+  const bounds = dial.getBoundingClientRect();
+  const across = touchEvent.clientX - (bounds.left + bounds.width / 2), down = touchEvent.clientY - (bounds.top + bounds.height / 2);
+  const minute = Math.round((((Math.atan2(across, -down) * 180) / Math.PI + 360) % 360) / 6) % 60;
+  if (timer.dir === 'down') timer.set = (minute || 60) * 60; else timer.from = minute * 60;
+  timer.acc = 0; timer.base = now;
   save();
   return true;
 }
@@ -128,26 +128,26 @@ export function apk4483Touch(target: Element, e?: Event): boolean {
 const shown = new WeakMap<Element, string>();
 /** Draws the hands, the LED and the keys of the timer in `root`. Why: index.ts calls it each frame. */
 export function paintApk4483(root: Element, now = Date.now()): void {
-  root.querySelectorAll<HTMLElement>('.stc-apk').forEach((mod) => {
-    const v = Math.floor(shows(now) + (t.dir === 'down' ? 0.999 : 0)); // DOWN shows 0 only when it is there
+  root.querySelectorAll<HTMLElement>('.stc-apk').forEach((module) => {
+    const dialSeconds = Math.floor(shows(now) + (timer.dir === 'down' ? 0.999 : 0)); // DOWN shows 0 only when it is there
     const done = counted(now) >= limit();
-    if (done && t.run) { t.acc = limit(); t.run = false; save(); }
+    if (done && timer.run) { timer.acc = limit(); timer.run = false; save(); }
     const blink = done && Math.floor(now / 400) % 2 === 0;
-    const key = `${v}|${t.dir}|${t.run}|${t.light}|${done}|${blink}`;
-    if (shown.get(mod) === key) return;
-    shown.set(mod, key);
-    const min = (v / HOUR) * 360, sec = (v % 60) * 6;
-    mod.querySelectorAll<SVGUseElement>('[data-apk-hand="min"]').forEach((h) => h.setAttribute('transform', `rotate(${min.toFixed(2)} ${C} ${C})`));
-    mod.querySelectorAll<SVGUseElement>('[data-apk-hand="sec"]').forEach((h) => h.setAttribute('transform', `rotate(${sec} ${C} ${C})`));
-    mod.classList.toggle('stc-apk-lit', t.light);
-    mod.classList.toggle('stc-apk-on', t.run || blink);
-    mod.dataset.apkDir = t.dir;
-    mod.querySelectorAll<HTMLElement>('[data-apk-key]').forEach((b) => {
-      const on = b.dataset.apkKey === t.dir || (b.dataset.apkKey === 'run' && t.run) || (b.dataset.apkKey === 'light' && t.light);
-      b.classList.toggle('active', on);
-      b.setAttribute('aria-pressed', String(on));
+    const key = `${dialSeconds}|${timer.dir}|${timer.run}|${timer.light}|${done}|${blink}`;
+    if (shown.get(module) === key) return;
+    shown.set(module, key);
+    const minuteAngle = (dialSeconds / HOUR) * 360, secondAngle = (dialSeconds % 60) * 6;
+    module.querySelectorAll<SVGUseElement>('[data-apk-hand="min"]').forEach((hand) => hand.setAttribute('transform', `rotate(${minuteAngle.toFixed(2)} ${CENTRE} ${CENTRE})`));
+    module.querySelectorAll<SVGUseElement>('[data-apk-hand="sec"]').forEach((hand) => hand.setAttribute('transform', `rotate(${secondAngle} ${CENTRE} ${CENTRE})`));
+    module.classList.toggle('stc-apk-lit', timer.light);
+    module.classList.toggle('stc-apk-on', timer.run || blink);
+    module.dataset.apkDir = timer.dir;
+    module.querySelectorAll<HTMLElement>('[data-apk-key]').forEach((keyButton) => {
+      const on = keyButton.dataset.apkKey === timer.dir || (keyButton.dataset.apkKey === 'run' && timer.run) || (keyButton.dataset.apkKey === 'light' && timer.light);
+      keyButton.classList.toggle('active', on);
+      keyButton.setAttribute('aria-pressed', String(on));
     });
-    mod.querySelector('[data-apk-key="run"]')!.textContent = t.run ? 'STOP' : 'START';
-    mod.querySelector('[data-apk-dial]')!.setAttribute('aria-label', `One-hour timer, ${t.dir === 'up' ? 'counting up' : 'counting down'}: ${Math.floor(v / 60)} minutes ${v % 60} seconds${t.run ? '' : ', stopped'}`);
+    module.querySelector('[data-apk-key="run"]')!.textContent = timer.run ? 'STOP' : 'START';
+    module.querySelector('[data-apk-dial]')!.setAttribute('aria-label', `One-hour timer, ${timer.dir === 'up' ? 'counting up' : 'counting down'}: ${Math.floor(dialSeconds / 60)} minutes ${dialSeconds % 60} seconds${timer.run ? '' : ', stopped'}`);
   });
 }

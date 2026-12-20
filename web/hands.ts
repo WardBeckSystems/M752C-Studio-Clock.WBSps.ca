@@ -269,7 +269,7 @@ export function paintHands(root: Element, zoneOfFace: (id: string) => string, wa
       const all = (svg.closest('[data-stc-hand-scope]') ?? svg).querySelectorAll<SVGGElement>(`[data-stc-hand="${hand}"]`), firstHand = all[0];
       if (!firstHand) return;
       const arm = fault && stuck ? faultArm(id, fault, hand, now, degrees, stuck.hands[HAND_FIELD[hand]], +(firstHand.dataset.len ?? 0), +(firstHand.dataset.tail ?? 0), +(firstHand.dataset.rim ?? 0)) : null;
-      const transform = arm ? `translate(${arm.x.toFixed(2)} ${arm.y.toFixed(2)}) rotate(${arm.r.toFixed(2)})` : `rotate(${degrees.toFixed(2)})`;
+      const transform = arm ? `translate(${arm.across.toFixed(2)} ${arm.down.toFixed(2)}) rotate(${arm.turn.toFixed(2)})` : `rotate(${degrees.toFixed(2)})`;
       all.forEach((handCopy) => handCopy.setAttribute('transform', transform));
     };
     turn('h', at.hour);
