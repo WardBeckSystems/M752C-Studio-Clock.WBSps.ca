@@ -1,7 +1,7 @@
 /*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
 /**
- * The two logos printed on the dials: Ward-Beck Systems and McCurdy Radio (user, 2026-12-19: "the WBS logos and the
- * Mccurdy Radio logos should be on the clocks"). The drawings are the footer's (the XTM's index.html #btnWardBeckCa and
+ * The two logos printed on the dials: Ward-Beck Systems and McCurdy Radio (user, 2026-12-19: "the `WBS` logos and the
+ * Mccurdy Radio logos should be on the clocks"). The drawings are the footer's (the XTM (Ward-Beck XTM console)'s index.html #btnWardBeckCa and
  * #btnMcCurdyCa), so the clocks wear the same marks.
  *
  * Used by: hands.ts (dialSvg puts them under the centre, where the brand word was).

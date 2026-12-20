@@ -2,8 +2,8 @@
 /**
  * M752C-S, the clock system driver (user, 2026-12-17: "I would like another", their drawing and photo of the Leitch
  * CSD-5300 Clock System Driver front panel): an open module 4 wide, the 1 RU blue panel lying in it. Live:
- *   HH MM SS            the LED clock's time (its zone, zone.ts)
- *   EXTERNAL REFERENCE  lit while a clock of the bucket is patched to timecode (its LTC IN)
+ *   `HH MM SS`          the LED clock's time (its zone, zone.ts)
+ *   EXTERNAL REFERENCE  lit while a clock of the bucket is patched to timecode (its `LTC IN`: LTC (Linear Timecode) in)
  *   IMPULSE CLOCK CORRECTION MODE   lit while a clock's hands catch up (hands.ts: homing, slewing, winding)
  *
  * Why a separate file: one face, one file. index.ts puts it in bucket 2 after the desk-top clock.
@@ -14,14 +14,14 @@ import { digit, SEGS, LED_ID } from './led';
 import { wall, zoneOf } from './zone';
 
 /** The x of the six digits in the display (the user's drawing: pairs at 0/18, 46/64, 90/106 from the display's x 422). */
-const DIG_X = [0, 18, 46, 64, 90, 106].map((x) => 422 + x);
+const DIGIT_HORIZONTAL = [0, 18, 46, 64, 90, 106].map((offset) => 422 + offset);
 
-const screw = (x: number, y: number, a: number) =>
-  `<g transform="translate(${x} ${y}) rotate(${a})"><circle r="8" fill="url(#stcSdScrew)" stroke="#2a2d32" stroke-width="1"/><rect x="-2.8" y="-2.8" width="5.6" height="5.6" fill="#2e3136" transform="rotate(14)"/></g>`;
+const screw = (horizontal: number, vertical: number, angle: number) =>
+  `<g transform="translate(${horizontal} ${vertical}) rotate(${angle})"><circle r="8" fill="url(#stcSdScrew)" stroke="#2a2d32" stroke-width="1"/><rect x="-2.8" y="-2.8" width="5.6" height="5.6" fill="#2e3136" transform="rotate(14)"/></g>`;
 
-/** Gives the HTML of the M752C-S module. */
+/** Gives the HTML (HyperText Markup Language) of the M752C-S module. */
 export function driverHtml(): string {
-  const digits = DIG_X.map((x, n) => `<g transform="translate(${x} 78) skewX(-6)">${digit(0, n)}</g>`).join('');
+  const digits = DIGIT_HORIZONTAL.map((horizontal, digitIndex) => `<g transform="translate(${horizontal} 78) skewX(-6)">${digit(0, digitIndex)}</g>`).join('');
   return `<section class="wbs-mod stc-mod stc-driver" data-rack-units="4" style="--rack-units:4" data-stc="m752c-s" aria-label="M752C-S clock system driver" title="M752C-S: the clock system driver; EXTERNAL REFERENCE lights while a clock is patched to timecode, CORRECTION MODE while a clock's hands catch up">
     <div class="wbs-mod-top"><span>WBS</span><i class="wbs-screw"></i><span data-homage="CSD-5300">M752C-S</span></div>
     <div class="stc-well stc-driver-well"><svg viewBox="0 0 960 156" role="img" aria-label="Clock system driver front panel">
@@ -58,19 +58,19 @@ export function driverHtml(): string {
 const shown = new WeakMap<Element, string>();
 /** Draws the digits and the two lamps of every panel in `root`. Why: index.ts calls it each frame. */
 export function paintDriver(root: Element, now = Date.now()): void {
-  root.querySelectorAll<HTMLElement>('.stc-driver').forEach((mod) => {
-    const w = clockWall(mod.dataset.stc ?? 'm752c-s', zoneOf(LED_ID), now);
-    const d = [w.h, w.m, w.s].map((v) => String(v).padStart(2, '0')).join('');
-    const ref = !!root.querySelector('.stc-patch.on');
-    const fix = [...root.querySelectorAll('[data-stc-status]')].some((s) => s.textContent?.endsWith('...'));
-    const key = `${d}|${ref}|${fix}`;
-    if (shown.get(mod) === key) return;
-    shown.set(mod, key);
-    mod.querySelectorAll<SVGGElement>('[data-stc-dig]').forEach((g) => {
-      const on = SEGS[+d[+g.dataset.stcDig!]!]!;
-      g.querySelectorAll<SVGRectElement>('rect').forEach((r) => r.setAttribute('class', on.includes(r.dataset.seg!) ? 'stc-on' : ''));
+  root.querySelectorAll<HTMLElement>('.stc-driver').forEach((module) => {
+    const wall = clockWall(module.dataset.stc ?? 'm752c-s', zoneOf(LED_ID), now);
+    const digits = [wall.h, wall.m, wall.s].map((part) => String(part).padStart(2, '0')).join('');
+    const reference = !!root.querySelector('.stc-patch.on');
+    const fix = [...root.querySelectorAll('[data-stc-status]')].some((status) => status.textContent?.endsWith('...'));
+    const key = `${digits}|${reference}|${fix}`;
+    if (shown.get(module) === key) return;
+    shown.set(module, key);
+    module.querySelectorAll<SVGGElement>('[data-stc-dig]').forEach((digitGroup) => {
+      const on = SEGS[+digits[+digitGroup.dataset.stcDig!]!]!;
+      digitGroup.querySelectorAll<SVGRectElement>('rect').forEach((segment) => segment.setAttribute('class', on.includes(segment.dataset.seg!) ? 'stc-on' : ''));
     });
-    mod.querySelector('[data-stc-sd="ref"]')?.classList.toggle('lit', ref);
-    mod.querySelector('[data-stc-sd="fix"]')?.classList.toggle('lit', fix);
+    module.querySelector('[data-stc-sd="ref"]')?.classList.toggle('lit', reference);
+    module.querySelector('[data-stc-sd="fix"]')?.classList.toggle('lit', fix);
   });
 }

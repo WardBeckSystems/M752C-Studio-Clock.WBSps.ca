@@ -5,7 +5,7 @@
  * user, 2026-12-17: "SMOOTH HANDS", then "these pointy ones MOVE on the second"). The zone above the centre, the
  * brand below it; a touch on the zone steps the zone.
  *
- * Why a separate file: one face, one file. index.ts puts it in the LEITCH CLOCKS bucket.
+ * Why a separate file: one face, one file. index.ts puts it in the `LEITCH CLOCKS` bucket.
  */
 
 import { dialHtml, handsHtml, type Dial } from './hands';
@@ -15,7 +15,7 @@ export const ANALOG_ID = 'm752c-a';
 /** The sizes of the big dial. */
 const BIG: Dial = { face: 93, tick: 90, n12: 70, f12: 20, n24: 49, f24: 11, hour: 46, min: 74, sec: 80, w: 1.9 };
 
-/** Gives the HTML of the M752C-A module. */
+/** Gives the HTML (HyperText Markup Language) of the M752C-A module. */
 export function analogHtml(): string {
   return `<section class="wbs-mod stc-mod stc-analog" data-rack-units="3" style="--rack-units:3" data-stc="${ANALOG_ID}" aria-label="M752C-A analog studio clock" title="M752C-A: the analog studio clock, smooth hands, the time of day in its zone (touch the zone to change it)">
     <div class="wbs-mod-top"><span>WBS</span><i class="wbs-screw"></i><span data-homage="DAC-5000">M752C-A</span></div>

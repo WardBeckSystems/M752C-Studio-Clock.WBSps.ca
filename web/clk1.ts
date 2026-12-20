@@ -18,21 +18,21 @@
  *
  * Kept in this browser (localStorage): how far the clocks are from the time of day, and the switches.
  *
- * Why a separate file: one face, one file. index.ts puts it in the LEITCH CLOCKS buckets after the parliamentary clock.
+ * Why a separate file: one face, one file. index.ts puts it in the `LEITCH CLOCKS` buckets after the parliamentary clock.
  */
 
 import { MCCURDY_LOGO } from './logos';
 
 const STORAGE_KEY = 'wbs-m752c-k';
-/** The centre of the dial in the SVG (viewBox 0 0 600 740). */
+/** The centre of the dial in the SVG (Scalable Vector Graphics) (viewBox 0 0 600 740). */
 const CENTRE = 300;
 
-/** The state of the master clock. `shown` is the time the clocks show (seconds of the day) at `stamp` (ms). */
+/** The state of the master clock. `shown` is the time the clocks show (seconds of the day) at `stamp` (milliseconds). */
 interface MasterState { shown: number; stamp: number; hold: boolean; fiveTimes: boolean; off: boolean }
 /** Whether 2X is held down now (a push key: never kept). */
 let twiceHeld = false;
 
-/** Seconds of the day of the local time at `now` (ms). */
+/** Seconds of the day of the local time at `now` (milliseconds). */
 const timeOfDay = (now: number) => { const date = new Date(now); return date.getHours() * 3600 + date.getMinutes() * 60 + date.getSeconds() + date.getMilliseconds() / 1000; };
 
 const state: MasterState = (() => {
@@ -59,12 +59,12 @@ function advance(now: number): void {
 }
 
 /**
- * How far the clocks the master drives are from the time of day, in ms (− behind, + ahead), at `now`. The Leitch
+ * How far the clocks the master drives are from the time of day, in milliseconds (− behind, + ahead), at `now`. The Leitch
  * analog clocks (hands.ts paintHands: the studio, desk and wall clocks) are its slaves, as the Leitch precision impulse
  * clocks were on an impulse master (user, 2026-12-19: "this needs to be on the thing with Leitch", with the Leitch
  * impulse clock's advertisement): HOLD, 2X and 5X move them all.
  */
-export function masterOffsetMs(now = Date.now()): number {
+export function masterOffsetMilliseconds(now = Date.now()): number {
   advance(now);
   let offset = state.shown - timeOfDay(now);
   // the nearest way round the day (a master an hour behind at midnight is not 23 hours ahead)
@@ -75,12 +75,12 @@ export function masterOffsetMs(now = Date.now()): number {
 
 /** The line under the master: how its slaves (the Leitch analog clocks) stand against the time of day. */
 function slaveWords(): string {
-  const seconds = Math.round(masterOffsetMs() / 1000);
+  const seconds = Math.round(masterOffsetMilliseconds() / 1000);
   const amount = Math.abs(seconds), words = amount >= 3600 ? `${Math.floor(amount / 3600)} h ${Math.floor((amount % 3600) / 60)} min` : amount >= 60 ? `${Math.floor(amount / 60)} min ${amount % 60} s` : `${amount} s`;
   return `DRIVES THE LEITCH CLOCKS · ${seconds === 0 ? 'ON TIME' : `${words} ${seconds < 0 ? 'BEHIND' : 'AHEAD'}`}`;
 }
 
-/** Gives the HTML of the M752C-K module. */
+/** Gives the HTML (HyperText Markup Language) of the M752C-K module. */
 export function clk1Html(): string {
   const bars = Array.from({ length: 60 }, (_, index) => {
     const hour = index % 5 === 0;
@@ -88,8 +88,8 @@ export function clk1Html(): string {
   }).join('');
   const numerals = Array.from({ length: 12 }, (_, index) => {
     const number = index || 12, angle = (index * Math.PI) / 6, radius = 186;
-    const x = CENTRE + Math.sin(angle) * radius, y = CENTRE - Math.cos(angle) * radius;
-    return `<text x="${x.toFixed(1)}" y="${y.toFixed(1)}">${number}</text>`;
+    const horizontal = CENTRE + Math.sin(angle) * radius, vertical = CENTRE - Math.cos(angle) * radius;
+    return `<text x="${horizontal.toFixed(1)}" y="${vertical.toFixed(1)}">${number}</text>`;
   }).join('');
   const key = (name: string, label: string, tip: string, lamp = false) =>
     `<g class="stc-clk-key" data-clk-key="${name}" role="button" tabindex="0" aria-label="${label}"><title>${tip}</title><rect x="-22" y="-24" width="44" height="48" rx="3" class="stc-clk-cap"/>${lamp ? '<circle cy="-8" r="5.5" class="stc-clk-lamp"/>' : ''}</g>`;
@@ -178,7 +178,7 @@ export function paintClk1(root: Element, now = Date.now()): void {
   advance(now);
   // a pulse clock: the hands move on whole seconds only
   const seconds = Math.floor(state.shown);
-  const look = `${seconds}|${Math.round(masterOffsetMs(now) / 1000)}|${state.hold}|${state.fiveTimes}|${state.off}|${twiceHeld}`;
+  const look = `${seconds}|${Math.round(masterOffsetMilliseconds(now) / 1000)}|${state.hold}|${state.fiveTimes}|${state.off}|${twiceHeld}`;
   modules.forEach((module) => {
     if (drawn.get(module) === look) return;
     drawn.set(module, look);
