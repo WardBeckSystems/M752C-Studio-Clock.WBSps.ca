@@ -19,6 +19,7 @@
  * Why a separate file: two faces share one dial.
  */
 
+import { masterOffsetMs } from './clk1';
 import { WBS_LOGO, MCCURDY_LOGO } from './logos';
 import { clockWall } from './rear';
 import { wall } from './zone';
@@ -247,7 +248,9 @@ export function toggleSmooth(id: string): void {
 }
 
 /** Turns the hands of every dial in `root` (the faces carry data-stc-dial with their zone's face id). Each frame: smooth. */
-export function paintHands(root: Element, zoneOfFace: (id: string) => string, now = Date.now()): void {
+export function paintHands(root: Element, zoneOfFace: (id: string) => string, wallNow = Date.now()): void {
+  // the analog clocks are slaves of the CLK-1 master (clk1.ts): its HOLD, 2X and 5X move them
+  const now = wallNow + masterOffsetMs(wallNow);
   root.querySelectorAll<SVGSVGElement>('svg[data-stc-dial]').forEach((svg) => {
     const w = clockWall(svg.closest<HTMLElement>('.stc-mod')?.dataset.stc ?? svg.dataset.stcDial!, zoneOfFace(svg.dataset.stcDial!), now);
     // STEP: the second hand jumps to each second and rests (a slave clock on its pulse); SMOOTH: it sweeps.

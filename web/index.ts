@@ -20,6 +20,7 @@
  *                             buckets 4 and 5 of three each (user, 2026-12-17: "the user should be able to have n
  *                             clocks so make a few buckets of clocks"); each its own LTC leads on its back (rear.ts)
  *   M752C-B (6)   box.ts      the desk-top digital clock (the "hamburger"), tilted in an open module: bucket 2
+ *   M752C-K (2)   clk1.ts     the McCurdy master clock CLK-1: a stepping pulse clock, HOLD / 2X / 5X / Ø / OFF on its apron
  *   M752C-T (3)   apk4483.ts  the one-hour up/down timer, a made-up Leitch (APK-4483), FAT hands: the last bucket
  *   M752C-P (3)   parliament.ts the Ward-Beck parliamentary prototype, metric day-hour countdown: the last bucket
  *   M752C-H (1)   dtd5200v.ts the digital time display stood on end (DTD-5200V), receiver 1's timecode, switches on its back
@@ -44,6 +45,7 @@ import { dtdHtml, dtdTapes, paintDtd } from './dtd';
 import { editTape, tapeBusy } from '../../src/modules/masking-tape';
 import { wall14Html, paintWall14 } from './wall14';
 import { apk4483Html, apk4483Touch, paintApk4483 } from './apk4483';
+import { clk1Html, clk1Touch, paintClk1 } from './clk1';
 import { parliamentHtml, parliamentMathHtml, parliamentTouch, paintParliament } from './parliament';
 import { dtd5200vHtml, dtd5200vTouch, paintDtd5200v } from './dtd5200v';
 
@@ -66,7 +68,7 @@ function clockHtml(c: ClockEntry): string {
   const one: Record<string, () => string> = {
     'm752c-l': ledHtml, 'm752c-d': deskHtml, 'm752c-a': analogHtml,
     'm752c-b': boxHtml, 'm752c-s': driverHtml, 'm752g-a': spgHtml, 'm752c-u': () => udcHtml('white'), 'm752c-ub': () => udcHtml('black'),
-    'm752c-v': dtdHtml, 'm752c-h': dtd5200vHtml, 'm752c-t': apk4483Html, 'm752c-p': () => parliamentHtml() + parliamentMathHtml(),
+    'm752c-v': dtdHtml, 'm752c-h': dtd5200vHtml, 'm752c-t': apk4483Html, 'm752c-p': () => parliamentHtml() + parliamentMathHtml(), 'm752c-k': clk1Html,
   };
   return one[c.key]?.() ?? '';
 }
@@ -190,7 +192,7 @@ export class ClocksView {
     if (tapeBusy(this.el)) return; // a tape is being written on: not under the pen
     this.stamp = -1;
     if (this.solo) { patchRack(this.el, `<div class="wbs-bay stc-bay">${clockHtml(this.solo)}</div>`); addPatches(this.el); addWinds(this.el); this.paint(); return; }
-    patchRack(this.el, `<div class="wbs-bay stc-bay">${ledHtml()}${deskHtml()}${analogHtml()}${this.udt.html()}${boxHtml()}${driverHtml()}${spgHtml()}${udcHtml('white')}${udcHtml('black')}${dtdHtml()}${dtd5200vHtml()}${Array.from({ length: WALLS }, (_, i) => wall14Html(i + 1)).join('')}${apk4483Html()}${parliamentHtml()}${parliamentMathHtml()}</div>`);
+    patchRack(this.el, `<div class="wbs-bay stc-bay">${ledHtml()}${deskHtml()}${analogHtml()}${this.udt.html()}${boxHtml()}${driverHtml()}${spgHtml()}${udcHtml('white')}${udcHtml('black')}${dtdHtml()}${dtd5200vHtml()}${Array.from({ length: WALLS }, (_, i) => wall14Html(i + 1)).join('')}${apk4483Html()}${parliamentHtml()}${parliamentMathHtml()}${clk1Html()}</div>`);
     addPatches(this.el);
     addWinds(this.el);
     this.paint();
@@ -222,13 +224,14 @@ export class ClocksView {
     each(() => paintWall14(el, now));
     each(() => this.udt.paint(el));
     each(() => paintApk4483(el, now));
+    each(() => paintClk1(el, now));
     each(() => paintParliament(el, now));
     if (ltc.stamp !== this.stamp) { this.stamp = ltc.stamp; each(() => paintPatches(el)); }
   }
 }
 
 /** A touch the timer (M752C-T), the prototype (M752C-P) or the vertical display (M752C-H) takes. */
-const apkTouchOr = (t: Element, e: Event) => apk4483Touch(t, e) || parliamentTouch(t) || dtd5200vTouch(t);
+const apkTouchOr = (t: Element, e: Event) => apk4483Touch(t, e) || clk1Touch(t) || parliamentTouch(t) || dtd5200vTouch(t);
 
 /**
  * The clocks that tell the time of day: each has an LTC IN key under its face (user, 2026-12-17: "all clock modules

@@ -30,6 +30,7 @@ export const CLOCK_LIST: ClockEntry[] = [
   e('m752c-w', 'M752C-W', 'ADC-5110', '14" WALL CLOCK', 'ANALOG', 'chunky hands, LTC on its back'),
   e('m752c-t', 'M752C-T', 'APK-4483', 'UP/DOWN TIMER', 'ANALOG', 'the one-hour up/down timer'),
   e('m752c-p', 'M752C-P', 'M752C-P', 'PARLIAMENTARY', 'ANALOG', 'the Ward-Beck parliamentary prototype'),
+  e('m752c-k', 'M752C-K', 'CLK-1', 'MASTER CLOCK', 'SYSTEM', 'the McCurdy master clock: HOLD, 2X, 5X'),
 ];
 
 /** The drop-up's listing (pick-list.ts): the columns and a key a clock. */
