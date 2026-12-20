@@ -43,6 +43,13 @@ fn hop(flow: &str) -> Option<wbs_plugin::path::Hop> {
     } else {
         format!("what TC-R receiver {} reads, sent again as SMPTE 12M linear timecode at the rate it reads, mono 48 kHz", i - 1)
     };
+    // a reader's output: the flow the reader reads is its input (user, 2026-12-19: the SDP contract), so the path goes
+    // on into it; reading nothing, it says so and carries nothing
+    if i >= 2 {
+        let src = crate::read::source(i - 2);
+        let h = if src.is_empty() { wbs_plugin::path::Hop::new().origin("TC-R receiver: no source").idle() } else { wbs_plugin::path::Hop::new().flow(src.clone()) };
+        return Some(h.step(format!("{}: {what}{}", crate::LABELS[i], if src.is_empty() { String::new() } else { format!(" (reads {src})") })));
+    }
     Some(wbs_plugin::path::Hop::new().origin(format!("generator: {}", crate::LABELS[i])).step(format!("{}: {what}", crate::LABELS[i])))
 }
 
@@ -62,6 +69,23 @@ mod tests {
 
     /// The path of a clock flow follows the zone the clock counts in (as zone_loop keeps it): a new zone shows in it,
     /// the old one leaves it.
+    #[test]
+    fn a_reader_output_follows_what_the_reader_reads() {
+        use serde_json::json;
+        let mut a = [None, None];
+        let reply = |s: &str| json!({"reader": {"source": s, "locked": false}, "reader2": {"source": "", "locked": false}});
+        crate::read::take(&mut a, &reply("wbs-ltc-tc100-utc"), 0);
+        let h = super::hop("wbs-ltc-reader-1").unwrap();
+        assert_eq!(h.inputs, vec![wbs_plugin::path::Input::Flow("wbs-ltc-tc100-utc".into())]);
+        assert!(!h.idle);
+        crate::read::take(&mut a, &reply("wbs-ltc-gen-3"), 0);
+        assert_eq!(super::hop("wbs-ltc-reader-1").unwrap().inputs, vec![wbs_plugin::path::Input::Flow("wbs-ltc-gen-3".into())]);
+        crate::read::take(&mut a, &reply(""), 0);
+        let h = super::hop("wbs-ltc-reader-1").unwrap();
+        assert!(h.idle, "no source: it carries nothing");
+        assert!(super::hop("wbs-ltc-reader-2").unwrap().idle);
+    }
+
     #[test]
     fn the_path_follows_its_source() {
         use std::sync::atomic::Ordering;

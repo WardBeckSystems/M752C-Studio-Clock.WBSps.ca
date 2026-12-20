@@ -68,10 +68,25 @@ pub(crate) fn frame_of(r: &Rate, tc: &str) -> Option<u64> {
     Some(n)
 }
 
-/// Takes one reply of GET /api/ltc read at TAI sample `k`: makes or keeps each reader's anchor.
+/// The MXL flow that each reader reads (its "source"), "" when it reads none, from the last reply. Why: the path of
+/// the reader outputs (plugin.rs hop) starts at it, so the SDP and the signal map show what each output sends on.
+static SOURCES: Mutex<[String; 2]> = Mutex::new([String::new(), String::new()]);
+
+/// Gives the flow that reader `i` reads, or "". Why: plugin.rs hop.
+pub(crate) fn source(i: usize) -> String {
+    SOURCES.lock().unwrap_or_else(|e| e.into_inner()).get(i).cloned().unwrap_or_default()
+}
+
+/// Takes one reply of GET /api/ltc read at TAI sample `k`: makes or keeps each reader's anchor, and keeps its source.
 pub(crate) fn take(anchors: &mut [Option<Anchor>; 2], v: &Value, k: u64) {
     for (i, key) in ["reader", "reader2"].iter().enumerate() {
         let r = &v[key];
+        if let Some(src) = r["source"].as_str() {
+            let mut s = SOURCES.lock().unwrap_or_else(|e| e.into_inner());
+            if s[i] != src {
+                s[i] = src.to_string();
+            }
+        }
         let (Some(true), Some(tc), Some(rate)) = (r["locked"].as_bool(), r["tc"].as_str(), r["rate"].as_str().and_then(rate_named)) else {
             continue;
         };
