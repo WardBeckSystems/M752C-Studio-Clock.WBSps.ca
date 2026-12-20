@@ -39,16 +39,44 @@ pub fn plug() {
 fn hop(flow: &str) -> Option<wbs_plugin::path::Hop> {
     let i = crate::FLOWS.iter().position(|f| *f == flow)?;
     let what = if i < 2 {
-        "the local time of day as SMPTE 12M linear timecode at 30 fps, mono 48 kHz".to_string()
+        format!("the local time of day (zone UTC {}) as SMPTE 12M linear timecode at 30 fps, mono 48 kHz", zone_text(crate::clock::LOCAL.load(std::sync::atomic::Ordering::Relaxed)))
     } else {
         format!("what TC-R receiver {} reads, sent again as SMPTE 12M linear timecode at the rate it reads, mono 48 kHz", i - 1)
     };
     Some(wbs_plugin::path::Hop::new().origin(format!("generator: {}", crate::LABELS[i])).step(format!("{}: {what}", crate::LABELS[i])))
 }
 
+/// Gives a zone offset in seconds east of UTC as text: "+05:30", "-03:30", "±00:00". Why: the clocks' path names the
+/// zone they count in, so the path (and the SDP that prints it) changes with the zone.
+fn zone_text(s: i64) -> String {
+    if s == 0 {
+        return "±00:00".into();
+    }
+    let m = s.abs() / 60;
+    format!("{}{:02}:{:02}", if s < 0 { '-' } else { '+' }, m / 60, m % 60)
+}
+
 #[cfg(test)]
 mod tests {
     use wbs_plugin::Plugin;
+
+    /// The path of a clock flow follows the zone the clock counts in (as zone_loop keeps it): a new zone shows in it,
+    /// the old one leaves it.
+    #[test]
+    fn the_path_follows_its_source() {
+        use std::sync::atomic::Ordering;
+        let words = |f: &str| super::hop(f).unwrap().steps.join(" | ");
+        let was = crate::clock::LOCAL.load(Ordering::Relaxed);
+        crate::clock::LOCAL.store(-18_000, Ordering::Relaxed);
+        let toronto = words("wbs-ltc-clock-l");
+        assert!(toronto.contains("zone UTC -05:00"), "{toronto}");
+        crate::clock::LOCAL.store(19_800, Ordering::Relaxed);
+        let delhi = words("wbs-ltc-clock-a");
+        assert!(delhi.contains("zone UTC +05:30") && !delhi.contains("-05:00"), "{delhi}");
+        assert_ne!(words("wbs-ltc-clock-l"), toronto);
+        crate::clock::LOCAL.store(was, Ordering::Relaxed);
+        assert!(super::hop("wbs-ltc-other").is_none());
+    }
 
     /// Checks the four device ids and the flow of reader 2.
     #[test]

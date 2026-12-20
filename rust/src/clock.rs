@@ -11,7 +11,7 @@ use wbs_mxl::{current_tai_ns, TAI_OFFSET_SEC};
 pub(crate) const DAY: u64 = 86_400 * crate::SAMPLE_RATE as u64;
 /// The offset of the local zone, in seconds east of UTC. Why: the LTC thread must not call the C library; a thread
 /// outside the audio path (`zone_loop`) keeps it here.
-static LOCAL: AtomicI64 = AtomicI64::new(0);
+pub(crate) static LOCAL: AtomicI64 = AtomicI64::new(0);
 
 /// Reads the offset of the local zone each 1 s. Why: a change to or from summer time must reach the clocks.
 pub(crate) fn zone_loop() {
