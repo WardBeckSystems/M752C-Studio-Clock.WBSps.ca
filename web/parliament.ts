@@ -20,11 +20,19 @@ const LENGTHS = [36000, 18000, 3600];
 const SPEEDS = [1, 10, 60, 600];
 const METRIC_HOUR_SECONDS = 3600; // a metric hour of the prototype is an hour of seconds: 10 metric hours = 36000 seconds
 
-interface PrototypeState { dur: number; left: number; at: number; run: boolean; speed: number; light: boolean; sync?: boolean }
+/** `up` counts what has gone, `down` what is left (user, 2026-12-21: "count up and count down variants"). */
+export type Direction = 'up' | 'down';
+interface PrototypeState { dur: number; left: number; at: number; run: boolean; speed: number; light: boolean; sync?: boolean; direction?: Direction }
 /** `left` seconds were left at `at` (milliseconds); running, they go down `speed` times as fast as the clock on the wall. */
 const prototype: PrototypeState = (() => {
   const defaults: PrototypeState = { dur: 36000, left: 36000, at: Date.now(), run: true, speed: 1, light: true };
-  try { return { ...defaults, ...JSON.parse(localStorage.getItem(KEY) || '{}') }; } catch { return defaults; }
+  let saved: Partial<PrototypeState> = {};
+  try { saved = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch { /* private mode */ }
+  const state: PrototypeState = { ...defaults, ...saved };
+  // synced to the day unless a key took it off (user, 2026-12-21: "should be synched to the day"); a state saved
+  // before the directions starts on the day once
+  if (!state.direction) Object.assign(state, { direction: 'up', sync: true });
+  return state;
 })();
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(prototype)); } catch { /* private mode */ } };
 const leftAt = (now: number) => Math.max(0, prototype.left - (prototype.run ? ((now - prototype.at) / 1000) * prototype.speed : 0));
@@ -64,8 +72,10 @@ function brandSub(): string {
   return document.body?.classList.contains('theme-leitch') ? 'CLOCKS AND TECHNOLOGIES' : '';
 }
 
+/** The copies drawn so far. Why: each has its own ids. */
+let copies = 0;
 /** Gives the HTML (HyperText Markup Language) of the M752C-P module. */
-export function parliamentHtml(): string {
+export function parliamentHtml(fixedDirection?: Direction): string {
   const ticks = Array.from({ length: 100 }, (_, tickIndex) => {
     const major = tickIndex % 10 === 0, half = tickIndex % 5 === 0 && !major;
     return `<rect x="${major ? 295.5 : half ? 297 : 298.5}" y="${major ? 88 : 90}" width="${major ? 9 : half ? 6 : 3}" height="${major ? 11 : 7}" transform="rotate(${(tickIndex * 3.6).toFixed(1)} ${CENTRE} ${CENTRE})"/>`;
@@ -75,7 +85,9 @@ export function parliamentHtml(): string {
   const metric = Array.from({ length: 10 }, (_, digitIndex) => `<text ${at(digitIndex, 124)}>${String(digitIndex * 10).padStart(2, '0')}</text>`).join('');
   const use = (fill?: string) => HANDS.map((hand) => `<use href="#stcPShape-${hand}" data-parl-hand="${hand}"${fill ? ` fill="${fill}"` : ` class="stc-parl-${hand}"`}/>`).join('');
   const key = (keyName: string, label: string, tip: string) => `<button type="button" class="wbs-key" data-parl-key="${keyName}" title="${tip}">${label}</button>`;
-  return `<section class="wbs-mod stc-mod stc-parl" data-rack-units="3" style="--rack-units:3" data-stc="m752c-p" aria-label="M752C-P Ward-Beck parliamentary prototype, metric day-hour countdown" title="M752C-P: the Ward-Beck parliamentary prototype, a metric day-hour countdown, four counter-clockwise hands">
+  // ids of this copy alone: a gradient or filter of a hidden copy (the rack's, behind the clock window) paints nothing
+  const copy = ++copies;
+  return `<section class="wbs-mod stc-mod stc-parl" data-rack-units="3" style="--rack-units:3" data-stc="m752c-p"${fixedDirection ? ` data-parl-direction="${fixedDirection}"` : ''} aria-label="M752C-P Ward-Beck parliamentary prototype, metric day-hour countdown" title="M752C-P: the Ward-Beck parliamentary prototype, a metric day-hour countdown, four counter-clockwise hands">
     <div class="wbs-mod-top"><span>WBS</span><i class="wbs-screw"></i><span>M752C-P</span></div>
     <div class="stc-face"><svg viewBox="44 44 512 512" role="img" aria-label="Metric day-hour countdown" data-parl-dial>
       <defs>
@@ -96,7 +108,7 @@ export function parliamentHtml(): string {
       </defs>
       <rect x="44" y="44" width="512" height="512" rx="10" fill="url(#stcPCase)" stroke="#343a46" stroke-width="2"/>
       <circle cx="${CENTRE}" cy="${CENTRE}" r="233" fill="#090a0c"/>
-      <circle cx="${CENTRE}" cy="${CENTRE}" r="228" class="stc-parl-dial"/>
+      <circle cx="${CENTRE}" cy="${CENTRE}" r="228" class="stc-parl-dial" style="--parl-room:url(#stcPRoom);--parl-lit:url(#stcPLit)"/>
       <g clip-path="url(#stcPClip)" class="stc-parl-neon">
         <circle cx="${CENTRE}" cy="${CENTRE}" r="228" fill="url(#stcPRim)"/>
         <circle cx="${CENTRE}" cy="${CENTRE}" r="228" fill="none" stroke="url(#stcPTop)" stroke-width="26"/>
@@ -106,9 +118,9 @@ export function parliamentHtml(): string {
       <g class="stc-parl-hours">${hours}</g>
       <g class="stc-parl-metric">${metric}</g>
       <path transform="translate(300 234) scale(0.95)" fill="#d80621" d="M0,-28 L4,-17 L10,-19 L8,-7 L18,-13 L16,-8 L26,-6 L20,1 L23,5 L11,9 L12,15 L2,13 L2,24 L-2,24 L-2,13 L-12,15 L-11,9 L-23,5 L-20,1 L-26,-6 L-16,-8 L-18,-13 L-8,-7 L-10,-19 L-4,-17 Z"/>
-      <text x="${CENTRE}" y="360" class="stc-parl-w" fill="#b91c1c" font-size="9.5" letter-spacing="1.8">PARLIAMENTARY PROTOTYPE</text>
-      <text x="${CENTRE}" y="378" class="stc-parl-w" data-parl-brand fill="#1e2228" font-size="18" letter-spacing="2.4">${brandWord()}</text><text x="${CENTRE}" y="387" class="stc-parl-w" data-parl-sub fill="#1e2228" font-size="5.6" letter-spacing="0.8">${brandSub()}</text>
-      <text x="${CENTRE}" y="399" class="stc-parl-w" fill="#4b5563" font-size="8.5" letter-spacing="1.3">METRIC DAY HOUR • 0–9</text>
+      <text x="${CENTRE}" y="267" class="stc-parl-w" fill="#b91c1c" font-size="9.5" letter-spacing="1.8">PARLIAMENTARY</text><text x="${CENTRE}" y="280" class="stc-parl-w" fill="#b91c1c" font-size="9.5" letter-spacing="1.8">PROTOTYPE</text>
+      <text x="${CENTRE}" y="193" class="stc-parl-w" data-parl-brand fill="#1e2228" font-size="18" letter-spacing="2.4">${brandWord()}</text><text x="${CENTRE}" y="203.5" class="stc-parl-w" data-parl-sub fill="#1e2228" font-size="5.6" letter-spacing="0.8">${brandSub()}</text>
+      <text x="${CENTRE}" y="400" class="stc-parl-w" fill="#4b5563" font-size="7" letter-spacing="0.6" textLength="108" lengthAdjust="spacingAndGlyphs">METRIC DAY HOUR • 0–9</text>
       <text x="${CENTRE}" y="519" class="stc-parl-w" fill="#5e6266" font-size="6.5" letter-spacing="0.9">MADE IN CANADA</text>
       <circle cx="249" cy="306" r="2.8" fill="#52565a"/><circle cx="352" cy="296" r="2.8" fill="#52565a"/>
       <circle cx="${CENTRE}" cy="507" r="18" fill="url(#stcPLed)"/><circle cx="${CENTRE}" cy="507" r="4.2" fill="#ff2a3c" filter="url(#stcPGlow)" data-parl-led/><circle cx="${CENTRE}" cy="507" r="2" fill="#ffe5e8"/>
@@ -120,9 +132,9 @@ export function parliamentHtml(): string {
       <circle cx="${CENTRE}" cy="${CENTRE}" r="8.5" fill="#1e2022"/><circle cx="${CENTRE}" cy="${CENTRE}" r="3" fill="#9ca3af"/>
     </svg></div>
     <div class="stc-status stc-parl-read" data-parl-read></div>
-    <div class="wbs-keys stc-parl-keys">${key('run', 'PAUSE', 'Start / pause')}${key('reset', 'RESET', 'Back to the full length')}${key('len', '10 MH', 'The length: 10, 5 or 1 metric hours (a touch steps it, and resets)')}${key('speed', '1×', 'The speed: 1×, 10×, 60× or 600× (a touch steps it)')}${key('sync', 'SYNC', "Sync to this computer: the metric hours left in today (a day is 10 MH); touch again to leave it")}${key('light', 'LIGHT', 'The backlight')}</div>
+    <div class="wbs-keys stc-parl-keys">${key('run', 'PAUSE', 'Start / pause')}${key('reset', 'RESET', 'Back to the full length')}${key('len', '10 MH', 'The length: 10, 5 or 1 metric hours (a touch steps it, and resets)')}${key('speed', '1×', 'The speed: 1×, 10×, 60× or 600× (a touch steps it)')}${key('sync', 'SYNC', 'Sync to this computer: the day as 10 metric hours; touch again to leave it')}${key('direction', 'UP', 'UP: what has gone. DOWN: what is left')}${key('light', 'LIGHT', 'The backlight')}</div>
     <div class="wbs-mod-does">Metric Day-Hour Countdown</div>
-  </section>`;
+  </section>`.replace(/(id="|url\(#|href="#)(stcP[A-Za-z-]+)/g, `$1$2-${copy}`);
 }
 
 /** A touch on the prototype's keys. Gives true when it was the prototype's. Why: index.ts passes every touch here first. */
@@ -132,7 +144,7 @@ export function parliamentTouch(target: Element): boolean {
   const now = Date.now();
   settle(now);
   // any other key but LIGHT leaves the computer's time
-  if (keyElement.dataset.parlKey !== 'light' && keyElement.dataset.parlKey !== 'sync' && prototype.sync) prototype.sync = false;
+  if (!['light', 'sync', 'direction'].includes(keyElement.dataset.parlKey!) && prototype.sync) prototype.sync = false;
   switch (keyElement.dataset.parlKey) {
     case 'sync': if (prototype.sync) prototype.sync = false; else sync(now); break;
     case 'run': if (prototype.left <= 0) prototype.left = prototype.dur; prototype.run = !prototype.run; break;
@@ -140,6 +152,7 @@ export function parliamentTouch(target: Element): boolean {
     case 'len': prototype.dur = LENGTHS[(LENGTHS.indexOf(prototype.dur) + 1) % LENGTHS.length]!; prototype.left = prototype.dur; break;
     case 'speed': prototype.speed = SPEEDS[(SPEEDS.indexOf(prototype.speed) + 1) % SPEEDS.length]!; break;
     case 'light': prototype.light = !prototype.light; break;
+    case 'direction': prototype.direction = prototype.direction === 'up' ? 'down' : 'up'; break;
   }
   save();
   return true;
@@ -153,29 +166,34 @@ export function paintParliament(root: Element, now = Date.now()): void {
   modules.forEach((module) => { const brandElement = module.querySelector('[data-parl-brand]'); if (brandElement && brandElement.textContent !== word) brandElement.textContent = word; const sublineElement = module.querySelector('[data-parl-sub]'); if (sublineElement && sublineElement.textContent !== subline) sublineElement.textContent = subline; });
   const secondsLeft = leftAt(now);
   if (prototype.run && secondsLeft <= 0 && !prototype.sync) { settle(now); prototype.run = false; save(); }
-  // SYNC: the metric time of the day; else the countdown
-  const metricHours = prototype.sync ? (ofDay(now) / DAY) * 10 : Math.min(10, secondsLeft / METRIC_HOUR_SECONDS);
-  const metricSecond = (metricHours * 10_000) % 100; // the metric second in its metric minute
-  const degrees: Record<(typeof HANDS)[number], number> = prototype.sync ? {
-    blue: -((metricHours % 10) * 36),
-    orange: -((metricHours * 100) % 100) * 3.6,
-    green: -((metricSecond % 20) / 20) * 360,
-    red: -metricSecond * 3.6,
-  } : {
-    blue: -((metricHours % 10) * 36),
-    orange: -((((metricHours * 100) % 100) / 100) * 360),
-    green: -(((secondsLeft % 20) / 20) * 360),
-    red: -(((secondsLeft % 60) / 60) * 360),
-  };
   paintMath(root, now);
   const led = (0.55 + 0.45 * Math.cos((secondsLeft % 1) * Math.PI * 2) ** 2).toFixed(2);
   modules.forEach((module) => {
+    const direction = (module.dataset.parlDirection as Direction | undefined) ?? prototype.direction ?? 'up';
+    const down = direction === 'down';
+    // SYNC: the metric time of the day, gone or left; else the timer, its length counted up or down
+    const passedToday = (ofDay(now) / DAY) * 10;
+    const timerSeconds = down ? secondsLeft : prototype.dur - secondsLeft;
+    const metricHours = prototype.sync ? (down ? 10 - passedToday : passedToday) : Math.min(10, timerSeconds / METRIC_HOUR_SECONDS);
+    const metricSecond = (metricHours * 10_000) % 100; // the metric second in its metric minute
+    const degrees: Record<(typeof HANDS)[number], number> = prototype.sync ? {
+      blue: -((metricHours % 10) * 36),
+      orange: -((metricHours * 100) % 100) * 3.6,
+      green: -((metricSecond % 20) / 20) * 360,
+      red: -metricSecond * 3.6,
+    } : {
+      blue: -((metricHours % 10) * 36),
+      orange: -((((metricHours * 100) % 100) / 100) * 360),
+      green: -(((timerSeconds % 20) / 20) * 360),
+      red: -(((timerSeconds % 60) / 60) * 360),
+    };
     module.querySelectorAll<SVGUseElement>('[data-parl-hand]').forEach((hand) => hand.setAttribute('transform', `rotate(${degrees[hand.dataset.parlHand as (typeof HANDS)[number]].toFixed(2)} ${CENTRE} ${CENTRE})`));
     module.querySelector('[data-parl-led]')?.setAttribute('opacity', led);
-    const read = module.querySelector<HTMLElement>('[data-parl-read]')!, readoutText = prototype.sync ? `${metric(metricHours)} METRIC · ${metricHours.toFixed(4)} MH` : `${metricHours.toFixed(4)} MH`;
+    const way = down ? 'LEFT' : 'GONE';
+    const read = module.querySelector<HTMLElement>('[data-parl-read]')!, readoutText = prototype.sync ? `${metric(metricHours)} ${way} TODAY \u00b7 ${metricHours.toFixed(4)} MH` : `${metricHours.toFixed(4)} MH ${way}`;
     if (read.textContent !== readoutText) read.textContent = readoutText;
     module.classList.toggle('stc-parl-lit', prototype.light);
-    const label: Record<string, string> = { run: prototype.run ? 'PAUSE' : 'START', reset: 'RESET', len: `${prototype.dur / METRIC_HOUR_SECONDS} MH`, speed: `${prototype.speed}×`, light: 'LIGHT', sync: 'SYNC' };
+    const label: Record<string, string> = { run: prototype.run ? 'PAUSE' : 'START', reset: 'RESET', len: `${prototype.dur / METRIC_HOUR_SECONDS} MH`, speed: `${prototype.speed}\u00d7`, light: 'LIGHT', sync: 'SYNC', direction: down ? 'DOWN' : 'UP' };
     module.querySelectorAll<HTMLElement>('[data-parl-key]').forEach((keyButton) => {
       const keyName = keyButton.dataset.parlKey!, on = (keyName === 'run' && prototype.run) || (keyName === 'light' && prototype.light) || (keyName === 'sync' && !!prototype.sync);
       if (keyButton.textContent !== label[keyName]) keyButton.textContent = label[keyName]!;
@@ -205,6 +223,12 @@ export function parliamentMathHtml(): string {
         ${row('÷ 8\u2009640 S / MH', '0.0000 MH', 'mh')}
         ${row('METRIC TIME', '0:00:00', 'metric')}
         ${row('OF THE DAY', '0.00 %', 'pct')}
+        ${row('LEFT TODAY', '10:00:00', 'left')}
+      </div>
+      <div class="stc-math-glass stc-math-why">
+        <p>The day, midnight to midnight, is 10 metric hours.</p>
+        <p>Blue: hour. Orange: minute. Red: second. Green: 20-second split.</p>
+        <p>Count up: the day gone. Count down: the day left.</p>
       </div>
       <div class="stc-math-glass stc-math-factors">
         ${row('1 DAY', '10 MH = 24 H')}
@@ -230,6 +254,7 @@ function paintMath(root: Element, now: number): void {
     mh: `${metricHours.toFixed(4)} MH`,
     metric: metric(metricHours),
     pct: `${((secondsOfDay / DAY) * 100).toFixed(2)} %`,
+    left: metric(10 - metricHours),
   };
   modules.forEach((module) => module.querySelectorAll<HTMLElement>('[data-math]').forEach((cell) => { const text = values[cell.dataset.math!]!; if (cell.textContent !== text) cell.textContent = text; }));
 }

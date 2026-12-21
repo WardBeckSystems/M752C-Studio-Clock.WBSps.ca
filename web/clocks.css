@@ -218,8 +218,8 @@
 .stc-apk.stc-apk-on .stc-apk-led { opacity: 1; }
 
 /* M752C-P, the Ward-Beck parliamentary prototype (parliament.ts): its page's colours */
-.stc-parl-dial { fill: url(#stcPRoom); }
-.stc-parl.stc-parl-lit .stc-parl-dial { fill: url(#stcPLit); }
+.stc-parl-dial { fill: var(--parl-room); }
+.stc-parl.stc-parl-lit .stc-parl-dial { fill: var(--parl-lit); }
 .stc-parl-neon { display: none; }
 .stc-parl.stc-parl-lit .stc-parl-neon { display: inline; }
 .stc-parl.stc-parl-lit .stc-parl-shadow { opacity: 0.65; }
@@ -259,6 +259,8 @@
 .stc-math-row { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; font: 700 0.62rem 'Helvetica Neue', Helvetica, Arial, sans-serif; letter-spacing: 0.06em; color: #9aa3ab; }
 .stc-math-row b { font: 700 0.9rem ui-monospace, 'DejaVu Sans Mono', Menlo, Consolas, monospace; color: #ff3b2f; white-space: nowrap; }
 .stc-math-factors .stc-math-row b { font-size: 0.68rem; color: #e6eaee; }
+/* the plain words of the metric day (user, 2026-12-21: "synched to the day and explained") */
+.stc-math-why p { margin: 0; font: 600 0.66rem / 1.35 'Helvetica Neue', Helvetica, Arial, sans-serif; color: #c9d1d8; }
 
 /* LTC IN of each clock (index.ts addPatches): COMPUTER, or the timecode patched to it (lit) */
 .stc-mod .stc-patch { align-self: center; margin: 2px auto 0; min-height: 20px; padding: 2px 10px; font: 800 0.55rem 'Helvetica Neue', Helvetica, Arial, sans-serif; letter-spacing: 0.06em; max-width: 92%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

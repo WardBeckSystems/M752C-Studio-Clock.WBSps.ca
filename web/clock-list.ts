@@ -29,7 +29,8 @@ export const CLOCK_LIST: ClockEntry[] = [
   entry('m752c-h', 'M752C-H', 'DTD-5200V', 'VERTICAL DISPLAY', 'DIGITAL', 'the time display on end, its switches on its back'),
   entry('m752c-w', 'M752C-W', 'ADC-5110', '14" WALL CLOCK', 'ANALOG', 'chunky hands, LTC on its back'),
   entry('m752c-t', 'M752C-T', 'APK-4483', 'UP/DOWN TIMER', 'ANALOG', 'the one-hour up/down timer'),
-  entry('m752c-p', 'M752C-P', 'M752C-P', 'PARLIAMENTARY', 'ANALOG', 'the Ward-Beck parliamentary prototype'),
+  entry('m752c-p', 'M752C-P', 'M752C-P', 'PARLIAMENTARY UP', 'ANALOG', 'the parliamentary prototype, the metric day counting up'),
+  entry('m752c-pd', 'M752C-PD', 'M752C-PD', 'PARLIAMENTARY DOWN', 'ANALOG', 'the parliamentary prototype, the metric day counting down', '[data-stc="m752c-p"]'),
   entry('m752c-k', 'M752C-K', 'CLK-1', 'MASTER CLOCK', 'SYSTEM', 'the McCurdy master clock: HOLD, 2X, 5X'),
 ];
 

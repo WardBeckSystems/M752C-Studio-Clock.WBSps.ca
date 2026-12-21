@@ -68,7 +68,7 @@ function clockHtml(clock: ClockEntry): string {
   const one: Record<string, () => string> = {
     'm752c-l': ledHtml, 'm752c-d': deskHtml, 'm752c-a': analogHtml,
     'm752c-b': boxHtml, 'm752c-s': driverHtml, 'm752g-a': spgHtml, 'm752c-u': () => udcHtml('white'), 'm752c-ub': () => udcHtml('black'),
-    'm752c-v': dtdHtml, 'm752c-h': dtd5200VerticalHtml, 'm752c-t': apk4483Html, 'm752c-p': () => parliamentHtml() + parliamentMathHtml(), 'm752c-k': clk1Html,
+    'm752c-v': dtdHtml, 'm752c-h': dtd5200VerticalHtml, 'm752c-t': apk4483Html, 'm752c-p': () => parliamentHtml('up') + parliamentMathHtml(), 'm752c-pd': () => parliamentHtml('down') + parliamentMathHtml(), 'm752c-k': clk1Html,
   };
   return one[clock.key]?.() ?? '';
 }
