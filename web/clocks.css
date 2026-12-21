@@ -273,7 +273,7 @@
    --l long, tipped --tilt: --l = √(h² + (d − t)²), --tilt = atan((d − t) / h), worked out for 50 / 36 / 14. The sides are
    the same rectangle with the wedge drawn on it (t / d = 38.9 %, in its polygon). */
 .stc-desk-3d { --w: 56cqw; --h: 50cqw; --d: 36cqw; --t: 14cqw; --l: 54.6cqw; --tilt: 23.75deg; position: relative; width: var(--w); height: var(--h); transform-style: preserve-3d;
-  transform: scale3d(var(--stc-desk-zoom, 1), var(--stc-desk-zoom, 1), var(--stc-desk-zoom, 1)) rotateX(var(--rx, -14deg)) rotateY(var(--ry, 24deg)) rotateZ(var(--rz, 0deg)); }
+  transform: translate3d(var(--stc-desk-across, 0px), var(--stc-desk-down, 0px), 0) scale3d(var(--stc-desk-zoom, 1), var(--stc-desk-zoom, 1), var(--stc-desk-zoom, 1)) rotateX(var(--rx, -14deg)) rotateY(var(--ry, 24deg)) rotateZ(var(--rz, 0deg)); }
 .stc-desk-front { width: var(--w); height: var(--l); top: calc((var(--h) - var(--l)) / 2); transform: translateZ(calc(var(--t) / 2)) rotateX(var(--tilt)); }
 .stc-desk-front { transform-style: preserve-3d; --stc-desk-deep: 8cqw; }
 /* the layers of the front (desk.ts): the dial at the back of a recess about 1" deep (the case is about 7" wide), the

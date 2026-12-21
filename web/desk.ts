@@ -149,35 +149,99 @@ export function driftDesk(root: Element, now = performance.now()): void {
   });
 }
 
-/** Grab the case to turn it by hand (0.4° a pixel; let go, it eases back to the mouse); a double-click sets the zoom back. Why here: index.ts calls it once on its element. */
+/**
+ * Grab the case to turn it by hand (0.4° a pixel; let go, it eases back to the mouse); the wheel or a pinch of two
+ * fingers zooms (1 to 8 times); two fingers moved together move it about the screen; a double-click or a double-tap sets
+ * the turn, zoom and place back (user, 2026-12-21: "a full screen little desktop leitch … that can be zoomed in" and "it
+ * should also be moveable in 3d space and on a mobile"). A sideways scroll is not a zoom: it is the clock window's
+ * step to the next clock (src/time/clock-popup.ts). Why here: index.ts calls it once on its element.
+ */
 export function wireDesk(element: HTMLElement): void {
   // the mouse, for the face to follow (one listener for the page, from the first desk wired; not at import: the
   // module also loads where there is no page, as in test/check-hands.mjs)
   if (!following) { following = true; addEventListener('pointermove', (pointerEvent) => { mouse = { across: pointerEvent.clientX, down: pointerEvent.clientY }; }, { passive: true }); }
+  // the zoom and the place, kept on the stage (--stc-desk-zoom, --stc-desk-across, --stc-desk-down), so a rebuilt module keeps them
+  let zoom = 1, placeAcross = 0, placeDown = 0;
+  const MOST_ZOOM = 8;
+  const setZoom = (value: number) => { zoom = Math.min(MOST_ZOOM, Math.max(1, value)); element.style.setProperty('--stc-desk-zoom', zoom.toFixed(3)); };
+  const setPlace = (across: number, down: number) => {
+    placeAcross = across; placeDown = down;
+    element.style.setProperty('--stc-desk-across', `${across.toFixed(1)}px`); element.style.setProperty('--stc-desk-down', `${down.toFixed(1)}px`);
+  };
+  const setBack = () => {
+    grab.tilt = 0; grab.swing = 0; zoom = 1; placeAcross = 0; placeDown = 0;
+    ['--stc-desk-zoom', '--stc-desk-across', '--stc-desk-down'].forEach((property) => element.style.removeProperty(property));
+  };
+  /** The fingers (or the mouse) down on the scene now, where each is. */
+  const touching = new Map<number, { across: number; down: number }>();
   let from: { across: number; down: number; tilt: number; swing: number; id: number } | null = null;
+  /** Two fingers: how far apart and where their middle was when the second came down, and the zoom and place then. */
+  let pinch: { apart: number; middleAcross: number; middleDown: number; zoom: number; placeAcross: number; placeDown: number } | null = null;
+  const twoFingers = () => {
+    const [first, second] = [...touching.values()];
+    return { apart: Math.hypot(second.across - first.across, second.down - first.down) || 1, middleAcross: (first.across + second.across) / 2, middleDown: (first.down + second.down) / 2 };
+  };
+  /** The last lift of one finger with no move, for the double-tap. */
+  let lastTap = { time: 0, across: 0, down: 0 };
+  let moved = false;
   element.addEventListener('pointerdown', (pointerEvent) => {
     const scene = (pointerEvent.target as Element).closest<HTMLElement>('.stc-desk-scene');
     if (!scene || pointerEvent.button !== 0) return;
-    held = true;
+    if (pointerEvent.isPrimary) touching.clear();
+    touching.set(pointerEvent.pointerId, { across: pointerEvent.clientX, down: pointerEvent.clientY });
+    scene.setPointerCapture(pointerEvent.pointerId); pointerEvent.preventDefault();
+    if (touching.size === 2) {
+      // a second finger: the turn by hand ends, the pinch begins
+      from = null; held = false;
+      pinch = { ...twoFingers(), zoom, placeAcross, placeDown };
+      moved = true;
+      return;
+    }
+    if (touching.size > 2) return;
+    held = true; moved = false;
     from = { across: pointerEvent.clientX, down: pointerEvent.clientY, tilt: grab.tilt, swing: grab.swing, id: pointerEvent.pointerId };
-    scene.setPointerCapture(pointerEvent.pointerId); scene.classList.add('grab'); pointerEvent.preventDefault();
+    scene.classList.add('grab');
   });
   element.addEventListener('pointermove', (pointerEvent) => {
+    if (!touching.has(pointerEvent.pointerId)) return;
+    touching.set(pointerEvent.pointerId, { across: pointerEvent.clientX, down: pointerEvent.clientY });
+    if (pinch && touching.size >= 2) {
+      const now = twoFingers();
+      setZoom(pinch.zoom * (now.apart / pinch.apart));
+      setPlace(pinch.placeAcross + now.middleAcross - pinch.middleAcross, pinch.placeDown + now.middleDown - pinch.middleDown);
+      return;
+    }
     if (!from || pointerEvent.pointerId !== from.id) return;
-    grab.swing = from.swing + (pointerEvent.clientX - from.across) * 0.4;
-    grab.tilt = from.tilt - (pointerEvent.clientY - from.down) * 0.4;
+    const acrossMoved = pointerEvent.clientX - from.across, downMoved = pointerEvent.clientY - from.down;
+    if (Math.hypot(acrossMoved, downMoved) > 6) moved = true;
+    // the Shift key with the mouse moves the case about the screen in place of turning it
+    if (pointerEvent.shiftKey) { setPlace(placeAcross + pointerEvent.movementX, placeDown + pointerEvent.movementY); return; }
+    grab.swing = from.swing + acrossMoved * 0.4;
+    grab.tilt = from.tilt - downMoved * 0.4;
   });
-  const end = (pointerEvent: PointerEvent) => { if (from && pointerEvent.pointerId === from.id) { from = null; held = false; element.querySelectorAll('.stc-desk-scene.grab').forEach((scene) => scene.classList.remove('grab')); } };
+  const end = (pointerEvent: PointerEvent) => {
+    if (!touching.delete(pointerEvent.pointerId)) return;
+    if (touching.size < 2) pinch = null;
+    if (from && pointerEvent.pointerId === from.id) {
+      from = null; held = false;
+      element.querySelectorAll('.stc-desk-scene.grab').forEach((scene) => scene.classList.remove('grab'));
+      // a double-tap of a finger sets it back (a phone's browser does not always give a dblclick)
+      if (pointerEvent.type === 'pointerup' && pointerEvent.pointerType !== 'mouse' && !moved) {
+        const now = performance.now();
+        const near = Math.hypot(pointerEvent.clientX - lastTap.across, pointerEvent.clientY - lastTap.down) < 30;
+        if (now - lastTap.time < 350 && near) { setBack(); lastTap = { time: 0, across: 0, down: 0 }; }
+        else lastTap = { time: now, across: pointerEvent.clientX, down: pointerEvent.clientY };
+      }
+    }
+  };
   element.addEventListener('pointerup', end);
   element.addEventListener('pointercancel', end);
-  // the mouse wheel zooms into the clock, 1 to 5 times (user, 2026-12-19: "the mouse zoom wheel should zoom into this");
-  // kept on the stage (--stc-desk-zoom), so a rebuilt module keeps it; a double-click sets it back with the turn
-  let zoom = 1;
+  // the mouse wheel zooms into the clock (user, 2026-12-19: "the mouse zoom wheel should zoom into this")
   element.addEventListener('wheel', (wheelEvent) => {
     if (!(wheelEvent.target as Element).closest('.stc-desk-scene')) return;
+    if (Math.abs(wheelEvent.deltaX) > Math.abs(wheelEvent.deltaY)) return;
     wheelEvent.preventDefault();
-    zoom = Math.min(5, Math.max(1, zoom * Math.exp(-wheelEvent.deltaY * 0.0015)));
-    element.style.setProperty('--stc-desk-zoom', zoom.toFixed(3));
+    setZoom(zoom * Math.exp(-wheelEvent.deltaY * 0.0015));
   }, { passive: false });
-  element.addEventListener('dblclick', (mouseEvent) => { if ((mouseEvent.target as Element).closest('.stc-desk-scene')) { grab.tilt = 0; grab.swing = 0; zoom = 1; element.style.removeProperty('--stc-desk-zoom'); } });
+  element.addEventListener('dblclick', (mouseEvent) => { if ((mouseEvent.target as Element).closest('.stc-desk-scene')) setBack(); });
 }
