@@ -32,6 +32,7 @@ import { patchRack } from '../../src/modules/rack-patch';
 import { shownFrames, drawWhenShown } from '../../src/modules/visible-loop';
 import { racks } from '../../src/audio/engine/racks';
 import { ltc } from '../../LTC.WBSps.ca/web/ltc';
+import { routeClockReturns } from '../../LTC.WBSps.ca/web/CDD';
 import { timer } from '../../Timer.WBSps.ca/web/timer';
 import { U57Face } from '../../Timer.WBSps.ca/web';
 import { ledHtml, paintLed } from './led';
@@ -53,7 +54,7 @@ import { dtd5200VerticalHtml, dtd5200VerticalTouch, paintDtd5200Vertical } from 
 const WALLS = 7;
 import { hit } from './mishaps';
 import { paintHands, toggleMotor, toggleSmooth, wind, motorNow, smooth } from './hands';
-import { MASTER_CLOCK_SOURCE, offsetName, patchCurrent, patchName, patchSet, rearTouch, sources } from './rear';
+import { MASTER_CLOCK_SOURCE, offsetName, patchCurrent, patchName, patchSet, rearTouch, sourceOf, sources } from './rear';
 import { openDotMenu, type DotChoice } from '../../src/views/xtm/lib/dot-select';
 import { nextZone, zoneOf } from './zone';
 
@@ -334,6 +335,8 @@ function paintDips(root: Element): void {
 
 /** Writes what each clock runs on, on its LTC IN key and bottom-screw assignment control; lit while patched externally. */
 function paintPatches(root: Element): void {
+  // each patched clock's flow is routed to a return line of the M752D (LTC.WBSps.ca CDD.ts)
+  routeClockReturns(Array.from(root.querySelectorAll<HTMLElement>('[data-stc-patch]')).map((patchButton) => sourceOf(patchButton.dataset.stcPatch!)?.id ?? ''));
   root.querySelectorAll<HTMLElement>('[data-stc-patch]').forEach((patchButton) => {
     const name = patchName(patchButton.dataset.stcPatch!), keyText = `LTC IN · ${name}`, on = name !== 'COMPUTER';
     if (patchButton.textContent !== keyText) patchButton.textContent = keyText;
