@@ -19,10 +19,13 @@
  * Why a separate file: two faces share one dial.
  */
 
-import { WBS_LOGO, MCCURDY_LOGO } from './logos';
+import { WARD_BECK_BADGE, MCCURDY_BADGE, type BrandBadge } from '../../src/views/xtm/lib/brand-badges';
 import { clockWall } from './rear';
 import { wall } from './zone';
 import { windPress, faultOf, faultArm, statusOf, paintBlink, ring } from './mishaps';
+
+/** A badge's width for its height (the badge files are 800 by 320). */
+const BADGE_SHAPE = 800 / 320;
 
 /** The sizes of one dial: the radius of the face, of the numbers, of the hands. */
 export interface Dial { face: number; tick: number; numberRadius12: number; numberSize12: number; numberRadius24: number; numberSize24: number; hour: number; minute: number; second: number; lineWidth: number }
@@ -56,8 +59,10 @@ export function dialHtml(dial: Dial): string {
   // the brand under the centre, as LEITCH is printed on its dials: the WBS (Ward-Beck Systems) and McCurdy Radio logos side by side
   // (user, 2026-12-19: "the WBS logos and the Mccurdy Radio logos should be on the clocks"), or the look's own word
   // (LEITCH, MXL (Media eXchange Layer), APK (APK.audio): paintHands shows the one or the other)
-  const logoHeight = dial.face * 0.11, wbsLogoWidth = logoHeight * (83 / 28), mccurdyLogoWidth = logoHeight * (860 / 410), gap = logoHeight * 0.35, logoLeft = -(wbsLogoWidth + gap + mccurdyLogoWidth) / 2, logoTop = dial.face * 0.34 - logoHeight / 2;
-  const logos = `<g class="stc-logos" aria-label="Ward-Beck Systems · McCurdy Radio"><svg x="${logoLeft.toFixed(1)}" y="${logoTop.toFixed(1)}" width="${wbsLogoWidth.toFixed(1)}" height="${logoHeight.toFixed(1)}" viewBox="${WBS_LOGO.viewBox}">${WBS_LOGO.body}</svg><svg x="${(logoLeft + wbsLogoWidth + gap).toFixed(1)}" y="${logoTop.toFixed(1)}" width="${mccurdyLogoWidth.toFixed(1)}" height="${logoHeight.toFixed(1)}" viewBox="${MCCURDY_LOGO.viewBox}">${MCCURDY_LOGO.body(`stcMc${glowNumber}`)}</svg></g>`;
+  // the marks are the looks' own badges (src/views/xtm/lib/brand-badges.ts), flat: a dial is small on screen
+  const logoHeight = dial.face * 0.11, logoWidth = logoHeight * BADGE_SHAPE, gap = logoHeight * 0.35, logoLeft = -(2 * logoWidth + gap) / 2, logoTop = dial.face * 0.34 - logoHeight / 2;
+  const badge = (brand: BrandBadge, left: number) => `<image href="${brand.flat}" x="${left.toFixed(1)}" y="${logoTop.toFixed(1)}" width="${logoWidth.toFixed(1)}" height="${logoHeight.toFixed(1)}"/>`;
+  const logos = `<g class="stc-logos" aria-label="Ward-Beck.ca · McCurdy Radio">${badge(WARD_BECK_BADGE, logoLeft)}${badge(MCCURDY_BADGE, logoLeft + logoWidth + gap)}</g>`;
   return `${rim}${screws}<g class="stc-ticks">${ticks}</g>${numbers(dial.numberRadius12, dial.numberSize12, 'stc-n12', 0)}${numbers(dial.numberRadius24, dial.numberSize24, 'stc-n24', 12)}<text class="stc-brand" y="${(dial.face * 0.3).toFixed(1)}" font-size="${(dial.face * 0.12).toFixed(1)}"></text>${logos}`;
 }
 

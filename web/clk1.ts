@@ -21,7 +21,7 @@
  * Why a separate file: one face, one file. index.ts puts it in the `LEITCH CLOCKS` buckets after the parliamentary clock.
  */
 
-import { MCCURDY_LOGO } from './logos';
+import { MCCURDY_BADGE } from '../../src/views/xtm/lib/brand-badges';
 
 const STORAGE_KEY = 'wbs-m752c-k';
 /** The centre of the dial in the SVG (Scalable Vector Graphics) (viewBox 0 0 600 740). */
@@ -100,7 +100,6 @@ export function clk1Html(): string {
         <radialGradient id="stcClkCase" cx="45%" cy="40%" r="62%"><stop offset="0%" stop-color="#b9bec3"/><stop offset="70%" stop-color="#8d9399"/><stop offset="100%" stop-color="#5d6268"/></radialGradient>
         <radialGradient id="stcClkDial" cx="45%" cy="40%" r="65%"><stop offset="0%" stop-color="#ffffff"/><stop offset="80%" stop-color="#f3f3ef"/><stop offset="100%" stop-color="#dcdcd6"/></radialGradient>
         <linearGradient id="stcClkApron" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#3b4048"/><stop offset="100%" stop-color="#1c1f24"/></linearGradient>
-        <symbol id="stcClkLogo" viewBox="${MCCURDY_LOGO.viewBox}">${MCCURDY_LOGO.body('stcClkLogoFill')}</symbol>
       </defs>
       <path d="M118 540 L482 540 L452 690 Q448 702 434 702 L166 702 Q152 702 148 690 Z" fill="url(#stcClkApron)" stroke="#111" stroke-width="2"/>
       <circle cx="${CENTRE}" cy="${CENTRE}" r="292" fill="url(#stcClkCase)" stroke="#4a4f55" stroke-width="3"/>
@@ -108,7 +107,7 @@ export function clk1Html(): string {
       <circle cx="${CENTRE}" cy="${CENTRE}" r="262" fill="url(#stcClkDial)"/>
       <g class="stc-clk-bars" fill="#141414">${bars}</g>
       <g class="stc-clk-numerals" fill="#141414" font-family="'Futura', 'Century Gothic', 'Avenir Next', 'Helvetica Neue', Arial, sans-serif" font-weight="700" font-size="62" text-anchor="middle" dominant-baseline="central">${numerals}</g>
-      <use href="#stcClkLogo" x="262" y="370" width="76" height="36"/>
+      <image href="${MCCURDY_BADGE.cast}" x="255" y="370" width="90" height="36"><title>${MCCURDY_BADGE.name}</title></image>
       <text x="${CENTRE}" y="432" class="stc-clk-made">WESTERN GERMANY</text>
       <g data-clk-hand="hour"><path d="M288 330 L292 168 Q300 150 308 168 L312 330 Z" fill="#111"/></g>
       <g data-clk-hand="minute"><path d="M291 336 L294 92 Q300 78 306 92 L309 336 Z" fill="#111"/></g>
