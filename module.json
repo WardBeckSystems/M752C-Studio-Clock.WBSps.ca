@@ -1,446 +1,473 @@
 {
-  "modules": [
-    {
-      "model": "M752C-L",
-      "name": "LED Studio Clock",
-      "does": "THE TIME OF DAY ON RED LEDS, SENT AS LTC AND ANC",
-      "view": "clocks",
-      "archive": null,
-      "from": "M752",
-      "core": {
-        "repo": "WardBeckSystems/M752C-Studio-Clock.WBSps.ca",
-        "path": "rust/src",
-        "crate": "wbs-clocks"
-      },
-      "engine": {
-        "plugin": "clocks",
-        "device": "clocks-l"
-      },
-      "io": {
-        "in": "none",
-        "out": "audio"
-      },
-      "guide": [
-        "PUSH the zone name to step it.",
-        "PUSH LTC IN for a running timecode.",
-        "WATCH the ring fill to the second."
-      ]
-    },
-    {
-      "model": "M752C-D",
-      "name": "Desk Clock",
-      "does": "A LITTLE CLOCK IN AN OPEN MODULE",
-      "view": "clocks",
-      "archive": null,
-      "from": "M752",
-      "core": {
-        "repo": "WardBeckSystems/M752C-Studio-Clock.WBSps.ca",
-        "path": "rust/src",
-        "crate": "wbs-clocks"
-      },
-      "engine": {
-        "plugin": "clocks",
-        "device": "clocks-a"
-      },
-      "io": {
-        "in": "none",
-        "out": "audio"
-      },
-      "guide": [
-        "PUSH the MOTOR line: 1 or 3 motors.",
-        "HOLD and drag the case to turn it.",
-        "PUSH LTC IN for a running timecode.",
-        "WATCH the hands wind to the time."
-      ]
-    },
-    {
-      "model": "M752C-A",
-      "name": "Analog Studio Clock",
-      "does": "THE TIME OF DAY ON HANDS, SENT AS LTC AND ANC",
-      "view": "clocks",
-      "archive": null,
-      "from": "M752",
-      "core": {
-        "repo": "WardBeckSystems/M752C-Studio-Clock.WBSps.ca",
-        "path": "rust/src",
-        "crate": "wbs-clocks"
-      },
-      "engine": {
-        "plugin": "clocks",
-        "device": "clocks-a"
-      },
-      "io": {
-        "in": "none",
-        "out": "audio"
-      },
-      "guide": [
-        "PUSH the red zone name to step it.",
-        "PUSH the dial: second hand steps or sweeps.",
-        "PUSH the MOTOR line: 1 or 3 motors.",
-        "PUSH LTC IN for a running timecode.",
-        "WATCH the hands catch up to the time."
-      ]
-    },
-    {
-      "model": "M752C-B",
-      "name": "Desk-top Digital Clock",
-      "does": "THE LED CLOCK'S TIME IN A BEIGE DESK-TOP BOX",
-      "view": "clocks",
-      "archive": null,
-      "from": "M752",
-      "core": {
-        "repo": "WardBeckSystems/M752C-Studio-Clock.WBSps.ca",
-        "path": "rust/src",
-        "crate": "wbs-clocks"
-      },
-      "engine": {
-        "plugin": "clocks",
-        "device": "clocks-l"
-      },
-      "io": {
-        "in": "none",
-        "out": "none"
-      },
-      "guide": [
-        "HOLD and drag the box to turn it.",
-        "PUSH LTC IN for a running timecode.",
-        "WATCH the time and its zone."
-      ]
-    },
-    {
-      "model": "M752C-S",
-      "name": "Clock System Driver",
-      "does": "DRIVES THE CLOCKS: EXTERNAL REFERENCE, CORRECTION MODE",
-      "view": "clocks",
-      "archive": null,
-      "from": "M752",
-      "core": {
-        "repo": "WardBeckSystems/M752C-Studio-Clock.WBSps.ca",
-        "path": "rust/src",
-        "crate": "wbs-clocks"
-      },
-      "engine": {
-        "plugin": "clocks",
-        "device": "clocks-l"
-      },
-      "io": {
-        "in": "none",
-        "out": "none"
-      },
-      "guide": [
-        "PUSH LTC IN on a clock for timecode.",
-        "WATCH EXTERNAL REFERENCE light while it is patched.",
-        "PUSH the zone name on the M752C-A.",
-        "WATCH CORRECTION MODE light while hands catch up."
-      ]
-    },
-    {
-      "model": "M752G-A",
-      "name": "SPG Phase & Input Status",
-      "does": "SYNC PULSE GENERATOR: PHASE, INPUT AND LOCK LAMPS",
-      "view": "clocks",
-      "archive": null,
-      "from": "M752",
-      "core": {
-        "repo": "WardBeckSystems/M752C-Studio-Clock.WBSps.ca",
-        "path": "rust/src",
-        "crate": "wbs-clocks"
-      },
-      "engine": {
-        "plugin": "clocks",
-        "device": "clocks-l"
-      },
-      "io": {
-        "in": "none",
-        "out": "none"
-      },
-      "guide": [
-        "WATCH INT REF light: nothing is patched.",
-        "PUSH LTC IN on the M752C-L for timecode.",
-        "WATCH LCKD and PRES light: locked."
-      ]
-    },
-    {
-      "model": "M752G-B",
-      "name": "SPG Levels & Color Black",
-      "does": "SYNC PULSE GENERATOR: LEVELS AND COLOR BLACK",
-      "view": "clocks",
-      "archive": null,
-      "from": "M752",
-      "core": {
-        "repo": "WardBeckSystems/M752C-Studio-Clock.WBSps.ca",
-        "path": "rust/src",
-        "crate": "wbs-clocks"
-      },
-      "engine": {
-        "plugin": "clocks",
-        "device": "clocks-l"
-      },
-      "io": {
-        "in": "none",
-        "out": "none"
-      },
-      "guide": [
-        "PUSH LTC IN on the M752C-L.",
-        "WATCH LCKD light on the M752G-A.",
-        "WATCH the trims here: they are for show."
-      ]
-    },
-    {
-      "model": "M752G-C",
-      "name": "Sync Pulse Generator",
-      "does": "SYNC PULSE GENERATOR NAMEPLATE",
-      "view": "clocks",
-      "archive": null,
-      "from": "M752",
-      "core": {
-        "repo": "WardBeckSystems/M752C-Studio-Clock.WBSps.ca",
-        "path": "rust/src",
-        "crate": "wbs-clocks"
-      },
-      "engine": {
-        "plugin": "clocks",
-        "device": "clocks-l"
-      },
-      "io": {
-        "in": "none",
-        "out": "none"
-      },
-      "guide": [
-        "WATCH the name: SYNC PULSE GENERATOR.",
-        "PUSH LTC IN on the M752C-L.",
-        "WATCH LCKD light on the M752G-A."
-      ]
-    },
-    {
-      "model": "M752C-U",
-      "name": "12-inch Digital Clock",
-      "does": "A RING OF LEDS TO THE SECOND AROUND RED DIGITS",
-      "view": "clocks",
-      "archive": null,
-      "from": "M752",
-      "core": {
-        "repo": "WardBeckSystems/M752C-Studio-Clock.WBSps.ca",
-        "path": "rust/src",
-        "crate": "wbs-clocks"
-      },
-      "engine": {
-        "plugin": "clocks",
-        "device": "clocks-l"
-      },
-      "io": {
-        "in": "none",
-        "out": "none"
-      },
-      "guide": [
-        "PUSH the zone name on the M752C-L.",
-        "PUSH LTC IN for a running timecode.",
-        "WATCH the ring fill to the second."
-      ]
-    },
-    {
-      "model": "M752C-W",
-      "name": "14-inch Wall Clock",
-      "does": "WALL CLOCK, 1-12 BLACK, 13-24 RED, CHUNKY HANDS",
-      "view": "clocks",
-      "archive": null,
-      "from": "M752",
-      "core": {
-        "repo": "WardBeckSystems/M752C-Studio-Clock.WBSps.ca",
-        "path": "rust/src",
-        "crate": "wbs-clocks"
-      },
-      "engine": {
-        "plugin": "clocks",
-        "device": "clocks-l"
-      },
-      "io": {
-        "in": "none",
-        "out": "none"
-      },
-      "guide": [
-        "PUSH LTC IN for a running timecode.",
-        "PUSH the case to see its back.",
-        "PUSH the case again for the front.",
-        "WATCH the hands step each second."
-      ]
-    },
-    {
-      "model": "M752C-T",
-      "name": "One-Hour Up/Down Timer",
-      "does": "COUNTS UP TO THE HOUR OR DOWN TO ZERO ON FAT HANDS",
-      "view": "clocks",
-      "archive": null,
-      "from": "M752",
-      "core": {
-        "repo": "WardBeckSystems/M752C-Studio-Clock.WBSps.ca",
-        "path": "web",
-        "crate": null
-      },
-      "engine": null,
-      "io": {
-        "in": "none",
-        "out": "none"
-      },
-      "guide": [
-        "PICK UP or DOWN.",
-        "PUSH the dial to set the minutes.",
-        "PUSH START, then STOP to hold it.",
-        "WATCH the red light blink at the end."
-      ]
-    },
-    {
-      "model": "M752C-P",
-      "name": "Parliamentary Prototype",
-      "does": "A METRIC DAY-HOUR COUNTDOWN ON FOUR COUNTER-CLOCKWISE HANDS",
-      "view": "clocks",
-      "archive": null,
-      "from": "M752",
-      "core": {
-        "repo": "WardBeckSystems/M752C-Studio-Clock.WBSps.ca",
-        "path": "web",
-        "crate": null
-      },
-      "engine": null,
-      "io": {
-        "in": "none",
-        "out": "none"
-      },
-      "guide": [
-        "PUSH 10 MH to step the length.",
-        "PUSH START or PAUSE.",
-        "PUSH SYNC for the metric hours left today.",
-        "WATCH the hands: blue hour, orange minute.",
-        "WATCH red seconds, green the 20 s pace."
-      ]
-    },
-    {
-      "model": "M752C-K",
-      "name": "Master Clock CLK-1",
-      "does": "STEPS EVERY CLOCK ONCE A SECOND; HOLD, 2X AND 5X SET THEM",
-      "view": "clocks",
-      "archive": null,
-      "from": "M752",
-      "core": {
-        "repo": "WardBeckSystems/M752C-Studio-Clock.WBSps.ca",
-        "path": "web",
-        "crate": null
-      },
-      "engine": null,
-      "io": {
-        "in": "none",
-        "out": "none"
-      },
-      "guide": [
-        "PUSH HOLD when the clocks run ahead.",
-        "HOLD 2X when they run behind.",
-        "WATCH the second hand step each second."
-      ]
-    },
-    {
-      "model": "M752C-M",
-      "name": "Metric Day Math",
-      "does": "THE METRIC DAY WORKED OUT LIVE, AND ITS CONVERSION FACTORS",
-      "view": "clocks",
-      "archive": null,
-      "from": "M752",
-      "core": {
-        "repo": "WardBeckSystems/M752C-Studio-Clock.WBSps.ca",
-        "path": "web",
-        "crate": null
-      },
-      "engine": null,
-      "io": {
-        "in": "none",
-        "out": "none"
-      },
-      "guide": [
-        "WATCH COMPUTER: this computer's time of day.",
-        "WATCH SECONDS OF THE DAY count up.",
-        "WATCH METRIC TIME: those seconds ÷ 8 640.",
-        "WATCH the factors: 1 MH is 2.4 H."
-      ]
-    },
-    {
-      "model": "M752C-UB",
-      "name": "12-inch Digital Clock, black front",
-      "does": "A RING OF LEDS TO THE SECOND, BLACK FRONT",
-      "view": "clocks",
-      "archive": null,
-      "from": "M752",
-      "core": {
-        "repo": "WardBeckSystems/M752C-Studio-Clock.WBSps.ca",
-        "path": "rust/src",
-        "crate": "wbs-clocks"
-      },
-      "engine": {
-        "plugin": "clocks",
-        "device": "clocks-l"
-      },
-      "io": {
-        "in": "none",
-        "out": "none"
-      },
-      "guide": [
-        "PUSH the zone name on the M752C-L.",
-        "PUSH LTC IN for a running timecode.",
-        "WATCH the ring fill to the second."
-      ]
-    },
-    {
-      "model": "M752C-V",
-      "name": "Digital Time Display",
-      "does": "BIG RED H:MM:SS ON A 1 RU BLUE PANEL",
-      "view": "clocks",
-      "archive": null,
-      "from": "M752",
-      "core": {
-        "repo": "WardBeckSystems/M752C-Studio-Clock.WBSps.ca",
-        "path": "rust/src",
-        "crate": "wbs-clocks"
-      },
-      "engine": {
-        "plugin": "clocks",
-        "device": "clocks-l"
-      },
-      "io": {
-        "in": "none",
-        "out": "none"
-      },
-      "guide": [
-        "PUSH the digits to step a display's zone.",
-        "PUSH the tape to write its name.",
-        "PUSH LTC IN for a running timecode.",
-        "WATCH five times, one in each zone."
-      ]
-    },
-    {
-      "model": "M752C-H",
-      "name": "Vertical Digital Time Display",
-      "does": "RECEIVER 1'S TIMECODE, HH / MM / SS STACKED, SWITCHES ON ITS BACK",
-      "view": "clocks",
-      "archive": null,
-      "from": "M752",
-      "core": {
-        "repo": "WardBeckSystems/M752C-Studio-Clock.WBSps.ca",
-        "path": "rust/src",
-        "crate": "wbs-clocks"
-      },
-      "engine": {
-        "plugin": "ltc",
-        "device": "tc-r1"
-      },
-      "io": {
-        "in": "audio",
-        "out": "none"
-      },
-      "guide": [
-        "PUSH LTC IN for a running timecode.",
-        "PUSH the display to turn it round.",
-        "PUSH a switch on the back: set it.",
-        "PUSH the back to turn it again.",
-        "WATCH the time stacked in three pairs."
-      ]
-    }
-  ]
+ "modules": [
+  {
+   "model": "M752C-L",
+   "name": "LED Studio Clock",
+   "does": "THE TIME OF DAY ON RED LEDS, SENT AS LTC AND ANC",
+   "view": "clocks",
+   "archive": null,
+   "from": "M752",
+   "core": {
+    "repo": "WardBeckSystems/M752C-Studio-Clock.WBSps.ca",
+    "path": "rust/src",
+    "crate": "wbs-clocks"
+   },
+   "engine": {
+    "plugin": "clocks",
+    "device": "clocks-l"
+   },
+   "io": {
+    "in": "none",
+    "out": "audio"
+   },
+   "guide": [
+    "PUSH the zone name to step it.",
+    "PUSH LTC IN for a running timecode.",
+    "WATCH the ring fill to the second."
+   ]
+  },
+  {
+   "model": "M752C-D",
+   "name": "Desk Clock",
+   "does": "A LITTLE CLOCK IN AN OPEN MODULE",
+   "view": "clocks",
+   "archive": null,
+   "from": "M752",
+   "core": {
+    "repo": "WardBeckSystems/M752C-Studio-Clock.WBSps.ca",
+    "path": "rust/src",
+    "crate": "wbs-clocks"
+   },
+   "engine": {
+    "plugin": "clocks",
+    "device": "clocks-a"
+   },
+   "io": {
+    "in": "none",
+    "out": "audio"
+   },
+   "guide": [
+    "PUSH the MOTOR line: 1 or 3 motors.",
+    "HOLD and drag the case to turn it.",
+    "PUSH LTC IN for a running timecode.",
+    "WATCH the hands wind to the time."
+   ]
+  },
+  {
+   "model": "M752C-A",
+   "name": "Analog Studio Clock",
+   "does": "THE TIME OF DAY ON HANDS, SENT AS LTC AND ANC",
+   "view": "clocks",
+   "archive": null,
+   "from": "M752",
+   "core": {
+    "repo": "WardBeckSystems/M752C-Studio-Clock.WBSps.ca",
+    "path": "rust/src",
+    "crate": "wbs-clocks"
+   },
+   "engine": {
+    "plugin": "clocks",
+    "device": "clocks-a"
+   },
+   "io": {
+    "in": "none",
+    "out": "audio"
+   },
+   "guide": [
+    "PUSH the red zone name to step it.",
+    "PUSH the dial: second hand steps or sweeps.",
+    "PUSH the MOTOR line: 1 or 3 motors.",
+    "PUSH LTC IN for a running timecode.",
+    "WATCH the hands catch up to the time."
+   ]
+  },
+  {
+   "model": "M752C-B",
+   "name": "Desk-top Digital Clock",
+   "does": "THE LED CLOCK'S TIME IN A BEIGE DESK-TOP BOX",
+   "view": "clocks",
+   "archive": null,
+   "from": "M752",
+   "core": {
+    "repo": "WardBeckSystems/M752C-Studio-Clock.WBSps.ca",
+    "path": "rust/src",
+    "crate": "wbs-clocks"
+   },
+   "engine": {
+    "plugin": "clocks",
+    "device": "clocks-l"
+   },
+   "io": {
+    "in": "none",
+    "out": "none"
+   },
+   "guide": [
+    "HOLD and drag the box to turn it.",
+    "PUSH LTC IN for a running timecode.",
+    "WATCH the time and its zone."
+   ]
+  },
+  {
+   "model": "M752C-S",
+   "name": "Clock System Driver",
+   "does": "DRIVES THE CLOCKS: EXTERNAL REFERENCE, CORRECTION MODE",
+   "view": "clocks",
+   "archive": null,
+   "from": "M752",
+   "core": {
+    "repo": "WardBeckSystems/M752C-Studio-Clock.WBSps.ca",
+    "path": "rust/src",
+    "crate": "wbs-clocks"
+   },
+   "engine": {
+    "plugin": "clocks",
+    "device": "clocks-l"
+   },
+   "io": {
+    "in": "none",
+    "out": "none"
+   },
+   "guide": [
+    "PUSH LTC IN on a clock for timecode.",
+    "WATCH EXTERNAL REFERENCE light while it is patched.",
+    "PUSH the zone name on the M752C-A.",
+    "WATCH CORRECTION MODE light while hands catch up."
+   ]
+  },
+  {
+   "model": "M752G-A",
+   "name": "SPG Phase & Input Status",
+   "does": "SYNC PULSE GENERATOR: PHASE, INPUT AND LOCK LAMPS",
+   "view": "clocks",
+   "archive": null,
+   "from": "M752",
+   "core": {
+    "repo": "WardBeckSystems/M752C-Studio-Clock.WBSps.ca",
+    "path": "rust/src",
+    "crate": "wbs-clocks"
+   },
+   "engine": {
+    "plugin": "clocks",
+    "device": "clocks-l"
+   },
+   "io": {
+    "in": "none",
+    "out": "none"
+   },
+   "guide": [
+    "WATCH INT REF light: nothing is patched.",
+    "PUSH LTC IN on the M752C-L for timecode.",
+    "WATCH LCKD and PRES light: locked."
+   ]
+  },
+  {
+   "model": "M752G-B",
+   "name": "SPG Levels & Color Black",
+   "does": "SYNC PULSE GENERATOR: LEVELS AND COLOR BLACK",
+   "view": "clocks",
+   "archive": null,
+   "from": "M752",
+   "core": {
+    "repo": "WardBeckSystems/M752C-Studio-Clock.WBSps.ca",
+    "path": "rust/src",
+    "crate": "wbs-clocks"
+   },
+   "engine": {
+    "plugin": "clocks",
+    "device": "clocks-l"
+   },
+   "io": {
+    "in": "none",
+    "out": "none"
+   },
+   "guide": [
+    "PUSH LTC IN on the M752C-L.",
+    "WATCH LCKD light on the M752G-A.",
+    "WATCH the trims here: they are for show."
+   ]
+  },
+  {
+   "model": "M752G-C",
+   "name": "Sync Pulse Generator",
+   "does": "SYNC PULSE GENERATOR NAMEPLATE",
+   "view": "clocks",
+   "archive": null,
+   "from": "M752",
+   "core": {
+    "repo": "WardBeckSystems/M752C-Studio-Clock.WBSps.ca",
+    "path": "rust/src",
+    "crate": "wbs-clocks"
+   },
+   "engine": {
+    "plugin": "clocks",
+    "device": "clocks-l"
+   },
+   "io": {
+    "in": "none",
+    "out": "none"
+   },
+   "guide": [
+    "WATCH the name: SYNC PULSE GENERATOR.",
+    "PUSH LTC IN on the M752C-L.",
+    "WATCH LCKD light on the M752G-A."
+   ]
+  },
+  {
+   "model": "M752C-U",
+   "name": "12-inch Digital Clock",
+   "does": "A RING OF LEDS TO THE SECOND AROUND RED DIGITS",
+   "view": "clocks",
+   "archive": null,
+   "from": "M752",
+   "core": {
+    "repo": "WardBeckSystems/M752C-Studio-Clock.WBSps.ca",
+    "path": "rust/src",
+    "crate": "wbs-clocks"
+   },
+   "engine": {
+    "plugin": "clocks",
+    "device": "clocks-l"
+   },
+   "io": {
+    "in": "none",
+    "out": "none"
+   },
+   "guide": [
+    "PUSH the zone name on the M752C-L.",
+    "PUSH LTC IN for a running timecode.",
+    "WATCH the ring fill to the second."
+   ]
+  },
+  {
+   "model": "M752C-W",
+   "name": "14-inch Wall Clock",
+   "does": "WALL CLOCK, 1-12 BLACK, 13-24 RED, CHUNKY HANDS",
+   "view": "clocks",
+   "archive": null,
+   "from": "M752",
+   "core": {
+    "repo": "WardBeckSystems/M752C-Studio-Clock.WBSps.ca",
+    "path": "rust/src",
+    "crate": "wbs-clocks"
+   },
+   "engine": {
+    "plugin": "clocks",
+    "device": "clocks-l"
+   },
+   "io": {
+    "in": "none",
+    "out": "none"
+   },
+   "guide": [
+    "PUSH LTC IN for a running timecode.",
+    "PUSH the case to see its back.",
+    "PUSH the case again for the front.",
+    "WATCH the hands step each second."
+   ]
+  },
+  {
+   "model": "M752C-T",
+   "name": "One-Hour Up/Down Timer",
+   "does": "COUNTS UP TO THE HOUR OR DOWN TO ZERO ON FAT HANDS",
+   "view": "clocks",
+   "archive": null,
+   "from": "M752",
+   "core": {
+    "repo": "WardBeckSystems/M752C-Studio-Clock.WBSps.ca",
+    "path": "web",
+    "crate": null
+   },
+   "engine": null,
+   "io": {
+    "in": "none",
+    "out": "none"
+   },
+   "guide": [
+    "PICK UP or DOWN.",
+    "PUSH the dial to set the minutes.",
+    "PUSH START, then STOP to hold it.",
+    "WATCH the red light blink at the end."
+   ]
+  },
+  {
+   "model": "M752C-P",
+   "name": "Parliamentary Prototype",
+   "does": "A METRIC DAY-HOUR COUNTDOWN ON FOUR COUNTER-CLOCKWISE HANDS",
+   "view": "clocks",
+   "archive": null,
+   "from": "M752",
+   "core": {
+    "repo": "WardBeckSystems/M752C-Studio-Clock.WBSps.ca",
+    "path": "web",
+    "crate": null
+   },
+   "engine": null,
+   "io": {
+    "in": "none",
+    "out": "none"
+   },
+   "guide": [
+    "PUSH 10 MH to step the length.",
+    "PUSH START or PAUSE.",
+    "PUSH SYNC for the metric hours left today.",
+    "WATCH the hands: blue hour, orange minute.",
+    "WATCH red seconds, green the 20 s pace."
+   ]
+  },
+  {
+   "model": "M752C-K",
+   "name": "Master Clock CLK-1",
+   "does": "STEPS EVERY CLOCK ONCE A SECOND; HOLD, 2X AND 5X SET THEM",
+   "view": "clocks",
+   "archive": null,
+   "from": "M752",
+   "core": {
+    "repo": "WardBeckSystems/M752C-Studio-Clock.WBSps.ca",
+    "path": "web",
+    "crate": null
+   },
+   "engine": null,
+   "io": {
+    "in": "none",
+    "out": "none"
+   },
+   "guide": [
+    "PUSH HOLD when the clocks run ahead.",
+    "HOLD 2X when they run behind.",
+    "WATCH the second hand step each second."
+   ]
+  },
+  {
+   "model": "M752C-M",
+   "name": "Metric Day Math",
+   "does": "THE METRIC DAY WORKED OUT LIVE, AND ITS CONVERSION FACTORS",
+   "view": "clocks",
+   "archive": null,
+   "from": "M752",
+   "core": {
+    "repo": "WardBeckSystems/M752C-Studio-Clock.WBSps.ca",
+    "path": "web",
+    "crate": null
+   },
+   "engine": null,
+   "io": {
+    "in": "none",
+    "out": "none"
+   },
+   "guide": [
+    "WATCH COMPUTER: this computer's time of day.",
+    "WATCH SECONDS OF THE DAY count up.",
+    "WATCH METRIC TIME: those seconds ÷ 8 640.",
+    "WATCH the factors: 1 MH is 2.4 H."
+   ]
+  },
+  {
+   "model": "M752C-UB",
+   "name": "12-inch Digital Clock, black front",
+   "does": "A RING OF LEDS TO THE SECOND, BLACK FRONT",
+   "view": "clocks",
+   "archive": null,
+   "from": "M752",
+   "core": {
+    "repo": "WardBeckSystems/M752C-Studio-Clock.WBSps.ca",
+    "path": "rust/src",
+    "crate": "wbs-clocks"
+   },
+   "engine": {
+    "plugin": "clocks",
+    "device": "clocks-l"
+   },
+   "io": {
+    "in": "none",
+    "out": "none"
+   },
+   "guide": [
+    "PUSH the zone name on the M752C-L.",
+    "PUSH LTC IN for a running timecode.",
+    "WATCH the ring fill to the second."
+   ]
+  },
+  {
+   "model": "M752C-V",
+   "name": "Digital Time Display",
+   "does": "BIG RED H:MM:SS ON A 1 RU BLUE PANEL",
+   "view": "clocks",
+   "archive": null,
+   "from": "M752",
+   "core": {
+    "repo": "WardBeckSystems/M752C-Studio-Clock.WBSps.ca",
+    "path": "rust/src",
+    "crate": "wbs-clocks"
+   },
+   "engine": {
+    "plugin": "clocks",
+    "device": "clocks-l"
+   },
+   "io": {
+    "in": "none",
+    "out": "none"
+   },
+   "guide": [
+    "PUSH the digits to step a display's zone.",
+    "PUSH the tape to write its name.",
+    "PUSH LTC IN for a running timecode.",
+    "WATCH five times, one in each zone."
+   ]
+  },
+  {
+   "model": "M752C-H",
+   "name": "Vertical Digital Time Display",
+   "does": "RECEIVER 1'S TIMECODE, HH / MM / SS STACKED, SWITCHES ON ITS BACK",
+   "view": "clocks",
+   "archive": null,
+   "from": "M752",
+   "core": {
+    "repo": "WardBeckSystems/M752C-Studio-Clock.WBSps.ca",
+    "path": "rust/src",
+    "crate": "wbs-clocks"
+   },
+   "engine": {
+    "plugin": "ltc",
+    "device": "tc-r1"
+   },
+   "io": {
+    "in": "audio",
+    "out": "none"
+   },
+   "guide": [
+    "PUSH LTC IN for a running timecode.",
+    "PUSH the display to turn it round.",
+    "PUSH a switch on the back: set it.",
+    "PUSH the back to turn it again.",
+    "WATCH the time stacked in three pairs."
+   ]
+  },
+  {
+   "model": "M752V",
+   "name": "LTC VU Meters",
+   "does": "A LITTLE VU FOR EACH CLOCK'S TIMECODE OUT",
+   "view": "clocks",
+   "archive": null,
+   "from": "M752",
+   "core": {
+    "repo": "WardBeckSystems/M752C-Studio-Clock.WBSps.ca",
+    "path": "web/vu.ts",
+    "crate": null
+   },
+   "engine": {
+    "plugin": "clocks",
+    "device": "clocks-l"
+   },
+   "io": {
+    "in": "none",
+    "out": "none"
+   },
+   "guide": [
+    "WATCH a needle for each clock.",
+    "WATCH the red zone: too hot.",
+    "PUSH LTC IN to patch a clock.",
+    "WATCH a needle at rest: no source."
+   ]
+  }
+ ]
 }
