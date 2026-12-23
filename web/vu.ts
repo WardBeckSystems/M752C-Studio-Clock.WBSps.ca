@@ -1,6 +1,6 @@
 /*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
 /**
- * M752V LTC (Linear Timecode) VU: a little VU meter for the SMPTE (Society of Motion Picture and Television Engineers) timecode output of each
+ * M752V LTC (Linear Timecode) VU (Volume Unit): a little VU meter for the SMPTE (Society of Motion Picture and Television Engineers) timecode output of each
  * clock on screen (user, 2026-12-22: "we need to add some little VU meters in there to monitor all the SMPTE time code outputs of all the clocks
  * on screen"). One needle for each clock that tells the time, named by its model, laid out like the Leitch module beside it.
  *
@@ -15,7 +15,7 @@ import { sourceOf } from './rear';
 
 /** 0 VU sits at this level of the digital scale: the usual LTC alignment. */
 const NOMINAL_DBFS = -18;
-/** The scale: from this many dB under 0 VU to this many over. */
+/** The scale: from this many decibels under 0 VU to this many over. */
 const SCALE_LOW = -20;
 const SCALE_HIGH = 3;
 
@@ -28,7 +28,7 @@ export function vuHtml(): string {
   </section>`;
 }
 
-/** Gives the needle angle in degrees (-50 to +50) of a level in dB relative to 0 VU. */
+/** Gives the needle angle in degrees (-50 to +50) of a level in decibels relative to 0 VU. */
 const angleOf = (decibels: number): number => {
   const clamped = Math.max(SCALE_LOW, Math.min(SCALE_HIGH, decibels));
   return -50 + ((clamped - SCALE_LOW) / (SCALE_HIGH - SCALE_LOW)) * 100;
@@ -46,7 +46,7 @@ const meterHtml = (clockKey: string, model: string): string => `<figure class="s
 /** The needle position of each meter, so that it falls back slowly like a real needle. */
 const positions = new Map<string, number>();
 
-/** Gives the level of a clock's timecode output in dB relative to 0 VU, or null when it has no source. */
+/** Gives the level of a clock's timecode output in decibels relative to 0 VU, or null when it has no source. */
 function levelOf(clockKey: string, now: number): number | null {
   const source = sourceOf(clockKey, now);
   if (source) {
