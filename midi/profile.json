@@ -1,0 +1,143 @@
+{
+  "midi_ci_version": 2,
+  "status": "draft",
+  "profile_messages": {
+    "20": "Profile Inquiry",
+    "21": "Reply to Profile Inquiry",
+    "22": "Set Profile On",
+    "23": "Set Profile Off",
+    "24": "Profile Enabled Report",
+    "25": "Profile Disabled Report"
+  },
+  "models": [
+    "M752C-A",
+    "M752C-B",
+    "M752C-D",
+    "M752C-H",
+    "M752C-K",
+    "M752C-L",
+    "M752C-M",
+    "M752C-P",
+    "M752C-S",
+    "M752C-T",
+    "M752C-U",
+    "M752C-UB",
+    "M752C-V",
+    "M752C-W",
+    "M752G-A",
+    "M752G-B",
+    "M752G-C",
+    "M752V"
+  ],
+  "names": [
+    "LED Studio Clock",
+    "Desk Clock",
+    "Analog Studio Clock",
+    "Desk-top Digital Clock",
+    "Clock System Driver",
+    "SPG Phase & Input Status",
+    "SPG Levels & Color Black",
+    "Sync Pulse Generator",
+    "12-inch Digital Clock",
+    "14-inch Wall Clock",
+    "One-Hour Up/Down Timer",
+    "Parliamentary Prototype",
+    "Master Clock CLK-1",
+    "Metric Day Math",
+    "12-inch Digital Clock, black front",
+    "Digital Time Display",
+    "Vertical Digital Time Display",
+    "LTC VU Meters"
+  ],
+  "devices": [
+    {
+      "plugin": "clocks",
+      "bucket": "CONTROL",
+      "bucket_identifier": 19,
+      "profile_identifier": [
+        "7D",
+        "00",
+        "00",
+        "13",
+        "01"
+      ],
+      "resources": [
+        "ResourceList",
+        "DeviceInfo",
+        "State"
+      ],
+      "parameters": []
+    },
+    {
+      "plugin": "ltc",
+      "bucket": "TIMING",
+      "bucket_identifier": 13,
+      "profile_identifier": [
+        "7D",
+        "00",
+        "00",
+        "0D",
+        "01"
+      ],
+      "resources": [
+        "ResourceList",
+        "DeviceInfo",
+        "State"
+      ],
+      "parameters": [
+        {
+          "path": "ltc/N/computer/active",
+          "kind": "bool"
+        },
+        {
+          "path": "ltc/N/offset/active",
+          "kind": "bool"
+        },
+        {
+          "path": "ltc/N/tai/active",
+          "kind": "bool"
+        },
+        {
+          "path": "ltc/N/utc/active",
+          "kind": "bool"
+        },
+        {
+          "path": "ltc/29df/computer/active",
+          "kind": "bool"
+        },
+        {
+          "path": "ltc/29df/offset/active",
+          "kind": "bool"
+        },
+        {
+          "path": "ltc/29df/utc/active",
+          "kind": "bool"
+        },
+        {
+          "path": "ltc/59df/computer/active",
+          "kind": "bool"
+        },
+        {
+          "path": "ltc/59df/offset/active",
+          "kind": "bool"
+        },
+        {
+          "path": "ltc/59df/utc/active",
+          "kind": "bool"
+        },
+        {
+          "path": "ltc/subcarrier/level",
+          "kind": "number",
+          "min": -80.0,
+          "max": 0.0,
+          "step": 0.5,
+          "unit": "dB"
+        },
+        {
+          "path": "ltc/subcarrier/on",
+          "kind": "bool"
+        }
+      ]
+    }
+  ]
+}
