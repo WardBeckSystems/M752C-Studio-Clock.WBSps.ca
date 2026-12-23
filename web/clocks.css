@@ -358,3 +358,14 @@
 .stc-vu-meter { margin: 0; display: flex; flex-direction: column; align-items: center; gap: 1px; }
 .stc-vu-meter svg { width: 100%; height: auto; display: block; }
 .stc-vu-meter figcaption { font: 800 0.5rem 'Helvetica Neue', Helvetica, Arial, sans-serif; letter-spacing: 0.05em; color: #1b1b1b; }
+
+/* Rounded corners on every face of the two cased clocks (user, 2026-12-22: "the boxes are not sharp, they all have nice smooth rounded corners"):
+   each face of the box is a rounded rectangle, so the corners of the case and its edges turn smoothly. */
+.stc-box-front, .stc-box-top, .stc-box-left, .stc-box-right, .stc-box-bottom, .stc-box-back { border-radius: 4.5cqw; }
+.stc-box-front { overflow: hidden; }
+.stc-box-top { box-shadow: inset 0 -1.5px 0 #c4c1b4, inset 0 0 1.6cqw rgba(255, 255, 255, 0.55); }
+.stc-box-left, .stc-box-right { box-shadow: inset 0 0 1.6cqw rgba(0, 0, 0, 0.28), inset 0 0 0 1px #9a978a; }
+.stc-desk-top, .stc-desk-left, .stc-desk-right, .stc-desk-bottom, .stc-desk-back { border-radius: 4cqw; }
+.stc-desk-front { border-radius: 4.5cqw; }
+.stc-desk-front .stc-desk-plate { border-radius: 4.5cqw; }
+.stc-desk-top { box-shadow: inset 0 0 0 0.6cqw #3a3c40, inset 0 0 2cqw rgba(255, 255, 255, 0.14); }
