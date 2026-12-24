@@ -13,7 +13,7 @@
  */
 
 import { setDotName } from '../../src/views/xtm/lib/dot-name';
-import { ltc, tcText, tcSplitHtml, paintTcSplit, RATES, label, daySecOf, readerOf, type Rate } from '../../LTC.WBSps.ca/web/ltc';
+import { ltc, tcText, tcSplitHtml, paintTcSplit, RATES, label, daySecondsOf, readerOf, type Rate } from '../../LTC.WBSps.ca/web/ltc';
 import { pick } from '../../LTC.WBSps.ca/web/TCR';
 
 /** Gives the HTML (HyperText Markup Language) of the reader of receiver `receiver` (0 or 1). */
@@ -37,7 +37,7 @@ export function paintReaders(root: Element): void {
     const reader = readerOf(ltc.state, receiver), on = !!reader?.locked;
     const rate = RATES.find((candidate) => candidate.name === reader?.rate);
     if (on && rate && reader?.tc) {
-      const second = daySecOf(rate, reader.tc), now = performance.now(), anchor = anchors[receiver];
+      const second = daySecondsOf(rate, reader.tc), now = performance.now(), anchor = anchors[receiver];
       const guess = anchor && anchor.rate === rate ? anchor.daySecond + (now - anchor.at) / 1000 : NaN;
       if (!(Math.abs(guess - second) < (2 * rate.den) / rate.num)) anchors[receiver] = { rate, daySecond: second, at: now };
     } else {
