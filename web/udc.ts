@@ -44,13 +44,10 @@ export function udcHtml(front: keyof typeof FRONTS = 'white'): string {
     <div class="wbs-mod-top"><span>WBS</span><i class="wbs-screw"></i><span data-homage="${homage}">${model}</span></div>
     <div class="stc-face"><svg viewBox="130 65 540 530" role="img" aria-label="12-inch digital clock, ${words}">
       <defs>
-        <linearGradient id="stcUdcCase${frontName}" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" class="stc-udc-c0"/><stop offset="35%" class="stc-udc-c1"/><stop offset="100%" class="stc-udc-c2"/></linearGradient>
         <radialGradient id="stcUdcDial${frontName}" cx="50%" cy="46%" r="52%"><stop offset="0%" class="stc-udc-d0"/><stop offset="78%" class="stc-udc-d1"/><stop offset="94%" class="stc-udc-d2"/><stop offset="100%" class="stc-udc-d3"/></radialGradient>
         <radialGradient id="stcUdcShade${frontName}" cx="50%" cy="50%" r="50%"><stop offset="88%" stop-color="#000" stop-opacity="0"/><stop offset="97%" stop-color="#000" stop-opacity="0.16"/><stop offset="100%" stop-color="#000" stop-opacity="0.35"/></radialGradient>
         <linearGradient id="stcUdcWin${frontName}" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#1f0000"/><stop offset="50%" stop-color="#2a0000"/><stop offset="100%" stop-color="#180000"/></linearGradient>
       </defs>
-      <rect x="130" y="65" width="540" height="530" rx="6" fill="url(#stcUdcCase${frontName})" stroke="#0d0a0b" stroke-width="3"/>
-      <line x1="134" y1="68" x2="666" y2="68" stroke="#5c5255" stroke-width="1.5" opacity="0.6"/>
       <circle cx="400" cy="330" r="244" fill="url(#stcUdcDial${frontName})"/><circle cx="400" cy="330" r="244" fill="url(#stcUdcShade${frontName})"/>
       <g class="stc-udc-ring" transform="translate(400 330)">${ring}</g>
       ${NUMERALS.map(([text, horizontal, vertical]) => `<text x="${horizontal}" y="${vertical}" class="stc-udc-num">${text}</text>`).join('')}

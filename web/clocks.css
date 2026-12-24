@@ -105,20 +105,18 @@
 .stc-sd-led { fill: #4a0a0d; stroke: #2a0a0c; stroke-width: 1; }
 .stc-sd-led.lit { fill: #ff242c; filter: url(#stcSdGlow); }
 
-/* M752G: the sync pulse generator's blue front in three tall modules (spg.ts, the user's three drawings) */
-.stc-spg.wbs-mod { --wbs-plate: linear-gradient(90deg, #183f61 0%, #235c8a 12%, #225b88 88%, #133756 100%); --wbs-plate-v: var(--wbs-plate); --m460-panel: var(--wbs-plate); --m460-panel-v: var(--wbs-plate); --wbs-ink: #e4eff8; --wbs-legend: #e4eff8; }
+/* M752G: the sync pulse generator's front, in the theme's colour, in three tall modules (spg.ts, the user's three drawings) */
 .stc-spg-face { flex: 1 1 auto; min-height: 0; display: flex; align-items: center; justify-content: center; }
 .stc-spg-face svg { width: 100%; height: 100%; display: block; }
-.stc-spg-s { font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; fill: #e4eff8; font-weight: 600; letter-spacing: 0.45px; text-anchor: middle; }
-.stc-spg-t { font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; fill: #e4eff8; font-weight: 700; letter-spacing: 1.2px; text-anchor: middle; font-style: italic; }
+.stc-spg-s { font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; fill: var(--wbs-ink, #e4eff8); font-weight: 600; letter-spacing: 0.45px; text-anchor: middle; }
+.stc-spg-t { font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; fill: var(--wbs-ink, #e4eff8); font-weight: 700; letter-spacing: 1.2px; text-anchor: middle; font-style: italic; }
 .stc-spg-end { text-anchor: end; }
 .stc-spg-start { text-anchor: start; }
-.stc-spg-l { stroke: #d5e6f4; stroke-width: 1.5; fill: none; stroke-linecap: square; }
+.stc-spg-l { stroke: var(--wbs-ink, #d5e6f4); stroke-width: 1.5; fill: none; stroke-linecap: square; }
 .stc-spg-led { fill: #2a1114; }
 .stc-spg-led.lit { fill: #ff2a1f; filter: drop-shadow(0 0 3px #ff2a1f); }
 
 /* M752C-U: the 12-inch digital clock (udc.ts, the user's drawings), a white front and a black front */
-.stc-udc-c0 { stop-color: #3a3335; } .stc-udc-c1 { stop-color: #221c1e; } .stc-udc-c2 { stop-color: #141011; }
 .stc-udc-d0 { stop-color: #e8e8e6; } .stc-udc-d1 { stop-color: #dadad7; } .stc-udc-d2 { stop-color: #c4c4c1; } .stc-udc-d3 { stop-color: #a6a6a3; }
 .stc-udc-black .stc-udc-d0 { stop-color: #1e1c1d; } .stc-udc-black .stc-udc-d1 { stop-color: #161415; } .stc-udc-black .stc-udc-d2 { stop-color: #0f0e0e; } .stc-udc-black .stc-udc-d3 { stop-color: #070606; }
 .stc-udc-ring .led { fill: #1e1b1b; }
@@ -127,7 +125,7 @@
 .stc-udc-ring .lit .led { fill: #ff1a1a; filter: drop-shadow(0 0 4px #ff1a1a); }
 .stc-udc-ring .lit .core { fill: #ffd6d6; }
 .stc-udc-num { font: 500 25px 'Helvetica Neue', Helvetica, Arial, sans-serif; fill: #1b1818; text-anchor: middle; dominant-baseline: central; }
-.stc-udc-black .stc-udc-num { fill: #eceae6; }
+.stc-udc-black .stc-udc-num { fill: var(--wbs-ink, #eceae6); }
 .stc-udc-digits polygon { fill: #3d0404; }
 .stc-udc-digits polygon.on { fill: #ff2626; }
 .stc-udc-digits circle { fill: #ff2626; }
@@ -137,7 +135,7 @@
 .stc-udc-ap .on rect { fill: #ff2a2a; filter: drop-shadow(0 0 3px #ff2a2a); }
 .stc-udc-ap .on text { fill: #fff; font-weight: 700; }
 .stc-udc-brand { font: 700 10.5px 'Helvetica Neue', Helvetica, Arial, sans-serif; fill: #1b1818; letter-spacing: 1.6px; text-anchor: middle; }
-.stc-udc-black .stc-udc-brand { fill: #eceae6; }
+.stc-udc-black .stc-udc-brand { fill: var(--wbs-ink, #eceae6); }
 
 /* M752C-T: the digital time display (dtd.ts, the user's drawing of the DTD-5200) */
 /* the five panels fill the module (user, 2026-12-17: "fill the modules with gear not junk"): each row a fifth of the
