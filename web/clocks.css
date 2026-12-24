@@ -367,3 +367,7 @@
 .stc-desk-front { border-radius: 4.5cqw; }
 .stc-desk-front .stc-desk-plate { border-radius: 4.5cqw; }
 .stc-desk-top { box-shadow: inset 0 0 0 0.6cqw #3a3c40, inset 0 0 2cqw rgba(255, 255, 255, 0.14); }
+/* WIND, the mode switches and LTC IN are in the module's details, not on its face (user, 2026-12-24) */
+.stc-mod .stc-wind-row, .stc-mod .stc-patch { display: none; }
+.stc-details-row { display: flex; justify-content: center; margin: 6px 0; }
+.stc-details-row .wbs-key { min-width: 160px; min-height: 28px; }

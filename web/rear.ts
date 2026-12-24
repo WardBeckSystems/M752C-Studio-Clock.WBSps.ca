@@ -38,7 +38,7 @@ export const MASTER_CLOCK_SOURCE = 'clk1';
 
 /** The back of one clock: the generator's flow on the red terminal ('' = none), the ground, the six DIP switches
  *  (true = to the right), the manual shift (minutes) and MANUAL SET. */
-interface Leads { src: string; black: boolean; dips: boolean[]; shift: number; setting: boolean; glow: number }
+interface Leads { 'src': string; black: boolean; dips: boolean[]; shift: number; setting: boolean; glow: number }
 /** The glow's steps (the GLOW trimmer): off … full. */
 export const GLOW_STEPS = 4;
 /** The DIP switches as the drawing has them. */
@@ -199,7 +199,8 @@ export function rearTouch(target: Element): boolean {
   const post = target.closest<SVGElement>('[data-stc-post]');
   const id = target.closest<HTMLElement>('[data-stc]')?.dataset.stc;
   if (!id) return false;
-  const dip = target.closest<SVGElement>('[data-stc-dip]'), button = target.closest<SVGElement>('[data-stc-btn]'), trim = target.closest('[data-stc-glow]');
+  // (not the hand clocks' MOTOR / HANDS switches, .stc-dip-sw: those are not numbered and not of a back)
+  const dip = target.closest<SVGElement>('[data-stc-dip]:not(.stc-dip-sw)'), button = target.closest<SVGElement>('[data-stc-btn]'), trim = target.closest('[data-stc-glow]');
   if (dip || button || trim) {
     const leads = leadsOf(id);
     if (trim) leads.glow = (leads.glow + 1) % (GLOW_STEPS + 1);

@@ -28,6 +28,7 @@
  * Each clock shows the time of day of its zone (zone.ts; local first). A touch on the zone steps it.
  */
 
+import { boardSource, boardChanged, type Extra } from '../../src/modules/board-parts';
 import { patchRack } from '../../src/modules/rack-patch';
 import { shownFrames, drawWhenShown } from '../../src/modules/visible-loop';
 import { racks } from '../../src/audio/engine/racks';
@@ -159,6 +160,13 @@ export class ClocksView {
       // (user, 2026-12-19: "the modes should be a dip switch")
     };
     this.element.addEventListener('click', touch);
+    boardSource({
+      root: this.element,
+      of: (moduleElement) => {
+        const id = moduleElement.closest<HTMLElement>('.stc-mod[data-stc]')?.dataset.stc;
+        return id && TELLS_TIME.test(id) ? { open: async () => clockDetails(this.element, id, () => { paintPatches(this.element); this.paint(); }) } : null;
+      },
+    });
     wireBox(this.element);
     wireDesk(this.element);
     // a clock's key in the TIMING drop-up: once its view is open, the bucket that holds it, the clock lit a moment
@@ -277,6 +285,37 @@ function openClockInputMenu(anchor: HTMLElement, clockId: string, onPicked: () =
     anchor,
     'Clock input assignment',
   );
+}
+
+/**
+ * What a clock adds to its model details (the board behind the module): WIND, the MOTOR and HANDS switches and LTC IN.
+ *
+ * Why: user, 2026-12-24: "these setting should be in the model details". The face keeps its controls, hidden
+ * (clocks.css), because the LTC patching reads them; a key here works the face's own.
+ */
+function clockDetails(root: HTMLElement, id: string, repaint: () => void): Extra {
+  const face = <Found extends Element>(selector: string): Found | null => root.querySelector<Found>(`.stc-mod[data-stc="${id}"] ${selector}`);
+  return {
+    parts: () => {
+      const rows = [
+        face('[data-stc-wind]') ? '<button type="button" class="wbs-key stc-wind" data-details="wind" title="the hands catch up again, as at power-up">WIND</button>' : '',
+        ...[...root.querySelectorAll<HTMLElement>(`.stc-mod[data-stc="${id}"] [data-stc-dip]`)].map((dip) => {
+          const up = dip.getAttribute('aria-pressed') === 'true', words = dip.dataset.stcDip === 'motor' ? ['3 MOTORS', '1 MOTOR'] : ['SMOOTH', 'STEP'];
+          return `<button type="button" class="wbs-key stc-detail" data-details="${dip.dataset.stcDip}" aria-pressed="${up}">${words[up ? 0 : 1]}</button>`;
+        }),
+        face('[data-stc-patch]') ? `<button type="button" class="wbs-key stc-detail" data-details="input" title="pick COMPUTER, CLK-1 MASTER or a running LTC timecode">LTC IN · ${patchName(id)}</button>` : '',
+      ];
+      return rows.some(Boolean) ? { settings: rows.filter(Boolean).map((row) => `<div class="stc-details-row">${row}</div>`).join('') } : {};
+    },
+    wire: (board) => board.addEventListener('click', (clickEvent) => {
+      const button = (clickEvent.target as Element).closest<HTMLElement>('[data-details]');
+      if (!button) return;
+      const action = button.dataset.details!;
+      if (action === 'input') { openClockInputMenu(button, id, () => { repaint(); boardChanged(); }); clickEvent.stopPropagation(); return; }
+      face<HTMLElement>(action === 'wind' ? '[data-stc-wind]' : `[data-stc-dip="${action}"]`)?.click();
+      if (action !== 'wind') boardChanged();
+    }),
+  };
 }
 
 /** Puts the LTC IN key and clickable bottom-screw input assignment button on each clock in `root`. */
