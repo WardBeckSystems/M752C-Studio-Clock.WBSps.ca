@@ -351,12 +351,6 @@
 .stc-clk.stc-clk-is-off .stc-clk-lever { transform: translateY(10px); }
 .stc-clk .stc-clk-says { text-align: center; font: 700 10px 'Helvetica Neue', Helvetica, Arial, sans-serif; letter-spacing: 1px; color: var(--wbs-silk, #e6eaee); padding: 2px 0; }
 
-/* M752V: the little VU meters of the clocks' timecode outputs */
-.stc-vu-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; padding: 4px 2px; }
-.stc-vu-meter { margin: 0; display: flex; flex-direction: column; align-items: center; gap: 1px; }
-.stc-vu-meter svg { width: 100%; height: auto; display: block; }
-.stc-vu-meter figcaption { font: 800 0.5rem 'Helvetica Neue', Helvetica, Arial, sans-serif; letter-spacing: 0.05em; color: #1b1b1b; }
-
 /* Rounded corners on every face of the two cased clocks (user, 2026-12-22: "the boxes are not sharp, they all have nice smooth rounded corners"):
    each face of the box is a rounded rectangle, so the corners of the case and its edges turn smoothly. */
 .stc-box-front, .stc-box-top, .stc-box-left, .stc-box-right, .stc-box-bottom, .stc-box-back { border-radius: 4.5cqw; }

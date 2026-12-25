@@ -20,7 +20,6 @@
 | **M752C-UB 12-inch Digital Clock, black front** | A RING OF LEDS TO THE SECOND, BLACK FRONT | [#clocks](https://xtm.wbsps.ca/#clocks) | new; from [M752](https://github.com/WardBeckSystems/MODULES.COMMUNICATION.M752-Strobe-Generator) | [wbs-clocks](https://github.com/WardBeckSystems/M752C-Studio-Clock.WBSps.ca/tree/main/rust/src) |
 | **M752C-V Digital Time Display** | BIG RED H:MM:SS ON A 1 RU BLUE PANEL | [#clocks](https://xtm.wbsps.ca/#clocks) | new; from [M752](https://github.com/WardBeckSystems/MODULES.COMMUNICATION.M752-Strobe-Generator) | [wbs-clocks](https://github.com/WardBeckSystems/M752C-Studio-Clock.WBSps.ca/tree/main/rust/src) |
 | **M752C-H Vertical Digital Time Display** | RECEIVER 1'S TIMECODE, HH / MM / SS STACKED, SWITCHES ON ITS BACK | [#clocks](https://xtm.wbsps.ca/#clocks) | new; from [M752](https://github.com/WardBeckSystems/MODULES.COMMUNICATION.M752-Strobe-Generator) | [wbs-clocks](https://github.com/WardBeckSystems/M752C-Studio-Clock.WBSps.ca/tree/main/rust/src) |
-| **M752V LTC VU Meters** | A LITTLE VU FOR EACH CLOCK'S TIMECODE OUT | [#clocks](https://xtm.wbsps.ca/#clocks) | new; from [M752](https://github.com/WardBeckSystems/MODULES.COMMUNICATION.M752-Strobe-Generator) | [web/vu.ts](https://github.com/WardBeckSystems/M752C-Studio-Clock.WBSps.ca/blob/main/web/vu.ts) |
 <!-- /made:top -->
 
 The XTM (Ward-Beck XTM console) view **LEITCH CLOCKS** (footer key CLOCKS), and the first view on
@@ -40,7 +39,6 @@ The XTM (Ward-Beck XTM console) view **LEITCH CLOCKS** (footer key CLOCKS), and 
 | M752C-H | 1 | Time display stood on end: receiver 1 timecode. Touch it to see the DIP (dual in-line package) switches | DTD-5200V |
 | M752C-W, W2 … W7 | 3 each | 14-inch wall clocks, chunky hands, 13-24 red, LTC (Linear Timecode) terminals on the back | ADC-5110 |
 | M752C-T | 3 | One-hour up/down timer, black 0-55 up, red 60-5 down; touch the dial to set it | APK-4483 |
-| M752V | 1 | A VU (Volume Unit) meter for the LTC output of each clock on screen | 5300VU |
 | M752C-P | 3 | Ward-Beck parliamentary prototype: metric day-hour countdown, four counter-clockwise hands | (Ward-Beck) |
 | M752C-M | 2 | The maths of the metric day, live | (Ward-Beck) |
 | M752C-K | 2 | McCurdy master clock CLK-1: HOLD, 2X, 5X, Ø, OFF | CLK-1 |
@@ -163,13 +161,6 @@ Open the XTM at [#clocks](https://xtm.wbsps.ca/#clocks). The [Ward-Beck Audio Ta
 3. PUSH a switch on the back: set it.
 4. PUSH the back to turn it again.
 5. WATCH the time stacked in three pairs.
-
-**M752V LTC VU Meters**
-
-1. WATCH a needle for each clock.
-2. WATCH the red zone: too hot.
-3. WATCH LTC OUT of every clock.
-4. WATCH a needle at rest: no source.
 <!-- /made:use -->
 
 ## Ins and outs
@@ -387,8 +378,6 @@ Crate [`wbs-clocks`](https://github.com/WardBeckSystems/M752C-Studio-Clock.WBSps
 | `paintSpg(root)` | [web/spg.ts](web/spg.ts) | Lights the lamps from the readers of `root`: locked → `PRES CLR SCH LCKD`, else `INT REF`. |
 | `udcHtml(front)` | [web/udc.ts](web/udc.ts) | Gives the HTML (HyperText Markup Language) of an M752C-U module, white or black front. |
 | `paintUdc(root, now)` | [web/udc.ts](web/udc.ts) | Draws the ring, the digits and AM / PM of every clock in `root`. |
-| `vuHtml()` | [web/vu.ts](web/vu.ts) | Gives the HTML (HyperText Markup Language) of the module: its meters are made on the first paint, one for each clock found. |
-| `paintVu(root, now)` | [web/vu.ts](web/vu.ts) | Makes the meters for the clocks found in `root` and moves the needles. |
 | `const wallId` | [web/wall14.ts](web/wall14.ts) | The id of wall clock `clockNumber` (1 … ). |
 | `wall14Html(clockNumber)` | [web/wall14.ts](web/wall14.ts) | Gives the HTML (HyperText Markup Language) of M752C-W number `clockNumber`. |
 | `paintWall14(root, now)` | [web/wall14.ts](web/wall14.ts) | Turns the hands of every wall clock in `root`, and sets its glow. |
@@ -400,7 +389,7 @@ Crate [`wbs-clocks`](https://github.com/WardBeckSystems/M752C-Studio-Clock.WBSps
 
 </details>
 
-`data-*` handles (the code looks for them): `data-apk-dial`, `data-apk-dir`, `data-apk-hand`, `data-apk-key`, `data-clk-dial`, `data-clk-hand`, `data-clk-key`, `data-clk-slaves`, `data-details`, `data-dtd`, `data-dtd-ap`, `data-dtd-dig`, `data-dtdv`, `data-dtdv-bcd`, `data-dtdv-dig`, `data-dtdv-dip`, `data-homage`, `data-len`, `data-look`, `data-ltc-rx`, `data-math`, `data-mtape`, `data-parl-brand`, `data-parl-direction`, `data-parl-hand`, `data-parl-key`, `data-parl-led`, `data-parl-read`, `data-parl-sub`, `data-rack-units`, `data-rim`, `data-seg`, `data-signature`, `data-spg`, `data-stc`, `data-stc-assign`, `data-stc-bar`, `data-stc-btn`, `data-stc-dial`, `data-stc-dig`, `data-stc-dip`, `data-stc-face`, `data-stc-flip`, `data-stc-glow`, `data-stc-hand`, `data-stc-hand-scope`, `data-stc-lock`, `data-stc-motor`, `data-stc-motor-default`, `data-stc-patch`, `data-stc-post`, `data-stc-rate`, `data-stc-sd`, `data-stc-status`, `data-stc-sync`, `data-stc-tc`, `data-stc-vu`, `data-stc-vu-grid`, `data-stc-vu-needle`, `data-stc-wind`, `data-stc-zone`, `data-stc-zone-default`, `data-tail`, `data-udc-ap`, `data-udc-dig`, `data-udc-led`, `data-w14`.
+`data-*` handles (the code looks for them): `data-apk-dial`, `data-apk-dir`, `data-apk-hand`, `data-apk-key`, `data-clk-dial`, `data-clk-hand`, `data-clk-key`, `data-clk-slaves`, `data-details`, `data-dtd`, `data-dtd-ap`, `data-dtd-dig`, `data-dtdv`, `data-dtdv-bcd`, `data-dtdv-dig`, `data-dtdv-dip`, `data-homage`, `data-len`, `data-look`, `data-ltc-rx`, `data-math`, `data-mtape`, `data-parl-brand`, `data-parl-direction`, `data-parl-hand`, `data-parl-key`, `data-parl-led`, `data-parl-read`, `data-parl-sub`, `data-rack-units`, `data-rim`, `data-seg`, `data-signature`, `data-spg`, `data-stc`, `data-stc-assign`, `data-stc-bar`, `data-stc-btn`, `data-stc-dial`, `data-stc-dig`, `data-stc-dip`, `data-stc-face`, `data-stc-flip`, `data-stc-glow`, `data-stc-hand`, `data-stc-hand-scope`, `data-stc-lock`, `data-stc-motor`, `data-stc-motor-default`, `data-stc-patch`, `data-stc-post`, `data-stc-rate`, `data-stc-sd`, `data-stc-status`, `data-stc-sync`, `data-stc-tc`, `data-stc-wind`, `data-stc-zone`, `data-stc-zone-default`, `data-tail`, `data-udc-ap`, `data-udc-dig`, `data-udc-led`, `data-w14`.
 
 `data-*` marks (the face writes them; the XTM's shell or CSS reads them): `data-parl-dial`, `data-stc-edge`, `data-stc-glass`, `data-stc-rx`.
 <!-- /made:hooks -->

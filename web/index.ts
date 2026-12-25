@@ -54,7 +54,6 @@ import { dtd5200VerticalHtml, dtd5200VerticalTouch, paintDtd5200Vertical } from 
 /** How many 14-inch wall clocks: one in bucket 3, then two buckets of three. */
 const WALLS = 7;
 import { hit } from './mishaps';
-import { vuHtml, paintVu } from './vu';
 import { paintHands, toggleMotor, toggleSmooth, wind, motorNow, smooth } from './hands';
 import { MASTER_CLOCK_SOURCE, offsetName, patchCurrent, patchName, patchSet, rearTouch, sourceOf, sources } from './rear';
 import { openDotMenu, type DotChoice } from '../../src/views/xtm/lib/dot-select';
@@ -209,7 +208,7 @@ export class ClocksView {
     if (tapeBusy(this.element)) return; // a tape is being written on: not under the pen
     this.stamp = -1;
     if (this.solo) { patchRack(this.element, `<div class="wbs-bay stc-bay">${clockHtml(this.solo)}</div>`); addPatches(this.element); addWinds(this.element); this.paint(); return; }
-    patchRack(this.element, `<div class="wbs-bay stc-bay">${ledHtml()}${deskHtml()}${analogHtml()}${this.timerFace.html()}${boxHtml()}${driverHtml()}${spgHtml()}${udcHtml('white')}${udcHtml('black')}${dtdHtml()}${dtd5200VerticalHtml()}${Array.from({ length: WALLS }, (_, wallIndex) => wall14Html(wallIndex + 1)).join('')}${apk4483Html()}${vuHtml()}${parliamentHtml()}${parliamentMathHtml()}${clk1Html()}</div>`);
+    patchRack(this.element, `<div class="wbs-bay stc-bay">${ledHtml()}${deskHtml()}${analogHtml()}${this.timerFace.html()}${boxHtml()}${driverHtml()}${spgHtml()}${udcHtml('white')}${udcHtml('black')}${dtdHtml()}${dtd5200VerticalHtml()}${Array.from({ length: WALLS }, (_, wallIndex) => wall14Html(wallIndex + 1)).join('')}${apk4483Html()}${parliamentHtml()}${parliamentMathHtml()}${clk1Html()}</div>`);
     addPatches(this.element);
     addWinds(this.element);
     this.paint();
@@ -242,7 +241,6 @@ export class ClocksView {
     each(() => this.timerFace.paint(element));
     each(() => paintApk4483(element, now));
     each(() => paintClk1(element, now));
-    each(() => paintVu(element, now));
     each(() => paintParliament(element, now));
     if (ltc.stamp !== this.stamp) { this.stamp = ltc.stamp; each(() => paintPatches(element)); }
   }

@@ -456,34 +456,6 @@
     "PUSH the back to turn it again.",
     "WATCH the time stacked in three pairs."
    ]
-  },
-  {
-   "model": "M752V",
-   "homage": "5300VU",
-   "name": "LTC VU Meters",
-   "does": "A LITTLE VU FOR EACH CLOCK'S TIMECODE OUT",
-   "view": "clocks",
-   "archive": null,
-   "from": "M752",
-   "core": {
-    "repo": "WardBeckSystems/M752C-Studio-Clock.WBSps.ca",
-    "path": "web/vu.ts",
-    "crate": null
-   },
-   "engine": {
-    "plugin": "clocks",
-    "device": "clocks-l"
-   },
-   "io": {
-    "in": "none",
-    "out": "none"
-   },
-   "guide": [
-    "WATCH a needle for each clock.",
-    "WATCH the red zone: too hot.",
-    "WATCH LTC OUT of every clock.",
-    "WATCH a needle at rest: no source."
-   ]
   }
  ]
 }
