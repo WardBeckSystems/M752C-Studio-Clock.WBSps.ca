@@ -2,6 +2,7 @@
  "modules": [
   {
    "model": "M752C-L",
+   "homage": "5300CD",
    "name": "LED Studio Clock",
    "does": "THE TIME OF DAY ON RED LEDS, SENT AS LTC AND ANC",
    "view": "clocks",
@@ -28,6 +29,7 @@
   },
   {
    "model": "M752C-D",
+   "homage": "ADC-5112",
    "name": "Desk Clock",
    "does": "A LITTLE CLOCK IN AN OPEN MODULE",
    "view": "clocks",
@@ -55,6 +57,7 @@
   },
   {
    "model": "M752C-A",
+   "homage": "DAC-5000",
    "name": "Analog Studio Clock",
    "does": "THE TIME OF DAY ON HANDS, SENT AS LTC AND ANC",
    "view": "clocks",
@@ -83,6 +86,7 @@
   },
   {
    "model": "M752C-B",
+   "homage": "CSD-5300N",
    "name": "Desk-top Digital Clock",
    "does": "THE LED CLOCK'S TIME IN A BEIGE DESK-TOP BOX",
    "view": "clocks",
@@ -109,6 +113,7 @@
   },
   {
    "model": "M752C-S",
+   "homage": "CSD-5300",
    "name": "Clock System Driver",
    "does": "DRIVES THE CLOCKS: EXTERNAL REFERENCE, CORRECTION MODE",
    "view": "clocks",
@@ -136,6 +141,7 @@
   },
   {
    "model": "M752G-A",
+   "homage": "SPG-120N",
    "name": "SPG Phase & Input Status",
    "does": "SYNC PULSE GENERATOR: PHASE, INPUT AND LOCK LAMPS",
    "view": "clocks",
@@ -162,6 +168,7 @@
   },
   {
    "model": "M752G-B",
+   "homage": "SPG-120N",
    "name": "SPG Levels & Color Black",
    "does": "SYNC PULSE GENERATOR: LEVELS AND COLOR BLACK",
    "view": "clocks",
@@ -188,6 +195,7 @@
   },
   {
    "model": "M752G-C",
+   "homage": "SPG-120N",
    "name": "Sync Pulse Generator",
    "does": "SYNC PULSE GENERATOR NAMEPLATE",
    "view": "clocks",
@@ -214,6 +222,7 @@
   },
   {
    "model": "M752C-U",
+   "homage": "UDC-5212",
    "name": "12-inch Digital Clock",
    "does": "A RING OF LEDS TO THE SECOND AROUND RED DIGITS",
    "view": "clocks",
@@ -240,6 +249,7 @@
   },
   {
    "model": "M752C-W",
+   "homage": "ADC-5110",
    "name": "14-inch Wall Clock",
    "does": "WALL CLOCK, 1-12 BLACK, 13-24 RED, CHUNKY HANDS",
    "view": "clocks",
@@ -267,6 +277,7 @@
   },
   {
    "model": "M752C-T",
+   "homage": "APK-4483",
    "name": "One-Hour Up/Down Timer",
    "does": "COUNTS UP TO THE HOUR OR DOWN TO ZERO ON FAT HANDS",
    "view": "clocks",
@@ -316,6 +327,7 @@
   },
   {
    "model": "M752C-K",
+   "homage": "CLK-1",
    "name": "Master Clock CLK-1",
    "does": "STEPS EVERY CLOCK ONCE A SECOND; HOLD, 2X AND 5X SET THEM",
    "view": "clocks",
@@ -363,6 +375,7 @@
   },
   {
    "model": "M752C-UB",
+   "homage": "UDC-5212B",
    "name": "12-inch Digital Clock, black front",
    "does": "A RING OF LEDS TO THE SECOND, BLACK FRONT",
    "view": "clocks",
@@ -389,6 +402,7 @@
   },
   {
    "model": "M752C-V",
+   "homage": "DTD-5200",
    "name": "Digital Time Display",
    "does": "BIG RED H:MM:SS ON A 1 RU BLUE PANEL",
    "view": "clocks",
@@ -416,6 +430,7 @@
   },
   {
    "model": "M752C-H",
+   "homage": "DTD-5200V",
    "name": "Vertical Digital Time Display",
    "does": "RECEIVER 1'S TIMECODE, HH / MM / SS STACKED, SWITCHES ON ITS BACK",
    "view": "clocks",
@@ -444,6 +459,7 @@
   },
   {
    "model": "M752V",
+   "homage": "5300VU",
    "name": "LTC VU Meters",
    "does": "A LITTLE VU FOR EACH CLOCK'S TIMECODE OUT",
    "view": "clocks",
