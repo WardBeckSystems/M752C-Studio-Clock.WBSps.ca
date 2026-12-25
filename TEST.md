@@ -14,7 +14,7 @@ The command uses [test/module-test.json](test/module-test.json). It checks these
 |---|---|
 | `cargo test -p wbs-clocks` | The four outputs and their devices. The real frame of a drop-frame label. A reader's anchor runs on, stays while the reads agree, moves on a jump. |
 | `node Studio-Clock.WBSps.ca/test/check-hands.mjs` | The hands come to rest on the time: power-up, a missed poll of the Tap while patched to timecode (holdover), a minute without frames, the watchdog (jump after jump), a second reset during the first, 12:00 and midnight. |
-| The XTM, headless, on TIMING ▸ LEITCH CLOCKS | Five modules, 60 LED bars, two motor dials, six hands |
+| The XTM, headless, on TIMING ▸ LEITCH CLOCKS | At least three modules (M752C-L, M752C-D, M752C-A), 60 LED bars, two motor dials, six hands |
 | `GET /api/clocks` (only when the Tap answers) | The keys `running`, `outputs` |
 
 ## Test by hand
@@ -24,6 +24,9 @@ The command uses [test/module-test.json](test/module-test.json). It checks these
    forward together, then settle.
 3. Touch the zone on the LED clock. Make sure that the time changes, and that the analog clock catches up again.
 4. Open TIMING ▸ LTC ▸ TC-R and pick `M752C-L LED CLOCK` (`wbs-ltc-clock-l`). Make sure that it reads the local time.
-5. Pick a flow with LTC on M752R receiver 1. Make sure that `M752R-1 READER` (`wbs-ltc-reader-1`) carries the same code.
+5. Open TIMING ▸ LTC and give TC-R receiver 1 a flow with LTC. Make sure that `M752R-1 READER`
+   (`wbs-ltc-reader-1`) carries the same code.
 6. On a receiver of ST 2110-40, open the SAP session `<HOST> M752C-A ANALOG CLOCK`. Make sure that the ATC is the
    time of day.
+
+Last test by hand: none recorded.
