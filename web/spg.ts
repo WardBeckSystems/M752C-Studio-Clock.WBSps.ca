@@ -14,7 +14,7 @@
 /** A trim pot at x, y. */
 const pot = (across: number, down: number) => `<circle cx="${across}" cy="${down}" r="6.5" fill="#0b1620" stroke="#5393c4" stroke-width="1"/><circle cx="${across}" cy="${down}" r="3.6" fill="#273746"/>`;
 /** The sun of a lamp legend at x, y. */
-const star = (across: number, down: number) => `<g transform="translate(${across} ${down})" stroke="#e4eff8" stroke-width="1.35" fill="none"><circle r="3.5"/><line y1="-7" y2="-4.3"/><line y1="4.3" y2="7"/><line x1="-7" x2="-4.3"/><line x1="4.3" x2="7"/><line x1="-5" y1="-5" x2="-3" y2="-3"/><line x1="3" y1="3" x2="5" y2="5"/><line x1="-5" y1="5" x2="-3" y2="3"/><line x1="3" y1="-3" x2="5" y2="-5"/></g>`;
+const star = (across: number, down: number) => `<g transform="translate(${across} ${down})" style="stroke:var(--wbs-ink,#e4eff8)" stroke-width="1.35" fill="none"><circle r="3.5"/><line y1="-7" y2="-4.3"/><line y1="4.3" y2="7"/><line x1="-7" x2="-4.3"/><line x1="4.3" x2="7"/><line x1="-5" y1="-5" x2="-3" y2="-3"/><line x1="3" y1="3" x2="5" y2="5"/><line x1="-5" y1="5" x2="-3" y2="3"/><line x1="3" y1="-3" x2="5" y2="-5"/></g>`;
 /** A lamp at x, y; `k` names it for the paint. */
 const lamp = (across: number, down: number, lampName: string) => `<circle cx="${across}" cy="${down}" r="6.5" fill="#0b151e" stroke="#5393c4" stroke-width="1"/><circle cx="${across}" cy="${down}" r="4.2" class="stc-spg-led" data-spg="${lampName}"/><circle cx="${across - 1.3}" cy="${down - 1.3}" r="1.1" fill="#fff" fill-opacity="0.25"/>`;
 /** A DIP switch: its rockers' x, up or down. */
@@ -35,8 +35,8 @@ const PHASE_FACE = `<svg viewBox="0 0 170 650" preserveAspectRatio="xMidYMid mee
   <polyline points="6,216 6,204 30,204" class="stc-spg-l"/><text x="85" y="208" class="stc-spg-s" font-size="12">HORIZ PHASE</text><polyline points="140,204 164,204 164,216" class="stc-spg-l"/>
   ${dip(47, 222, 76, [52, 70, 88, 106], [true, false, true, true], 13, 9)}
   <text x="85" y="262" class="stc-spg-s" font-size="10">1 2 4 8 µSEC</text>
-  ${star(60, 284)}<circle cx="110" cy="284" r="4" fill="none" stroke="#e4eff8" stroke-width="1.5"/>${pot(85, 310)}
-  <circle cx="60" cy="336" r="4" fill="none" stroke="#e4eff8" stroke-width="1.5"/>${star(110, 336)}
+  ${star(60, 284)}<circle cx="110" cy="284" r="4" fill="none" style="stroke:var(--wbs-ink,#e4eff8)" stroke-width="1.5"/>${pot(85, 310)}
+  <circle cx="60" cy="336" r="4" fill="none" style="stroke:var(--wbs-ink,#e4eff8)" stroke-width="1.5"/>${star(110, 336)}
   <path d="M65,296 A22,22 0 0,0 61,326" class="stc-spg-l"/><path d="M105,296 A22,22 0 0,1 109,326" class="stc-spg-l"/>
   <text x="85" y="364" class="stc-spg-s" font-size="11">SC FREQ</text>${pot(85, 384)}<line x1="85" y1="395" x2="85" y2="416" class="stc-spg-l"/>
   <text x="85" y="432" class="stc-spg-s" font-size="10">CAL SCH ON INT REF</text>
