@@ -25,6 +25,9 @@
  *   M752C-P (3)   parliament.ts the Ward-Beck parliamentary prototype, metric day-hour countdown: the last bucket
  *   M752C-H (1)   dtd5200v.ts the digital time display stood on end (DTD-5200V), receiver 1's timecode, switches on its back
  *
+ * The XTM also opens it with the up/down timers only (`TIMING ▸ UP/DOWN TIMERS`; user, 2026-12-25): the UDT-5701, the
+ * M752C-T and the M752C-P with its mathematics panel, one rack of ten.
+ *
  * Each clock shows the time of day of its zone (zone.ts; local first). A touch on the zone steps it.
  */
 
@@ -77,7 +80,7 @@ function clockHtml(clock: ClockEntry): string {
 
 /**
  * Gives the bucket (0 …) that holds the module `selector` finds: the pieces of the bay go into buckets of ten units in turn,
- * a piece that does not fit starting the next. Why: a pick key of the TIMING drop-up opens the bucket of its clock.
+ * a piece that does not fit starting the next. Why: a pick key of the CLOCKS drop-up opens the bucket of its clock.
  */
 function bucketOf(stage: HTMLElement, selector: string): number {
   const target = stage.querySelector(selector);
@@ -98,7 +101,7 @@ export class ClocksView {
    * `solo`: the one clock it draws (its own address, or the clock window's LEITCH pill), else the buckets.
    * Why: the clock window (src/time/clock-popup.ts) shows a Leitch clock with the WBS (Ward-Beck Systems) and MXL (Media eXchange Layer) clocks (user, 2026-12-18).
    */
-  constructor(private element: HTMLElement, private solo: ClockEntry | undefined = SOLO) {}
+  constructor(private element: HTMLElement, private solo: ClockEntry | undefined = SOLO, private timersOnly = false) {}
 
   /** Draws `clock` alone in place of the clock it drew. Why: the clock window's LEITCH pills change its clock. */
   show(clock: ClockEntry): void {
@@ -168,7 +171,7 @@ export class ClocksView {
     });
     wireBox(this.element);
     wireDesk(this.element);
-    // a clock's key in the TIMING drop-up: once its view is open, the bucket that holds it, the clock lit a moment
+    // a clock's key in the CLOCKS drop-up: once its view is open, the bucket that holds it, the clock lit a moment
     const pickNow = (field: string) => {
       const clock = clockAt(`/${field}`) ?? clockAt(`/${field.toUpperCase()}`);
       // the view draws its clocks when it opens: wait for the module (at most 3 s), then its bucket
@@ -189,7 +192,7 @@ export class ClocksView {
     };
     // the picks are the buckets': not for a clock in the clock window (it would take the pick and move the address)
     // (nor for the second rack, clocks2Stage: the first rack's view takes them)
-    if (!this.element.closest('.clock-modal-overlay') && this.element.id !== 'clocks2Stage') {
+    if (!this.element.closest('.clock-modal-overlay') && this.element.id !== 'clocks2Stage' && !this.timersOnly) {
       window.addEventListener('xtm-pick', (pickEvent) => {
         const detail = (pickEvent as CustomEvent<{ view: string; field: string }>).detail;
         if (detail?.view === 'clocks') { takePick(); pickNow(detail.field); }
@@ -208,6 +211,13 @@ export class ClocksView {
     if (tapeBusy(this.element)) return; // a tape is being written on: not under the pen
     this.stamp = -1;
     if (this.solo) { patchRack(this.element, `<div class="wbs-bay stc-bay">${clockHtml(this.solo)}</div>`); addPatches(this.element); addWinds(this.element); this.paint(); return; }
+    if (this.timersOnly) {
+      patchRack(this.element, `<div class="wbs-bay stc-bay">${this.timerFace.html()}${apk4483Html()}${parliamentHtml()}${parliamentMathHtml()}</div>`);
+      addPatches(this.element);
+      addWinds(this.element);
+      this.paint();
+      return;
+    }
     patchRack(this.element, `<div class="wbs-bay stc-bay">${ledHtml()}${deskHtml()}${analogHtml()}${this.timerFace.html()}${boxHtml()}${driverHtml()}${spgHtml()}${udcHtml('white')}${udcHtml('black')}${dtdHtml()}${dtd5200VerticalHtml()}${Array.from({ length: WALLS }, (_, wallIndex) => wall14Html(wallIndex + 1)).join('')}${apk4483Html()}${parliamentHtml()}${parliamentMathHtml()}${clk1Html()}</div>`);
     addPatches(this.element);
     addWinds(this.element);
