@@ -1,0 +1,54 @@
+{
+  "format": 1,
+  "interfaceVersion": 1,
+  "path": "Studio-Clock.WBSps.ca",
+  "shell": {
+    "repository": "https://github.com/WardBeckSystems/XTM.WBSps.ca.git",
+    "commit": "a9f051b65b3c317d087279e534c4ec13c90a34f0"
+  },
+  "takes": {
+    "shell": [
+      "src/audio/engine/racks",
+      "src/modules/board-parts",
+      "src/modules/masking-tape",
+      "src/modules/rack-patch",
+      "src/modules/visible-loop",
+      "src/views/xtm/controls/desk-faces",
+      "src/views/xtm/lib/brand-badges",
+      "src/views/xtm/lib/dot-name",
+      "src/views/xtm/lib/dot-select"
+    ],
+    "otherModules": [
+      "LTC.WBSps.ca/web/CDD",
+      "LTC.WBSps.ca/web/TCR",
+      "LTC.WBSps.ca/web/ltc",
+      "Timer.WBSps.ca/web",
+      "Timer.WBSps.ca/web/timer"
+    ],
+    "packages": [
+      "jsdom",
+      "rolldown"
+    ],
+    "audioTapWorkspace": [
+      "(the workspace itself)",
+      "libc",
+      "serde_json",
+      "wbs-anc-wire",
+      "wbs-common",
+      "wbs-generators",
+      "wbs-log",
+      "wbs-mxl",
+      "wbs-net",
+      "wbs-plugin",
+      "wbs-plugin-build",
+      "wbs-sdp"
+    ],
+    "gitCrates": [],
+    "outside": []
+  },
+  "selfContained": false,
+  "notYet": [
+    "imports other modules: LTC.WBSps.ca, Timer.WBSps.ca, Timer.WBSps.ca/web",
+    "its Rust crate builds only inside the Audio Tap workspace"
+  ]
+}
