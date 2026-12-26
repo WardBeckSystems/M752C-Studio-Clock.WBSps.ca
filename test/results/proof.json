@@ -1,0 +1,129 @@
+{
+ "format": 1,
+ "units": {
+  "api": {
+   "format": 1,
+   "unit": "api",
+   "status": "skipped",
+   "why": "--no-api",
+   "date": "2026-12-26T13:37:24Z",
+   "fingerprint": "4ad123d7064d41c117789a14c768e6794a45dd859a673e70380b36beafef822a",
+   "shellCommit": "ec40e7198b19f5bf802d6b33c4d6a165d9fa4ced",
+   "moduleCommit": "02293daa58e16844f769eba048e3be8d77146bfc",
+   "tools": {
+    "node": "24.11",
+    "chrome": "159",
+    "vite": "8.3.8"
+   },
+   "dependencies": "96d6e8b5f5f2"
+  },
+  "checks": {
+   "format": 1,
+   "unit": "checks",
+   "status": "pass",
+   "why": "1 ran",
+   "date": "2026-12-26T13:37:24Z",
+   "fingerprint": "4ad123d7064d41c117789a14c768e6794a45dd859a673e70380b36beafef822a",
+   "shellCommit": "ec40e7198b19f5bf802d6b33c4d6a165d9fa4ced",
+   "moduleCommit": "02293daa58e16844f769eba048e3be8d77146bfc",
+   "tools": {
+    "node": "24.11",
+    "chrome": "159",
+    "vite": "8.3.8"
+   },
+   "dependencies": "96d6e8b5f5f2"
+  },
+  "golden": {
+   "format": 1,
+   "unit": "golden",
+   "status": "skipped",
+   "why": "clocks: no test/golden/clocks.json (write it with --bless)",
+   "date": "2026-12-26T13:37:24Z",
+   "fingerprint": "4ad123d7064d41c117789a14c768e6794a45dd859a673e70380b36beafef822a",
+   "shellCommit": "ec40e7198b19f5bf802d6b33c4d6a165d9fa4ced",
+   "moduleCommit": "02293daa58e16844f769eba048e3be8d77146bfc",
+   "tools": {
+    "node": "24.11",
+    "chrome": "159",
+    "vite": "8.3.8"
+   },
+   "dependencies": "96d6e8b5f5f2"
+  },
+  "links": {
+   "format": 1,
+   "unit": "links",
+   "status": "pass",
+   "why": "3 pages, 36 links, external skipped",
+   "date": "2026-12-26T13:37:24Z",
+   "fingerprint": "4ad123d7064d41c117789a14c768e6794a45dd859a673e70380b36beafef822a",
+   "shellCommit": "ec40e7198b19f5bf802d6b33c4d6a165d9fa4ced",
+   "moduleCommit": "02293daa58e16844f769eba048e3be8d77146bfc",
+   "tools": {
+    "node": "24.11",
+    "chrome": "159",
+    "vite": "8.3.8"
+   },
+   "dependencies": "96d6e8b5f5f2"
+  },
+  "rust": {
+   "format": 1,
+   "unit": "rust",
+   "status": "skipped",
+   "why": "--no-rust",
+   "date": "2026-12-26T13:37:24Z",
+   "fingerprint": "4ad123d7064d41c117789a14c768e6794a45dd859a673e70380b36beafef822a",
+   "shellCommit": "ec40e7198b19f5bf802d6b33c4d6a165d9fa4ced",
+   "moduleCommit": "02293daa58e16844f769eba048e3be8d77146bfc",
+   "tools": {
+    "node": "24.11",
+    "chrome": "159",
+    "vite": "8.3.8"
+   },
+   "dependencies": "96d6e8b5f5f2"
+  }
+ },
+ "sets": {
+  "96d6e8b5f5f2": [
+   "Studio-Clock.WBSps.ca/LICENSE",
+   "Studio-Clock.WBSps.ca/NOTICE",
+   "Studio-Clock.WBSps.ca/README.md",
+   "Studio-Clock.WBSps.ca/TEST.md",
+   "Studio-Clock.WBSps.ca/midi/README.md",
+   "Studio-Clock.WBSps.ca/midi/profile.json",
+   "Studio-Clock.WBSps.ca/module-interface.json",
+   "Studio-Clock.WBSps.ca/module.json",
+   "Studio-Clock.WBSps.ca/rust/Cargo.toml",
+   "Studio-Clock.WBSps.ca/rust/build.rs",
+   "Studio-Clock.WBSps.ca/rust/src/anc.rs",
+   "Studio-Clock.WBSps.ca/rust/src/clock.rs",
+   "Studio-Clock.WBSps.ca/rust/src/lib.rs",
+   "Studio-Clock.WBSps.ca/rust/src/ltc.rs",
+   "Studio-Clock.WBSps.ca/rust/src/plugin.rs",
+   "Studio-Clock.WBSps.ca/rust/src/read.rs",
+   "Studio-Clock.WBSps.ca/test/check-hands.mjs",
+   "Studio-Clock.WBSps.ca/test/module-test.json",
+   "Studio-Clock.WBSps.ca/test/run.mjs",
+   "Studio-Clock.WBSps.ca/web/analog.ts",
+   "Studio-Clock.WBSps.ca/web/apk4483.ts",
+   "Studio-Clock.WBSps.ca/web/box.ts",
+   "Studio-Clock.WBSps.ca/web/clk1.ts",
+   "Studio-Clock.WBSps.ca/web/clock-list.ts",
+   "Studio-Clock.WBSps.ca/web/clocks.css",
+   "Studio-Clock.WBSps.ca/web/desk.ts",
+   "Studio-Clock.WBSps.ca/web/driver.ts",
+   "Studio-Clock.WBSps.ca/web/dtd.ts",
+   "Studio-Clock.WBSps.ca/web/dtd5200v.ts",
+   "Studio-Clock.WBSps.ca/web/hands.ts",
+   "Studio-Clock.WBSps.ca/web/index.ts",
+   "Studio-Clock.WBSps.ca/web/led.ts",
+   "Studio-Clock.WBSps.ca/web/mishaps.ts",
+   "Studio-Clock.WBSps.ca/web/parliament.ts",
+   "Studio-Clock.WBSps.ca/web/reader.ts",
+   "Studio-Clock.WBSps.ca/web/rear.ts",
+   "Studio-Clock.WBSps.ca/web/spg.ts",
+   "Studio-Clock.WBSps.ca/web/udc.ts",
+   "Studio-Clock.WBSps.ca/web/wall14.ts",
+   "Studio-Clock.WBSps.ca/web/zone.ts"
+  ]
+ }
+}
