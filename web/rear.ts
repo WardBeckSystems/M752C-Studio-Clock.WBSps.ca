@@ -32,6 +32,7 @@
 import { ltc } from '../../LTC.WBSps.ca/web/ltc';
 import { masterOffsetMilliseconds } from './clk1';
 import { cityOf, wall, type Wall } from './zone';
+import { escapeMarkup } from '../../src/core/escape-markup';
 
 /** The input assignment id for the McCurdy CLK-1 impulse master clock. */
 export const MASTER_CLOCK_SOURCE = 'clk1';
@@ -120,10 +121,9 @@ export function tape(across: number, down: number, width: number, lines: string[
   const height = size * (lines.length * 1.25 + 0.6);
   return `<g class="stc-tape" transform="translate(${across} ${down}) rotate(${degrees})" pointer-events="none">
     <path d="M${-width / 2},${-height / 2} l${width * 0.25},1 l${width * 0.25},-1.2 l${width * 0.25},1 l${width * 0.25},-0.8 l1.5,${height * 0.3} l-1.2,${height * 0.4} l1,${height * 0.3} l${-width * 0.25},-0.9 l${-width * 0.25},1.2 l${-width * 0.25},-1 l${-width * 0.25},0.8 l-1.2,${-height * 0.35} l1.4,${-height * 0.3} z" fill="#e8dfc4" opacity="0.94"/>
-    ${lines.map((line, lineIndex) => `<text y="${(lineIndex - (lines.length - 1) / 2) * size * 1.25}" font-size="${size}">${escapeText(line)}</text>`).join('')}
+    ${lines.map((line, lineIndex) => `<text y="${(lineIndex - (lines.length - 1) / 2) * size * 1.25}" font-size="${size}">${escapeMarkup(line)}</text>`).join('')}
   </g>`;
 }
-const escapeText = (text: string) => text.replace(/[&<>"]/g, (character) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[character]!);
 
 /**
  * Gives the milliseconds after midnight of the LTC that clock `id` is patched to, or null: no lead, no ground, or the

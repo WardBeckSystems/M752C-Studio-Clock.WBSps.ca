@@ -23,6 +23,7 @@
  */
 
 import { clockWall, patchName } from './rear';
+import { escapeMarkup } from '../../src/core/escape-markup';
 
 /** The face id of the M752C-H (its LTC IN). */
 const ID = 'm752c-h';
@@ -88,7 +89,7 @@ function back(): string {
       <circle cx="35" cy="10" r="6" fill="#c9a94a" stroke="#6b5520"/><path d="M30,10 H40" stroke="#6b5520" stroke-width="1.4"/>
       <rect x="6" y="19" width="36" height="6" fill="#1d6e3a"/></g>
     <text class="stc-dtdv-small" x="60" y="76">TIMECODE IN</text>
-    <text class="stc-dtdv-src" x="60" y="92">${escapeText(timecodeIn.slice(0, 18))}</text>
+    <text class="stc-dtdv-src" x="60" y="92">${escapeMarkup(timecodeIn.slice(0, 18))}</text>
     <text class="stc-dtdv-small" x="60" y="118">SET: TOUCH A SWITCH</text>
     ${dips}
     <text class="stc-dtdv-small" x="60" y="342">PARALLEL BCD OUTPUT</text>
@@ -99,7 +100,6 @@ function back(): string {
   </g>`;
 }
 
-const escapeText = (text: string) => text.replace(/[&<>"]/g, (character) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[character]!);
 
 /** Gives the HTML (HyperText Markup Language) of the M752C-H module. */
 export function dtd5200VerticalHtml(): string {

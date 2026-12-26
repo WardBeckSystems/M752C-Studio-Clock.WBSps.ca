@@ -11,6 +11,7 @@
 import { clockWall } from './rear';
 import { maskingTape, tapeStore } from '../../src/modules/masking-tape';
 import { cityOf, wall, zoneOf } from './zone';
+import { escapeMarkup } from '../../src/core/escape-markup';
 
 /** The five panels: their face ids and the city each starts in (major cities round the world; the wall clocks have the others). */
 export const DTD_ROWS: [string, string][] = [['m752c-v.1', 'America/Toronto'], ['m752c-v.2', 'Asia/Hong_Kong'], ['m752c-v.3', 'America/Sao_Paulo'], ['m752c-v.4', 'Africa/Johannesburg'], ['m752c-v.5', 'Asia/Singapore']];
@@ -40,12 +41,12 @@ function panel(id: string, fallbackZone: string, panelIndex: number): string {
         <linearGradient id="stcDtdBay" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#4d0808"/><stop offset="50%" stop-color="#660d0d"/><stop offset="100%" stop-color="#470707"/></linearGradient>
         <radialGradient id="stcDtdScrew" cx="35%" cy="35%" r="65%"><stop offset="0%" stop-color="#fff"/><stop offset="45%" stop-color="#d4d8dc"/><stop offset="80%" stop-color="#7c8288"/><stop offset="100%" stop-color="#3b3f42"/></radialGradient>
       </defs>`;
-  return `<div class="stc-dtd-row" data-dtd="${id}"><svg viewBox="0 0 1900 175" role="img" aria-label="Digital time display ${panelIndex + 1}, ${escapeHtml(name)}">${definitions}
+  return `<div class="stc-dtd-row" data-dtd="${id}"><svg viewBox="0 0 1900 175" role="img" aria-label="Digital time display ${panelIndex + 1}, ${escapeMarkup(name)}">${definitions}
       <rect width="1900" height="175" rx="4" fill="url(#stcDtdAlu)" stroke="#6c7278" stroke-width="1.5"/>
       <rect x="4" y="6" width="1892" height="163" rx="2" fill="url(#stcDtdBlue)"/><rect x="4" y="6" width="1892" height="163" rx="2" fill="url(#stcDtdSheen)"/>
       ${ear(14, 14)}${ear(14, 135)}${ear(1848, 14)}${ear(1848, 135)}
       <g transform="translate(52 71)"><rect width="132" height="33" rx="2" fill="#e6edf2" stroke="#0c3c5c" stroke-width="1"/><rect x="3" y="3" width="126" height="27" rx="1" fill="#186da3"/><text x="66" y="24.5" class="stc-dtd-badge">LEITCH</text><text x="66" y="46" class="stc-dtd-badge" style="font-size:9px;letter-spacing:1.6px">CLOCKS AND TECHNOLOGIES</text></g>
-      <g data-stc-zone="${id}" data-stc-zone-default="${fallbackZone}" role="button" tabindex="0" class="stc-dtd-win"><title>${escapeHtml(name)}: touch for the next zone</title><rect x="595" y="29" width="710" height="117" rx="3" fill="url(#stcDtdWin)" stroke="#122d3d" stroke-width="2.5"/>
+      <g data-stc-zone="${id}" data-stc-zone-default="${fallbackZone}" role="button" tabindex="0" class="stc-dtd-win"><title>${escapeMarkup(name)}: touch for the next zone</title><rect x="595" y="29" width="710" height="117" rx="3" fill="url(#stcDtdWin)" stroke="#122d3d" stroke-width="2.5"/>
       <rect x="615" y="33" width="174" height="109" fill="url(#stcDtdBay)"/><rect x="832" y="33" width="174" height="109" fill="url(#stcDtdBay)"/><rect x="1049" y="33" width="174" height="109" fill="url(#stcDtdBay)"/>
       <g class="stc-dtd-digits">${digits}<circle cx="810" cy="68" r="5"/><circle cx="810" cy="108" r="5"/><circle cx="1027" cy="68" r="5"/><circle cx="1027" cy="108" r="5"/></g>
       </g><g class="stc-dtd-ap"><text x="1268" y="57" data-dtd-ap="am">AM</text><text x="1268" y="123" data-dtd-ap="pm">PM</text></g>
@@ -54,7 +55,6 @@ function panel(id: string, fallbackZone: string, panelIndex: number): string {
     </svg>${maskingTape(dtdTapes, id, name, { cls: 'stc-dtd-tape' })}</div>`;
 }
 
-const escapeHtml = (text: string) => text.replace(/[&<>"]/g, (character) => `&#${character.charCodeAt(0)};`);
 
 /** Gives the HTML of the M752C-V module: the five panels. */
 export function dtdHtml(): string {
