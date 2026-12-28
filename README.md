@@ -1,5 +1,141 @@
 # M752C Studio Clock: the LEITCH CLOCKS bucket
 
+<!-- made:blocks -->
+## Block diagrams
+
+Solid lines: audio or data. Dotted lines: side chain or control. What each block does: [BLOCKS.md](BLOCKS.md).
+
+### M752C-L LED, Desk and Analog Studio Clocks: LTC and ANC out
+
+```mermaid
+flowchart LR
+    M752C_L__clock(["MXL CLOCK"])
+    M752C_L__local["LOCAL TIME"]
+    M752C_L__encode(["LTC ENCODER"])
+    M752C_L__ltc(["CLOCK LTC FLOWS"])
+    M752C_L__atc["ATC PACKET"]
+    M752C_L__anc(["ST 2110-40 SEND"])
+    M752C_L__clock --> M752C_L__local
+    M752C_L__local --> M752C_L__encode
+    M752C_L__encode --> M752C_L__ltc
+    M752C_L__local --> M752C_L__atc
+    M752C_L__atc --> M752C_L__anc
+```
+
+### M752R CLOCKS Timecode Readers, sent again
+
+```mermaid
+flowchart LR
+    M752R_CLOCKS__input(["READER REPLY"])
+    M752R_CLOCKS__anchor["ANCHOR"]
+    M752R_CLOCKS__encode(["LTC ENCODER"])
+    M752R_CLOCKS__ltc(["READER LTC FLOWS"])
+    M752R_CLOCKS__atc["ATC PACKET"]
+    M752R_CLOCKS__anc(["ST 2110-40 SEND"])
+    M752R_CLOCKS__input --> M752R_CLOCKS__anchor
+    M752R_CLOCKS__anchor --> M752R_CLOCKS__encode
+    M752R_CLOCKS__encode --> M752R_CLOCKS__ltc
+    M752R_CLOCKS__anchor --> M752R_CLOCKS__atc
+    M752R_CLOCKS__atc --> M752R_CLOCKS__anc
+```
+
+### M752C FACES Clock faces: M752C-L, -D, -A, -B, -U, -UB, -V, -W
+
+```mermaid
+flowchart LR
+    M752C_FACES__computer(["COMPUTER TIME"])
+    M752C_FACES__patch(["LTC PATCH"])
+    M752C_FACES__master[["CLK-1 OFFSET"]]
+    M752C_FACES__select{{"CLOCK SOURCE"}}
+    M752C_FACES__motor["HAND MOTORS"]
+    M752C_FACES__digits(["DIGITS AND RINGS"])
+    M752C_FACES__hands(["HANDS"])
+    M752C_FACES__computer --> M752C_FACES__select
+    M752C_FACES__patch --> M752C_FACES__select
+    M752C_FACES__master -.-> M752C_FACES__select
+    M752C_FACES__select --> M752C_FACES__digits
+    M752C_FACES__select --> M752C_FACES__motor
+    M752C_FACES__motor --> M752C_FACES__hands
+    M752C_K__offset -.-> M752C_FACES__master
+    M752C_K__offset["M752C-K · SLAVE OFFSET"]:::outside
+    classDef outside stroke-dasharray: 4 4
+```
+
+### M752C-H Vertical Digital Time Display
+
+```mermaid
+flowchart LR
+    M752C_H__source(["TIMECODE IN"])
+    M752C_H__switches[["BACK SWITCHES"]]
+    M752C_H__offset["OFFSET AND FORMAT"]
+    M752C_H__display(["HH MM SS"])
+    M752C_H__source --> M752C_H__offset
+    M752C_H__offset --> M752C_H__display
+    M752C_H__switches -.-> M752C_H__offset
+```
+
+### M752C-S Clock System Driver
+
+```mermaid
+flowchart LR
+    M752C_S__source(["CLOCK SOURCE"])
+    M752C_S__patched>"PATCH DETECT"]
+    M752C_S__display(["DIGITS AND LAMPS"])
+    M752C_S__source --> M752C_S__display
+    M752C_S__patched -.-> M752C_S__display
+```
+
+### M752G-A Sync Pulse Generator: M752G-A, -B, -C
+
+```mermaid
+flowchart LR
+    M752G_A__patched>"PATCH DETECT"]
+    M752G_A__lamps(["SPG LAMPS"])
+    M752G_A__patched -.-> M752G_A__lamps
+```
+
+### M752C-K Master Clock CLK-1
+
+```mermaid
+flowchart LR
+    M752C_K__computer(["COMPUTER TIME"])
+    M752C_K__keys[["HOLD 2X PHASE"]]
+    M752C_K__counter["MASTER COUNTER"]
+    M752C_K__offset(["SLAVE OFFSET"])
+    M752C_K__computer --> M752C_K__counter
+    M752C_K__keys -.-> M752C_K__counter
+    M752C_K__counter --> M752C_K__offset
+```
+
+### M752C-T One-Hour Up/Down Timer
+
+```mermaid
+flowchart LR
+    M752C_T__keys[["TIMER KEYS"]]
+    M752C_T__counter["SECONDS COUNTED"]
+    M752C_T__dial(["FAT HANDS"])
+    M752C_T__keys -.-> M752C_T__counter
+    M752C_T__counter --> M752C_T__dial
+```
+
+### M752C-P Parliamentary Prototype and Metric Day Math
+
+```mermaid
+flowchart LR
+    M752C_P__keys[["PROTOTYPE KEYS"]]
+    M752C_P__timer["COUNTDOWN"]
+    M752C_P__metric["METRIC TIME OF DAY"]
+    M752C_P__hands(["FOUR HANDS"])
+    M752C_P__math(["DAY MATH"])
+    M752C_P__keys -.-> M752C_P__timer
+    M752C_P__keys -.-> M752C_P__metric
+    M752C_P__timer --> M752C_P__hands
+    M752C_P__metric --> M752C_P__hands
+    M752C_P__metric --> M752C_P__math
+```
+
+<!-- /made:blocks -->
+
 <!-- made:top -->
 | Module | What it does | Live module | Archive document | Core code |
 |---|---|---|---|---|

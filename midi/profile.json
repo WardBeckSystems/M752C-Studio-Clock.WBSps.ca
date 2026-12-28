@@ -62,9 +62,419 @@
       "resources": [
         "ResourceList",
         "DeviceInfo",
-        "State"
+        "State",
+        "X-Blocks"
       ],
-      "parameters": []
+      "parameters": [],
+      "blocks": [
+        {
+          "name": "M752C-L/clock",
+          "label": "MXL CLOCK",
+          "role": "generator",
+          "parameters": []
+        },
+        {
+          "name": "M752C-L/local",
+          "label": "LOCAL TIME",
+          "role": "processor",
+          "parameters": []
+        },
+        {
+          "name": "M752C-L/encode",
+          "label": "LTC ENCODER",
+          "role": "generator",
+          "parameters": []
+        },
+        {
+          "name": "M752C-L/ltc",
+          "label": "CLOCK LTC FLOWS",
+          "role": "output",
+          "parameters": []
+        },
+        {
+          "name": "M752C-L/atc",
+          "label": "ATC PACKET",
+          "role": "processor",
+          "parameters": []
+        },
+        {
+          "name": "M752C-L/anc",
+          "label": "ST 2110-40 SEND",
+          "role": "output",
+          "parameters": []
+        },
+        {
+          "name": "M752R CLOCKS/input",
+          "label": "READER REPLY",
+          "role": "input",
+          "parameters": []
+        },
+        {
+          "name": "M752R CLOCKS/anchor",
+          "label": "ANCHOR",
+          "role": "processor",
+          "parameters": []
+        },
+        {
+          "name": "M752R CLOCKS/encode",
+          "label": "LTC ENCODER",
+          "role": "generator",
+          "parameters": []
+        },
+        {
+          "name": "M752R CLOCKS/ltc",
+          "label": "READER LTC FLOWS",
+          "role": "output",
+          "parameters": []
+        },
+        {
+          "name": "M752R CLOCKS/atc",
+          "label": "ATC PACKET",
+          "role": "processor",
+          "parameters": []
+        },
+        {
+          "name": "M752R CLOCKS/anc",
+          "label": "ST 2110-40 SEND",
+          "role": "output",
+          "parameters": []
+        },
+        {
+          "name": "M752C FACES/computer",
+          "label": "COMPUTER TIME",
+          "role": "generator",
+          "parameters": []
+        },
+        {
+          "name": "M752C FACES/patch",
+          "label": "LTC PATCH",
+          "role": "input",
+          "parameters": []
+        },
+        {
+          "name": "M752C FACES/master",
+          "label": "CLK-1 OFFSET",
+          "role": "control",
+          "parameters": []
+        },
+        {
+          "name": "M752C FACES/select",
+          "label": "CLOCK SOURCE",
+          "role": "switch",
+          "parameters": []
+        },
+        {
+          "name": "M752C FACES/motor",
+          "label": "HAND MOTORS",
+          "role": "processor",
+          "parameters": []
+        },
+        {
+          "name": "M752C FACES/digits",
+          "label": "DIGITS AND RINGS",
+          "role": "output",
+          "parameters": []
+        },
+        {
+          "name": "M752C FACES/hands",
+          "label": "HANDS",
+          "role": "output",
+          "parameters": []
+        },
+        {
+          "name": "M752C-H/source",
+          "label": "TIMECODE IN",
+          "role": "input",
+          "parameters": []
+        },
+        {
+          "name": "M752C-H/switches",
+          "label": "BACK SWITCHES",
+          "role": "control",
+          "parameters": []
+        },
+        {
+          "name": "M752C-H/offset",
+          "label": "OFFSET AND FORMAT",
+          "role": "processor",
+          "parameters": []
+        },
+        {
+          "name": "M752C-H/display",
+          "label": "HH MM SS",
+          "role": "output",
+          "parameters": []
+        },
+        {
+          "name": "M752C-S/source",
+          "label": "CLOCK SOURCE",
+          "role": "input",
+          "parameters": []
+        },
+        {
+          "name": "M752C-S/patched",
+          "label": "PATCH DETECT",
+          "role": "detector",
+          "parameters": []
+        },
+        {
+          "name": "M752C-S/display",
+          "label": "DIGITS AND LAMPS",
+          "role": "output",
+          "parameters": []
+        },
+        {
+          "name": "M752G-A/patched",
+          "label": "PATCH DETECT",
+          "role": "detector",
+          "parameters": []
+        },
+        {
+          "name": "M752G-A/lamps",
+          "label": "SPG LAMPS",
+          "role": "output",
+          "parameters": []
+        },
+        {
+          "name": "M752C-K/computer",
+          "label": "COMPUTER TIME",
+          "role": "generator",
+          "parameters": []
+        },
+        {
+          "name": "M752C-K/keys",
+          "label": "HOLD 2X PHASE",
+          "role": "control",
+          "parameters": []
+        },
+        {
+          "name": "M752C-K/counter",
+          "label": "MASTER COUNTER",
+          "role": "processor",
+          "parameters": []
+        },
+        {
+          "name": "M752C-K/offset",
+          "label": "SLAVE OFFSET",
+          "role": "output",
+          "parameters": []
+        },
+        {
+          "name": "M752C-T/keys",
+          "label": "TIMER KEYS",
+          "role": "control",
+          "parameters": []
+        },
+        {
+          "name": "M752C-T/counter",
+          "label": "SECONDS COUNTED",
+          "role": "processor",
+          "parameters": []
+        },
+        {
+          "name": "M752C-T/dial",
+          "label": "FAT HANDS",
+          "role": "output",
+          "parameters": []
+        },
+        {
+          "name": "M752C-P/keys",
+          "label": "PROTOTYPE KEYS",
+          "role": "control",
+          "parameters": []
+        },
+        {
+          "name": "M752C-P/timer",
+          "label": "COUNTDOWN",
+          "role": "processor",
+          "parameters": []
+        },
+        {
+          "name": "M752C-P/metric",
+          "label": "METRIC TIME OF DAY",
+          "role": "processor",
+          "parameters": []
+        },
+        {
+          "name": "M752C-P/hands",
+          "label": "FOUR HANDS",
+          "role": "output",
+          "parameters": []
+        },
+        {
+          "name": "M752C-P/math",
+          "label": "DAY MATH",
+          "role": "output",
+          "parameters": []
+        }
+      ],
+      "connections": [
+        {
+          "source": "M752C-L/clock",
+          "destination": "M752C-L/local",
+          "control": false
+        },
+        {
+          "source": "M752C-L/local",
+          "destination": "M752C-L/encode",
+          "control": false
+        },
+        {
+          "source": "M752C-L/encode",
+          "destination": "M752C-L/ltc",
+          "control": false
+        },
+        {
+          "source": "M752C-L/local",
+          "destination": "M752C-L/atc",
+          "control": false
+        },
+        {
+          "source": "M752C-L/atc",
+          "destination": "M752C-L/anc",
+          "control": false
+        },
+        {
+          "source": "M752R CLOCKS/input",
+          "destination": "M752R CLOCKS/anchor",
+          "control": false
+        },
+        {
+          "source": "M752R CLOCKS/anchor",
+          "destination": "M752R CLOCKS/encode",
+          "control": false
+        },
+        {
+          "source": "M752R CLOCKS/encode",
+          "destination": "M752R CLOCKS/ltc",
+          "control": false
+        },
+        {
+          "source": "M752R CLOCKS/anchor",
+          "destination": "M752R CLOCKS/atc",
+          "control": false
+        },
+        {
+          "source": "M752R CLOCKS/atc",
+          "destination": "M752R CLOCKS/anc",
+          "control": false
+        },
+        {
+          "source": "M752C FACES/computer",
+          "destination": "M752C FACES/select",
+          "control": false
+        },
+        {
+          "source": "M752C FACES/patch",
+          "destination": "M752C FACES/select",
+          "control": false
+        },
+        {
+          "source": "M752C FACES/master",
+          "destination": "M752C FACES/select",
+          "control": true
+        },
+        {
+          "source": "M752C FACES/select",
+          "destination": "M752C FACES/digits",
+          "control": false
+        },
+        {
+          "source": "M752C FACES/select",
+          "destination": "M752C FACES/motor",
+          "control": false
+        },
+        {
+          "source": "M752C FACES/motor",
+          "destination": "M752C FACES/hands",
+          "control": false
+        },
+        {
+          "source": "M752C-K/offset",
+          "destination": "M752C FACES/master",
+          "control": true
+        },
+        {
+          "source": "M752C-H/source",
+          "destination": "M752C-H/offset",
+          "control": false
+        },
+        {
+          "source": "M752C-H/offset",
+          "destination": "M752C-H/display",
+          "control": false
+        },
+        {
+          "source": "M752C-H/switches",
+          "destination": "M752C-H/offset",
+          "control": true
+        },
+        {
+          "source": "M752C-S/source",
+          "destination": "M752C-S/display",
+          "control": false
+        },
+        {
+          "source": "M752C-S/patched",
+          "destination": "M752C-S/display",
+          "control": true
+        },
+        {
+          "source": "M752G-A/patched",
+          "destination": "M752G-A/lamps",
+          "control": true
+        },
+        {
+          "source": "M752C-K/computer",
+          "destination": "M752C-K/counter",
+          "control": false
+        },
+        {
+          "source": "M752C-K/keys",
+          "destination": "M752C-K/counter",
+          "control": true
+        },
+        {
+          "source": "M752C-K/counter",
+          "destination": "M752C-K/offset",
+          "control": false
+        },
+        {
+          "source": "M752C-T/keys",
+          "destination": "M752C-T/counter",
+          "control": true
+        },
+        {
+          "source": "M752C-T/counter",
+          "destination": "M752C-T/dial",
+          "control": false
+        },
+        {
+          "source": "M752C-P/keys",
+          "destination": "M752C-P/timer",
+          "control": true
+        },
+        {
+          "source": "M752C-P/keys",
+          "destination": "M752C-P/metric",
+          "control": true
+        },
+        {
+          "source": "M752C-P/timer",
+          "destination": "M752C-P/hands",
+          "control": false
+        },
+        {
+          "source": "M752C-P/metric",
+          "destination": "M752C-P/hands",
+          "control": false
+        },
+        {
+          "source": "M752C-P/metric",
+          "destination": "M752C-P/math",
+          "control": false
+        }
+      ]
     },
     {
       "plugin": "ltc",
@@ -135,7 +545,9 @@
           "path": "ltc/subcarrier/on",
           "kind": "bool"
         }
-      ]
+      ],
+      "blocks": [],
+      "connections": []
     }
   ]
 }

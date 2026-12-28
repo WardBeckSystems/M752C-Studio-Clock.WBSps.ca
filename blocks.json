@@ -1,0 +1,515 @@
+{
+ "format": 1,
+ "devices": [
+  {
+   "device": "M752C-L",
+   "title": "LED, Desk and Analog Studio Clocks: LTC and ANC out",
+   "plugin": "clocks",
+   "source": [
+    "rust/src/lib.rs",
+    "rust/src/clock.rs",
+    "rust/src/ltc.rs",
+    "rust/src/anc.rs",
+    "rust/src/read.rs",
+    "rust/src/plugin.rs",
+    "module.json"
+   ],
+   "blocks": [
+    {
+     "id": "clock",
+     "label": "MXL CLOCK",
+     "role": "generator",
+     "does": "TAI (International Atomic Time) in samples at 48 kHz"
+    },
+    {
+     "id": "local",
+     "label": "LOCAL TIME",
+     "role": "processor",
+     "does": "less the leap seconds, plus this computer's zone (read every second)"
+    },
+    {
+     "id": "encode",
+     "label": "LTC ENCODER",
+     "role": "generator",
+     "does": "SMPTE 12M at 30 fps, one for wbs-ltc-clock-l and one for wbs-ltc-clock-a"
+    },
+    {
+     "id": "ltc",
+     "label": "CLOCK LTC FLOWS",
+     "role": "output",
+     "does": "two mono flows at 48 kHz"
+    },
+    {
+     "id": "atc",
+     "label": "ATC PACKET",
+     "role": "processor",
+     "does": "one ancillary timecode packet a frame, line 9"
+    },
+    {
+     "id": "anc",
+     "label": "ST 2110-40 SEND",
+     "role": "output",
+     "does": "RTP (Real-time Transport Protocol) to 239.40.host.75 and .76; announced by SAP (Session Announcement Protocol) every 10 s"
+    }
+   ],
+   "connections": [
+    [
+     "clock",
+     "local"
+    ],
+    [
+     "local",
+     "encode"
+    ],
+    [
+     "encode",
+     "ltc"
+    ],
+    [
+     "local",
+     "atc"
+    ],
+    [
+     "atc",
+     "anc"
+    ]
+   ]
+  },
+  {
+   "device": "M752R CLOCKS",
+   "title": "Timecode Readers, sent again",
+   "plugin": "clocks",
+   "source": [
+    "rust/src/lib.rs",
+    "rust/src/clock.rs",
+    "rust/src/ltc.rs",
+    "rust/src/anc.rs",
+    "rust/src/read.rs",
+    "rust/src/plugin.rs",
+    "module.json"
+   ],
+   "blocks": [
+    {
+     "id": "input",
+     "label": "READER REPLY",
+     "role": "input",
+     "does": "reader 1 and reader 2 of the LTC module, /api/ltc polled every 50 ms"
+    },
+    {
+     "id": "anchor",
+     "label": "ANCHOR",
+     "role": "processor",
+     "does": "keeps the read time running; re-set when over 2 frames off; dropped 1 s after the last locked reading"
+    },
+    {
+     "id": "encode",
+     "label": "LTC ENCODER",
+     "role": "generator",
+     "does": "at the rate that was read; silence with no reading"
+    },
+    {
+     "id": "ltc",
+     "label": "READER LTC FLOWS",
+     "role": "output",
+     "does": "wbs-ltc-reader-1 and -2"
+    },
+    {
+     "id": "atc",
+     "label": "ATC PACKET",
+     "role": "processor",
+     "does": "one ancillary timecode packet a frame while locked"
+    },
+    {
+     "id": "anc",
+     "label": "ST 2110-40 SEND",
+     "role": "output",
+     "does": "239.40.host.77 and .78"
+    }
+   ],
+   "connections": [
+    [
+     "input",
+     "anchor"
+    ],
+    [
+     "anchor",
+     "encode"
+    ],
+    [
+     "encode",
+     "ltc"
+    ],
+    [
+     "anchor",
+     "atc"
+    ],
+    [
+     "atc",
+     "anc"
+    ]
+   ]
+  },
+  {
+   "device": "M752C FACES",
+   "title": "Clock faces: M752C-L, -D, -A, -B, -U, -UB, -V, -W",
+   "plugin": "clocks",
+   "source": [
+    "web/rear.ts",
+    "web/zone.ts",
+    "web/led.ts",
+    "web/hands.ts",
+    "web/udc.ts",
+    "web/box.ts",
+    "web/dtd.ts",
+    "web/wall14.ts"
+   ],
+   "blocks": [
+    {
+     "id": "computer",
+     "label": "COMPUTER TIME",
+     "role": "generator",
+     "does": "this computer's clock in each face's time zone; the default source"
+    },
+    {
+     "id": "patch",
+     "label": "LTC PATCH",
+     "role": "input",
+     "does": "a running timecode of the Tap, needing the signal and ground leads; held 30 s when the Tap does not answer"
+    },
+    {
+     "id": "master",
+     "label": "CLK-1 OFFSET",
+     "role": "control",
+     "does": "the M752C-K master clock's offset from computer time"
+    },
+    {
+     "id": "select",
+     "label": "CLOCK SOURCE",
+     "role": "switch",
+     "does": "computer, CLK-1 or the patched timecode, chosen for each clock"
+    },
+    {
+     "id": "motor",
+     "label": "HAND MOTORS",
+     "role": "processor",
+     "does": "hand dials only: after a jump of over 2 s the hands catch up, then lock"
+    },
+    {
+     "id": "digits",
+     "label": "DIGITS AND RINGS",
+     "role": "output",
+     "does": "seven segment digits and the ring of seconds"
+    },
+    {
+     "id": "hands",
+     "label": "HANDS",
+     "role": "output",
+     "does": "the hand dials"
+    }
+   ],
+   "connections": [
+    [
+     "computer",
+     "select"
+    ],
+    [
+     "patch",
+     "select"
+    ],
+    [
+     "master",
+     "select",
+     "control"
+    ],
+    [
+     "select",
+     "digits"
+    ],
+    [
+     "select",
+     "motor"
+    ],
+    [
+     "motor",
+     "hands"
+    ],
+    [
+     "M752C-K:offset",
+     "master",
+     "control"
+    ]
+   ]
+  },
+  {
+   "device": "M752C-H",
+   "title": "Vertical Digital Time Display",
+   "plugin": "clocks",
+   "source": [
+    "web/dtd5200v.ts",
+    "web/rear.ts"
+   ],
+   "blocks": [
+    {
+     "id": "source",
+     "label": "TIMECODE IN",
+     "role": "input",
+     "does": "the patched timecode or CLK-1, else this computer's clock"
+    },
+    {
+     "id": "switches",
+     "label": "BACK SWITCHES",
+     "role": "control",
+     "does": "offset of 1, 2, 4, 8, 16 and a half hour, added or taken away; 12 hour; date"
+    },
+    {
+     "id": "offset",
+     "label": "OFFSET AND FORMAT",
+     "role": "processor",
+     "does": "the offset is added within one day"
+    },
+    {
+     "id": "display",
+     "label": "HH MM SS",
+     "role": "output",
+     "does": "six seven segment digits, or the date"
+    }
+   ],
+   "connections": [
+    [
+     "source",
+     "offset"
+    ],
+    [
+     "offset",
+     "display"
+    ],
+    [
+     "switches",
+     "offset",
+     "control"
+    ]
+   ]
+  },
+  {
+   "device": "M752C-S",
+   "title": "Clock System Driver",
+   "plugin": "clocks",
+   "source": [
+    "web/driver.ts",
+    "web/rear.ts"
+   ],
+   "blocks": [
+    {
+     "id": "source",
+     "label": "CLOCK SOURCE",
+     "role": "input",
+     "does": "the LED clock's source and zone"
+    },
+    {
+     "id": "patched",
+     "label": "PATCH DETECT",
+     "role": "detector",
+     "does": "any clock patched to timecode; any clock still catching up"
+    },
+    {
+     "id": "display",
+     "label": "DIGITS AND LAMPS",
+     "role": "output",
+     "does": "HH MM SS; EXTERNAL REFERENCE and CORRECTION MODE lamps"
+    }
+   ],
+   "connections": [
+    [
+     "source",
+     "display"
+    ],
+    [
+     "patched",
+     "display",
+     "control"
+    ]
+   ]
+  },
+  {
+   "device": "M752G-A",
+   "title": "Sync Pulse Generator: M752G-A, -B, -C",
+   "plugin": "clocks",
+   "source": [
+    "web/spg.ts"
+   ],
+   "blocks": [
+    {
+     "id": "patched",
+     "label": "PATCH DETECT",
+     "role": "detector",
+     "does": "any clock patched to timecode"
+    },
+    {
+     "id": "lamps",
+     "label": "SPG LAMPS",
+     "role": "output",
+     "does": "present, clear, subcarrier phase and locked lit when patched, internal when not; nothing is generated"
+    }
+   ],
+   "connections": [
+    [
+     "patched",
+     "lamps",
+     "control"
+    ]
+   ]
+  },
+  {
+   "device": "M752C-K",
+   "title": "Master Clock CLK-1",
+   "plugin": "clocks",
+   "source": [
+    "web/clk1.ts"
+   ],
+   "blocks": [
+    {
+     "id": "computer",
+     "label": "COMPUTER TIME",
+     "role": "generator",
+     "does": "this computer's time of day"
+    },
+    {
+     "id": "keys",
+     "label": "HOLD 2X PHASE",
+     "role": "control",
+     "does": "speed 0 (hold or off), 1, 2 (while 2X is held) or 5 (HOLD and 2X)"
+    },
+    {
+     "id": "counter",
+     "label": "MASTER COUNTER",
+     "role": "processor",
+     "does": "time advanced by the speed; kept in the page"
+    },
+    {
+     "id": "offset",
+     "label": "SLAVE OFFSET",
+     "role": "output",
+     "does": "master time less computer time, given to the clocks patched to CLK-1"
+    }
+   ],
+   "connections": [
+    [
+     "computer",
+     "counter"
+    ],
+    [
+     "keys",
+     "counter",
+     "control"
+    ],
+    [
+     "counter",
+     "offset"
+    ]
+   ]
+  },
+  {
+   "device": "M752C-T",
+   "title": "One-Hour Up/Down Timer",
+   "plugin": "clocks",
+   "source": [
+    "web/apk4483.ts"
+   ],
+   "blocks": [
+    {
+     "id": "keys",
+     "label": "TIMER KEYS",
+     "role": "control",
+     "does": "up or down, start, reset, and the minutes set on the dial"
+    },
+    {
+     "id": "counter",
+     "label": "SECONDS COUNTED",
+     "role": "processor",
+     "does": "from this computer's clock, stopping at the hour or at zero"
+    },
+    {
+     "id": "dial",
+     "label": "FAT HANDS",
+     "role": "output",
+     "does": "one turn of the minute hand an hour"
+    }
+   ],
+   "connections": [
+    [
+     "keys",
+     "counter",
+     "control"
+    ],
+    [
+     "counter",
+     "dial"
+    ]
+   ]
+  },
+  {
+   "device": "M752C-P",
+   "title": "Parliamentary Prototype and Metric Day Math",
+   "plugin": "clocks",
+   "source": [
+    "web/parliament.ts"
+   ],
+   "blocks": [
+    {
+     "id": "keys",
+     "label": "PROTOTYPE KEYS",
+     "role": "control",
+     "does": "start, reset, length of 10, 5 or 1 metric hours, speed 1, 10, 60 or 600, sync and direction"
+    },
+    {
+     "id": "timer",
+     "label": "COUNTDOWN",
+     "role": "processor",
+     "does": "a metric hour is 3600 s; from this computer's clock"
+    },
+    {
+     "id": "metric",
+     "label": "METRIC TIME OF DAY",
+     "role": "processor",
+     "does": "SYNC: the day is 10 metric hours, a metric second is 0.864 s"
+    },
+    {
+     "id": "hands",
+     "label": "FOUR HANDS",
+     "role": "output",
+     "does": "counter-clockwise hands and the readout"
+    },
+    {
+     "id": "math",
+     "label": "DAY MATH",
+     "role": "output",
+     "does": "M752C-M: the sum worked live and the conversion factors"
+    }
+   ],
+   "connections": [
+    [
+     "keys",
+     "timer",
+     "control"
+    ],
+    [
+     "keys",
+     "metric",
+     "control"
+    ],
+    [
+     "timer",
+     "hands"
+    ],
+    [
+     "metric",
+     "hands"
+    ],
+    [
+     "metric",
+     "math"
+    ]
+   ]
+  }
+ ]
+}
