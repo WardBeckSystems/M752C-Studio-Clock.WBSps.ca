@@ -63,6 +63,7 @@ import { openDotMenu, type DotChoice } from '../../src/views/xtm/lib/dot-select'
 import { nextZone, zoneOf } from './zone';
 
 import { clockAt, takePick, type ClockEntry } from './clock-list';
+import { escapeMarkup } from '../../src/core/escape-markup';
 
 /** The clock alone at its own address (clock-list.ts), or undefined: every bucket. */
 const SOLO = clockAt(location.pathname, location.search);
@@ -311,7 +312,7 @@ function clockDetails(root: HTMLElement, id: string, repaint: () => void): Extra
           const up = dip.getAttribute('aria-pressed') === 'true', words = dip.dataset.stcDip === 'motor' ? ['3 MOTORS', '1 MOTOR'] : ['SMOOTH', 'STEP'];
           return `<button type="button" class="wbs-key stc-detail" data-details="${dip.dataset.stcDip}" aria-pressed="${up}">${words[up ? 0 : 1]}</button>`;
         }),
-        face('[data-stc-patch]') ? `<button type="button" class="wbs-key stc-detail" data-details="input" title="pick COMPUTER, CLK-1 MASTER or a running LTC timecode">LTC IN · ${patchName(id)}</button>` : '',
+        face('[data-stc-patch]') ? `<button type="button" class="wbs-key stc-detail" data-details="input" title="pick COMPUTER, CLK-1 MASTER or a running LTC timecode">LTC IN · ${escapeMarkup(patchName(id))}</button>` : '',
       ];
       return rows.some(Boolean) ? { settings: rows.filter(Boolean).map((row) => `<div class="stc-details-row">${row}</div>`).join('') } : {};
     },
