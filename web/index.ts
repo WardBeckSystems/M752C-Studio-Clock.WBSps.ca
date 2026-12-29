@@ -35,10 +35,10 @@ import { boardSource, boardChanged, type Extra } from '../../src/modules/board-p
 import { patchRack } from '../../src/modules/rack-patch';
 import { shownFrames, drawWhenShown } from '../../src/modules/visible-loop';
 import { racks } from '../../src/audio/engine/racks';
-import { ltc } from '../../LTC.WBSps.ca/web/ltc';
-import { routeClockReturns } from '../../LTC.WBSps.ca/web/CDD';
-import { timer } from '../../Timer.WBSps.ca/web/timer';
-import { U57Face } from '../../Timer.WBSps.ca/web';
+import { ltc } from '../../SUB MODULE - LTC.WBSps.ca/web/ltc';
+import { routeClockReturns } from '../../SUB MODULE - LTC.WBSps.ca/web/CDD';
+import { timer } from '../../SUB MODULE - Timer.WBSps.ca/web/timer';
+import { U57Face } from '../../SUB MODULE - Timer.WBSps.ca/web';
 import { ledHtml, paintLed } from './led';
 import { analogHtml } from './analog';
 import { deskHtml, driftDesk, wireDesk } from './desk';

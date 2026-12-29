@@ -29,7 +29,7 @@
  * Why a separate file: the back is one face, one file. wall14.ts puts it behind the front.
  */
 
-import { ltc } from '../../LTC.WBSps.ca/web/ltc';
+import { ltc } from '../../SUB MODULE - LTC.WBSps.ca/web/ltc';
 import { masterOffsetMilliseconds } from './clk1';
 import { cityOf, wall, type Wall } from './zone';
 import { escapeMarkup } from '../../src/core/escape-markup';

@@ -13,8 +13,8 @@
  */
 
 import { setDotName } from '../../src/views/xtm/lib/dot-name';
-import { ltc, tcText, tcSplitHtml, paintTcSplit, RATES, label, daySecondsOf, readerOf, type Rate } from '../../LTC.WBSps.ca/web/ltc';
-import { pick } from '../../LTC.WBSps.ca/web/TCR';
+import { ltc, tcText, tcSplitHtml, paintTcSplit, RATES, label, daySecondsOf, readerOf, type Rate } from '../../SUB MODULE - LTC.WBSps.ca/web/ltc';
+import { pick } from '../../SUB MODULE - LTC.WBSps.ca/web/TCR';
 
 /** Gives the HTML (HyperText Markup Language) of the reader of receiver `receiver` (0 or 1). */
 export function readerHtml(receiver: number): string {

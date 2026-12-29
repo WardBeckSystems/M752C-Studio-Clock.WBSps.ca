@@ -1,7 +1,7 @@
 {
   "format": 1,
   "interfaceVersion": 1,
-  "path": "Studio-Clock.WBSps.ca",
+  "path": "SUB MODULE - Studio-Clock.WBSps.ca",
   "shell": {
     "repository": "https://github.com/WardBeckSystems/XTM.WBSps.ca.git",
     "commit": "db1b52c5c038396cba1c11b8185f8997b133ad0b"
@@ -20,11 +20,11 @@
       "src/views/xtm/lib/dot-select"
     ],
     "otherModules": [
-      "LTC.WBSps.ca/web/CDD",
-      "LTC.WBSps.ca/web/TCR",
-      "LTC.WBSps.ca/web/ltc",
-      "Timer.WBSps.ca/web",
-      "Timer.WBSps.ca/web/timer"
+      "SUB MODULE - LTC.WBSps.ca/web/CDD",
+      "SUB MODULE - LTC.WBSps.ca/web/TCR",
+      "SUB MODULE - LTC.WBSps.ca/web/ltc",
+      "SUB MODULE - Timer.WBSps.ca/web",
+      "SUB MODULE - Timer.WBSps.ca/web/timer"
     ],
     "packages": [
       "jsdom",
@@ -49,7 +49,7 @@
   },
   "selfContained": false,
   "notYet": [
-    "imports other modules: LTC.WBSps.ca, Timer.WBSps.ca, Timer.WBSps.ca/web",
+    "imports other modules: LTC.WBSps.ca, Timer.WBSps.ca, SUB MODULE - Timer.WBSps.ca/web",
     "its Rust crate builds only inside the Audio Tap workspace"
   ]
 }

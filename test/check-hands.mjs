@@ -15,7 +15,7 @@
  * Why: the user, 2026-12-18: "the leitch clock reset sometimes gets stuck aligning its hands". Runs web/hands.ts and
  * web/rear.ts in jsdom with a fake clock (Date and performance), frame by frame, the LTC module of the XTM (Ward-Beck XTM console) stubbed (no Tap).
  *
- * Usage: node Studio-Clock.WBSps.ca/test/check-hands.mjs   (from the XTM)   Exit 1 on any fault.
+ * Usage: node SUB MODULE - Studio-Clock.WBSps.ca/test/check-hands.mjs   (from the XTM)   Exit 1 on any fault.
  */
 process.env.TZ = 'America/Toronto';
 import { build } from 'rolldown';
