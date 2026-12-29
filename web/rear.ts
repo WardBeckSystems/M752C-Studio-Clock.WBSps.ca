@@ -336,7 +336,7 @@ export function rearHtml(id: string, zone = ''): string {
     <g transform="translate(0 -100)">
       <polygon points="112,326 708,331 714,352 105,342" fill="url(#stcRFloor)" opacity="0"/>
       <circle cx="560" cy="300" r="3.2" class="stc-rear-lamp${lit ? ' lit' : ''}"/>
-      <text x="570" y="301" class="stc-rear-say" dominant-baseline="central">${say}</text>
+      <text x="570" y="301" class="stc-rear-say" dominant-baseline="central">${escapeMarkup(say)}</text>
       ${posts}
     </g>
   </svg>`).replace(/\bstcR([A-Z]\w*)/g, `stcR$1${idSuffix}`);
