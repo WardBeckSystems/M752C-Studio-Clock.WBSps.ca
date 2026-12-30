@@ -10,6 +10,7 @@
  * Why a separate file: one face, one file. index.ts puts it between the LED and the analog clocks.
  */
 
+import { wall } from './zone';
 import { dialHtml, handHtml, pinHtml, type Dial } from './hands';
 import { ANALOG_ID } from './analog';
 import { faceDial, faceOf } from '../../src/views/xtm/controls/desk-faces';
@@ -42,6 +43,39 @@ function followFace(): void {
   });
 }
 if (typeof window !== 'undefined') setInterval(() => { if (!document.hidden) followFace(); }, 1000);
+
+/** The world's top 30 business cities, in the order of the Oxford Economics Global Cities Index 2026, with the zone each
+ *  keeps: the small digital clocks under the desk clock turn through them (user, 2026-12-29: "maybe 5 digital clocks with
+ *  more times", "the international time zones should rotate", and the list). */
+const WORLD_CITIES: [string, string][] = [
+  ['NEW YORK', 'America/New_York'], ['LONDON', 'Europe/London'], ['PARIS', 'Europe/Paris'], ['SEATTLE', 'America/Los_Angeles'], ['SAN FRANCISCO', 'America/Los_Angeles'],
+  ['DUBLIN', 'Europe/Dublin'], ['BOSTON', 'America/New_York'], ['SAN JOSE', 'America/Los_Angeles'], ['TOKYO', 'Asia/Tokyo'], ['ZURICH', 'Europe/Zurich'],
+  ['OSLO', 'Europe/Oslo'], ['LOS ANGELES', 'America/Los_Angeles'], ['SYDNEY', 'Australia/Sydney'], ['WASHINGTON', 'America/New_York'], ['STOCKHOLM', 'Europe/Stockholm'],
+  ['MELBOURNE', 'Australia/Melbourne'], ['DALLAS', 'America/Chicago'], ['COPENHAGEN', 'Europe/Copenhagen'], ['MUNICH', 'Europe/Berlin'], ['TORONTO', 'America/Toronto'],
+  ['AMSTERDAM', 'Europe/Amsterdam'], ['BERLIN', 'Europe/Berlin'], ['GENEVA', 'Europe/Zurich'], ['VANCOUVER', 'America/Vancouver'], ['BRUSSELS', 'Europe/Brussels'],
+  ['HELSINKI', 'Europe/Helsinki'], ['LUXEMBOURG', 'Europe/Luxembourg'], ['HOUSTON', 'America/Chicago'], ['SINGAPORE', 'Asia/Singapore'], ['MADRID', 'Europe/Madrid'],
+];
+/** How many small clocks show at once, and how long before each takes the next city. */
+const SHOWN = 5, TURN_MILLISECONDS = 5000;
+/** Gives the cities shown at time `now`: the window over WORLD_CITIES moves one city each turn. */
+const citiesAt = (now: number) => Array.from({ length: SHOWN }, (_, row) => WORLD_CITIES[(Math.floor(now / TURN_MILLISECONDS) + row) % WORLD_CITIES.length]!);
+/** Gives the 24-hour time now in `zone`. */
+const timeIn = (zone: string) => { const { hours, minutes, seconds } = wall(zone); return [hours, minutes, seconds].map((value) => String(value).padStart(2, '0')).join(':'); };
+/** Gives the rows of the small digital clocks. */
+const cityRows = () => citiesAt(Date.now()).map(([city, zone]) => `<div><dt>${city}</dt><dd>${timeIn(zone)}</dd></div>`).join('');
+/** Sets the small digital clocks to the cities of this turn and the time now. */
+function paintDeskCities(): void {
+  const cities = citiesAt(Date.now());
+  document.querySelectorAll<HTMLElement>('.stc-desk-cities').forEach((list) => {
+    [...list.children].forEach((row, rowIndex) => {
+      const [name, readout] = row.children, [city, zone] = cities[rowIndex]!;
+      if (name!.textContent !== city) name!.textContent = city;
+      const time = timeIn(zone);
+      if (readout!.textContent !== time) readout!.textContent = time;
+    });
+  });
+}
+if (typeof window !== 'undefined') setInterval(() => { if (!document.hidden) paintDeskCities(); }, 250);
 
 /** Gives the HTML (HyperText Markup Language) of the M752C-D module. */
 export function deskHtml(): string {
@@ -108,6 +142,7 @@ export function deskHtml(): string {
       </div>
     </div></div>
     <div class="stc-status" data-stc-status></div>
+    <dl class="stc-desk-cities">${cityRows()}</dl>
     <div class="wbs-mod-does">Desk Clock</div>
   </section>`;
 }

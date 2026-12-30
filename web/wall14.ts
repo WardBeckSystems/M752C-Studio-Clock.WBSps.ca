@@ -15,7 +15,7 @@
  * the case, glare on the glass (the user's drawing, 2026-12-17); as bright as GLOW, dark with GLOW off.
  * A touch on the case turns it to its back (rear.ts): the LTC terminals, MANUAL SET, the DIP switches, GLOW.
  * There are n of them (user, 2026-12-17: "the user should be able to have n clocks so make a few buckets of clocks"),
- * M752C-W 1 … n, each with its own leads; on its own each runs in its city's zone (New York … Sydney).
+ * M752C-W 1 … n, each with its own leads; on its own each runs in its city's zone (Dubai … Paris).
  *
  * Why a separate file: one face, one file.
  */
@@ -28,8 +28,9 @@ const CENTRE = 300;
 const pointAt = (degrees: number, radius: number) => [CENTRE + radius * Math.sin((degrees * Math.PI) / 180), CENTRE - radius * Math.cos((degrees * Math.PI) / 180)] as const;
 /** The id of wall clock `clockNumber` (1 … ). The first keeps the id it had before there were several. */
 export const wallId = (clockNumber: number) => (clockNumber === 1 ? 'm752c-w' : `m752c-w${clockNumber}`);
-/** The city each wall clock keeps on its own, W1 … W7: major cities round the world (user, 2026-12-17). */
-const CITIES = ['America/New_York', 'America/Los_Angeles', 'Europe/London', 'Europe/Paris', 'Asia/Dubai', 'Asia/Tokyo', 'Australia/Sydney'];
+/** The city each wall clock keeps on its own, W1 … W8: major cities round the world (user, 2026-12-17). The first four
+ *  are the ones a LEITCH address opens on (user, 2026-12-29: "the dubai tokyo sydney and Toronto clocks should be displayed"). */
+const CITIES = ['Asia/Dubai', 'Asia/Tokyo', 'Australia/Sydney', 'America/Toronto', 'America/New_York', 'America/Los_Angeles', 'Europe/London', 'Europe/Paris'];
 /** Gives the zone of wall clock `id` on its own. */
 const zoneOfWall = (id: string) => zoneOf(id, CITIES[(+(/w(\d+)$/.exec(id)?.[1] ?? 1)) - 1] ?? 'local');
 
@@ -39,7 +40,7 @@ export function wall14Html(clockNumber = 1): string {
   const ticks = Array.from({ length: 60 }, (_, tickIndex) => {
     if (tickIndex === 30) return ''; // six o'clock: the FREE RUN LED sits there
     const big = tickIndex % 5 === 0;
-    return `<rect x="${big ? -7 : -3}" y="${big ? -232 : -230}" width="${big ? 14 : 6}" height="${big ? 14 : 12}" transform="translate(${CENTRE} ${CENTRE}) rotate(${tickIndex * 6})" fill="#111"/>`;
+    return `<rect x="${big ? -7 : -3}" y="${big ? -232 : -230}" width="${big ? 14 : 6}" height="${big ? 14 : 12}" transform="translate(${CENTRE} ${CENTRE}) rotate(${tickIndex * 6})" fill="#111" data-w14-tick/>`;
   }).join('');
   const numbers = Array.from({ length: 12 }, (_, numberIndex) => {
     const hour = numberIndex + 1, [across, down] = pointAt(hour * 30, 188), [redAcross, redDown] = pointAt(hour * 30 - 9, 140);
@@ -48,7 +49,7 @@ export function wall14Html(clockNumber = 1): string {
   // the four screws round the centre, where they sit on the user's photo
   const screws = [[-62, -71], [62, -71], [-62, 57], [62, 57]].map(([across, down]) => `<use href="#stcW14Screw${idSuffix}" transform="translate(${CENTRE + across!} ${CENTRE + down!})"/>`).join('');
   const label = clockNumber === 1 ? 'M752C-W' : `M752C-W${clockNumber}`;
-  return `<section class="wbs-mod stc-mod stc-w14${isTurned(id) ? ' stc-turned' : ''}" data-rack-units="3" style="--rack-units:3" data-stc="${id}" aria-label="${label} 14-inch wall clock" title="${label}: the 14-inch wall clock, 24-hour red figures, chunky hands stepping each second; touch the case for its back (the LTC terminals)">
+  return `<section class="wbs-mod stc-mod stc-w14${isTurned(id) ? ' stc-turned' : ''}" data-rack-units="3" style="--rack-units:3" data-stc="${id}" data-stc-sky="${zoneOfWall(id)}" aria-label="${label} 14-inch wall clock" title="${label}: the 14-inch wall clock, 24-hour red figures, chunky hands stepping each second; touch the case for its back (the LTC terminals)">
     <div class="wbs-mod-top"><span>WBS</span><i class="wbs-screw"></i><span data-homage="ADC-5110">${label}</span></div>
     <div class="stc-face"><svg class="stc-front" viewBox="0 0 600 600" role="img" aria-label="14-inch wall clock">
       <defs><radialGradient id="stcW14Case${idSuffix}" cx="30%" cy="20%" r="90%"><stop offset="0%" stop-color="#2a2b2d"/><stop offset="100%" stop-color="#0b0b0c"/></radialGradient>
@@ -64,7 +65,6 @@ export function wall14Html(clockNumber = 1): string {
         <radialGradient id="stcW14Bleed${idSuffix}" cx="50%" cy="48%" r="48%"><stop offset="55%" stop-color="#ffbb33" stop-opacity="0.18"/><stop offset="78%" stop-color="#d48817" stop-opacity="0.06"/><stop offset="100%" stop-color="#000" stop-opacity="0"/></radialGradient>
         <linearGradient id="stcW14Glare${idSuffix}" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#fff" stop-opacity="0.35"/><stop offset="40%" stop-color="#fff" stop-opacity="0.05"/><stop offset="100%" stop-color="#fff" stop-opacity="0"/></linearGradient>
         <clipPath id="stcW14Clip${idSuffix}"><circle cx="${CENTRE}" cy="${CENTRE}" r="254"/></clipPath>
-        <filter id="stcW14Sh${idSuffix}" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="6" dy="9" stdDeviation="4" flood-opacity="0.35"/></filter>
         <filter id="stcW14Halo${idSuffix}" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="9"/></filter>
         <radialGradient id="stcW14Head${idSuffix}" cx="40%" cy="40%" r="60%"><stop offset="0%" stop-color="#fff"/><stop offset="55%" stop-color="#b5b7ba"/><stop offset="100%" stop-color="#4a4c4f"/></radialGradient>
         <g id="stcW14Screw${idSuffix}"><circle r="6.4" fill="#8f9297" opacity="0.5"/><circle r="5.4" fill="url(#stcW14Head${idSuffix})" stroke="#555" stroke-width="0.6"/>
@@ -78,10 +78,11 @@ export function wall14Html(clockNumber = 1): string {
       <g clip-path="url(#stcW14Clip${idSuffix})" class="stc-w14-glow"><circle cx="${CENTRE}" cy="${CENTRE}" r="254" fill="url(#stcW14Glow${idSuffix})"/>
         <circle cx="${CENTRE}" cy="${CENTRE}" r="254" fill="none" stroke="url(#stcW14Top${idSuffix})" stroke-width="29"/>
         <circle cx="${CENTRE}" cy="${CENTRE}" r="252.5" fill="none" class="stc-glow-line" stroke-width="3"/></g>
+      <circle cx="${CENTRE}" cy="${CENTRE}" r="248" class="stc-sky-dial"/>
       ${ticks}${numbers}${screws}
       <text x="${CENTRE}" y="${CENTRE + 95}" class="stc-w14-brand">LEITCH</text><text x="${CENTRE}" y="${CENTRE + 110}" class="stc-w14-brand" style="font-size:10px;letter-spacing:1.2px">CLOCKS AND TECHNOLOGIES</text>
       <g class="stc-w14-led"><title>FREE RUN: lit while the clock runs on its own</title><circle cx="${CENTRE}" cy="${CENTRE + 132}" r="12" fill="url(#stcW14Led${idSuffix})"/><circle cx="${CENTRE}" cy="${CENTRE + 132}" r="4.6" fill="#ff2a3c"/><circle cx="${CENTRE}" cy="${CENTRE + 132}" r="2" fill="#ffe5e8"/></g>
-      <g filter="url(#stcW14Sh${idSuffix})">
+      <g class="stc-w14-hands">
         <polygon data-w14="h" points="-18,40 18,40 15,-132 -15,-132" fill="#111"/>
         <polygon data-w14="m" points="-15,46 15,46 6,-224 -6,-224" fill="#111"/>
         <polygon data-w14="s" points="-20,76 20,76 5,-228 -5,-228" fill="#ff2418"/>

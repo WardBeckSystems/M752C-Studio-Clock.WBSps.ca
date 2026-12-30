@@ -343,7 +343,7 @@
 .stc-clk .stc-clk-key:active .stc-clk-cap, .stc-clk.stc-clk-twice [data-clk-key="twice"] .stc-clk-cap, .stc-clk.stc-clk-held [data-clk-key="hold"] .stc-clk-cap { fill: #c9ccc6; transform: translateY(2px); }
 .stc-clk .stc-clk-lamp { fill: #3a1010; }
 .stc-clk.stc-clk-held .stc-clk-lamp, .stc-clk.stc-clk-five .stc-clk-lamp { fill: #ff3324; filter: drop-shadow(0 0 4px #ff3324); }
-.stc-clk.stc-clk-five .stc-clk-lamp { animation: stc-clk-blink 0.4s steps(2) infinite; }
+.stc-clk.stc-clk-five .stc-clk-lamp { animation: stc-clk-blink 0.5s steps(2) infinite; }
 @keyframes stc-clk-blink { to { opacity: 0.25; } }
 .stc-clk .stc-clk-ac { fill: #ff4a2a; filter: drop-shadow(0 0 4px #ff4a2a); }
 .stc-clk.stc-clk-is-off .stc-clk-ac { fill: #3a1a14; filter: none; }
@@ -365,3 +365,19 @@
 .stc-mod .stc-wind-row, .stc-mod .stc-patch { display: none; }
 .stc-details-row { display: flex; justify-content: center; margin: 6px 0; }
 .stc-details-row .wbs-key { min-width: 160px; min-height: 28px; }
+/* a blink stops for a user who asks for less motion (docs/MASTER-GUIDE.md) */
+@media (prefers-reduced-motion: reduce) { .stc-mod.stc-fault-blink::after, .stc-clk.stc-clk-five .stc-clk-lamp { animation: none; } }
+/* the small digital clocks under the desk clock (desk.ts) */
+.stc-desk-cities { flex: none; margin: 4px 6px; display: flex; flex-direction: column; gap: 3px; font: 700 8px/1.2 ui-monospace, 'SF Mono', Menlo, monospace; letter-spacing: 0.06em; }
+.stc-desk-cities > div { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; column-gap: 4px; padding: 2px 4px; background: #0a0606; border-radius: 2px; }
+.stc-desk-cities dt { color: #c9d1db; }
+.stc-desk-cities dd { margin: 0; color: #ff3b2f; font-size: 11px; font-variant-numeric: tabular-nums; }
+/* the sky behind the hands, by the hour in the clock's city (sky.ts) */
+.stc-sky-dial { fill: var(--stc-sky, transparent); }
+.stc-w14 .stc-sky-dial { opacity: 0.92; }
+/* night: what is black on the dial turns white, and the red figures lift */
+.stc-night [data-w14="h"], .stc-night [data-w14="m"], .stc-night [data-w14-tick], .stc-night .stc-w14-n, .stc-night .stc-w14-brand { fill: #fff !important; }
+.stc-night .stc-w14-r, .stc-night .stc-n24 { fill: #ff8a75 !important; }
+.stc-night .stc-hour polygon, .stc-night .stc-min polygon, .stc-night .stc-n12, .stc-night .stc-brand, .stc-night .stc-pin { fill: #fff !important; }
+.stc-night .stc-ticks line { stroke: #fff !important; }
+.stc-w14-hands { filter: drop-shadow(3px 4px 2px rgba(0, 0, 0, 0.35)); }

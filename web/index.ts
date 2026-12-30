@@ -48,6 +48,7 @@ import { spgHtml, paintSpg } from './spg';
 import { udcHtml, paintUdc } from './udc';
 import { dtdHtml, dtdTapes, paintDtd } from './dtd';
 import { editTape, tapeBusy } from '../../src/modules/masking-tape';
+import { paintSkies } from './sky';
 import { wall14Html, paintWall14 } from './wall14';
 import { apk4483Html, apk4483Touch, paintApk4483 } from './apk4483';
 import { clk1Html, clk1Touch, paintClk1 } from './clk1';
@@ -55,7 +56,7 @@ import { parliamentHtml, parliamentMathHtml, parliamentTouch, paintParliament } 
 import { dtd5200VerticalHtml, dtd5200VerticalTouch, paintDtd5200Vertical } from './dtd5200v';
 
 /** How many 14-inch wall clocks: one in bucket 3, then two buckets of three. */
-const WALLS = 7;
+const WALLS = 8;
 import { hit } from './mishaps';
 import { paintHands, toggleMotor, toggleSmooth, wind, motorNow, smooth } from './hands';
 import { MASTER_CLOCK_SOURCE, offsetName, patchCurrent, patchName, patchSet, rearTouch, sourceOf, sources } from './rear';
@@ -219,7 +220,11 @@ export class ClocksView {
       this.paint();
       return;
     }
-    patchRack(this.element, `<div class="wbs-bay stc-bay">${ledHtml()}${deskHtml()}${analogHtml()}${this.timerFace.html()}${boxHtml()}${driverHtml()}${spgHtml()}${udcHtml('white')}${udcHtml('black')}${dtdHtml()}${dtd5200VerticalHtml()}${Array.from({ length: WALLS }, (_, wallIndex) => wall14Html(wallIndex + 1)).join('')}${apk4483Html()}${parliamentHtml()}${parliamentMathHtml()}${clk1Html()}</div>`);
+    const walls = Array.from({ length: WALLS }, (_, wallIndex) => wall14Html(wallIndex + 1)).join('');
+    const others = `${ledHtml()}${deskHtml()}${analogHtml()}${this.timerFace.html()}${boxHtml()}${driverHtml()}${spgHtml()}${udcHtml('white')}${udcHtml('black')}${dtdHtml()}${dtd5200VerticalHtml()}${apk4483Html()}${parliamentHtml()}${parliamentMathHtml()}${clk1Html()}`;
+    // the second rack starts with the wall clocks, so that a LEITCH address shows the studio clocks above and Dubai, Tokyo,
+    // Sydney and Toronto below, in every layout (user, 2026-12-29: "this should always be the top")
+    patchRack(this.element, `<div class="wbs-bay stc-bay">${this.element.id === 'clocks2Stage' ? walls + others : others + walls}</div>`);
     addPatches(this.element);
     addWinds(this.element);
     this.paint();
@@ -239,6 +244,7 @@ export class ClocksView {
     const each = (painter: () => void) => {
       try { painter(); } catch (paintError) { if (!this.told) { this.told = true; console.error('LEITCH CLOCKS: a face did not draw', paintError); } }
     };
+    each(() => paintSkies(element, now));
     each(() => paintHands(element, zoneOf, now));
     each(() => paintLed(element, now));
     each(() => paintBox(element, now));
