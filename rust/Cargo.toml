@@ -1,7 +1,7 @@
 [package]
 name = "wbs-clocks"
 description = "The LEITCH CLOCKS rack (M752C): the LED and the analog studio clock and the two M752R readers, each sending its time as SMPTE ST 12-1 LTC on a mono MXL flow and as ATC timecode in SMPTE ST 2110-40"
-version = "26.12.22"
+version = "26.12.30"
 edition = "2021"
 license = "Apache-2.0"
 publish = false
