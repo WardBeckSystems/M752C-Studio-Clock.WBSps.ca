@@ -62,7 +62,7 @@ pub(crate) fn at(output: usize, sample: u64) -> Option<(Rate, u64)> {
 
 /// Gives the label of day sample `day_sample` at rate `rate`. Why: the API and the ANC show the label of now.
 pub(crate) fn label_at(rate: &Rate, day_sample: u64) -> Tc {
-    let frame = day_sample as u128 * rate.num as u128 / (SAMPLE_RATE as u64 * rate.den) as u128;
+    let frame = day_sample as u128 * rate.numerator as u128 / (SAMPLE_RATE as u64 * rate.denominator) as u128;
     wbs_generators::ltc::label(rate, frame as u64)
 }
 

@@ -21,13 +21,13 @@ pub(crate) fn write_loop() {
     let engine = mxl_engine();
     let flows: Vec<Arc<MxlFlow>> = (0..4)
         .map(|output| {
-            let flow = Arc::new(MxlFlow::new(&engine.shm_base_dir(), &engine.domain_id(), FLOWS[output], LABELS[output], SAMPLE_RATE, 1, sample_rate as usize * 2, 256, "generator"));
+            let flow = Arc::new(MxlFlow::new(&engine.shared_memory_base_folder(), &engine.domain_id(), FLOWS[output], LABELS[output], SAMPLE_RATE, 1, sample_rate as usize * 2, 256, "generator"));
             flow.ensure_open();
             wbs_mxl::register_flow(flow.clone());
             flow
         })
         .collect();
-    wbs_log::info("clocks", "LEITCH CLOCKS sending LTC (wbs-ltc-clock-l, -a, wbs-ltc-reader-1, -2)");
+    wbs_log::information("clocks", "LEITCH CLOCKS sending LTC (wbs-ltc-clock-l, -a, wbs-ltc-reader-1, -2)");
     let mut generators: Vec<Option<Ltc>> = (0..4).map(|_| None).collect();
     let mut cursor = now_sample();
     let mut buffer = vec![0.0f64; sample_rate as usize / 10];
@@ -45,7 +45,7 @@ pub(crate) fn write_loop() {
             while sample < now {
                 let what = at(output, sample);
                 let step = match what {
-                    Some((rate, _)) => ((sample_rate * rate.den / rate.num).max(1)).min(now - sample),
+                    Some((rate, _)) => ((sample_rate * rate.denominator / rate.numerator).max(1)).min(now - sample),
                     None => now - sample,
                 }
                 .min(buffer.len() as u64) as usize;

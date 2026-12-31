@@ -5,7 +5,7 @@
 
 use std::sync::atomic::{AtomicI64, Ordering};
 use std::time::Duration;
-use wbs_mxl::{current_tai_ns, TAI_OFFSET_SEC};
+use wbs_mxl::{current_tai_nanoseconds, TAI_OFFSET_SECONDS};
 
 /// The samples in one day. Why: the time of day wraps at midnight.
 pub(crate) const DAY: u64 = 86_400 * crate::SAMPLE_RATE as u64;
@@ -56,12 +56,12 @@ fn local_offset() -> i64 {
 
 /// Gives the TAI media clock now, in samples. Why: the LTC goes into the MXL (Media eXchange Layer) flows at these sample positions.
 pub(crate) fn now_sample() -> u64 {
-    (current_tai_ns() as u128 * crate::SAMPLE_RATE as u128 / 1_000_000_000) as u64
+    (current_tai_nanoseconds() as u128 * crate::SAMPLE_RATE as u128 / 1_000_000_000) as u64
 }
 
 /// Gives the local time of day at sample `sample`, in samples since midnight. The TAI clock has no leap seconds: this
 /// removes them. Why: the clocks send the local time of day.
 pub(crate) fn time_of_day(sample: u64) -> u64 {
     let sample_rate = crate::SAMPLE_RATE as i128;
-    (sample as i128 - TAI_OFFSET_SEC as i128 * sample_rate + LOCAL.load(Ordering::Relaxed) as i128 * sample_rate).rem_euclid(DAY as i128) as u64
+    (sample as i128 - TAI_OFFSET_SECONDS as i128 * sample_rate + LOCAL.load(Ordering::Relaxed) as i128 * sample_rate).rem_euclid(DAY as i128) as u64
 }

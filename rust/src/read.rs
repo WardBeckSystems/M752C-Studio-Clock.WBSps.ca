@@ -96,8 +96,8 @@ pub(crate) fn take(anchors: &mut [Option<Anchor>; 2], reply: &Value, sample: u64
         let Some(label_frame) = frame_of(&rate, timecode) else { continue };
         // The reader reads a word at its end: its label is one frame old.
         // Rounded up to the first whole sample of that frame: at 29.97 the sample before it is in the frame before.
-        let day = ((label_frame + 1) as u128 * (SAMPLE_RATE as u64 * rate.den) as u128).div_ceil(rate.num as u128) as u64 % DAY;
-        let frame = SAMPLE_RATE as u64 * rate.den / rate.num;
+        let day = ((label_frame + 1) as u128 * (SAMPLE_RATE as u64 * rate.denominator) as u128).div_ceil(rate.numerator as u128) as u64 % DAY;
+        let frame = SAMPLE_RATE as u64 * rate.denominator / rate.numerator;
         match &mut anchors[reader] {
             Some(anchor) if anchor.rate == rate && anchor.day_at(sample).abs_diff(day).min(DAY - anchor.day_at(sample).abs_diff(day)) <= SLIP_FRAMES * frame => anchor.seen = sample,
             slot => *slot = Some(Anchor { rate, day, at: sample, seen: sample }),
