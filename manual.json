@@ -1,0 +1,1444 @@
+{
+  "modules": [
+    {
+      "model": "M752C-L",
+      "name": "LED Studio Clock",
+      "purpose": "The M752C-L is a studio wall clock with red digits and a ring of seconds. Use it to read the time of day from a distance, or to see the time of an LTC (Linear Timecode) generator.",
+      "works": "The clock takes its time from this computer until you give it another input. The bottom screw selects that input. With a timecode generator as the input, the digits follow the generator, and its rate stands in the place of the zone name. If the Audio Tap stops its answers, the clock runs on for 30 s from the last timecode. After that it goes back to its own zone. The desk-top clock, the system driver and the two 12-inch clocks use the zone of this clock too.",
+      "controls": [
+        {
+          "name": "Ring of seconds",
+          "does": "Has 60 red bars. The bars light from 0 to the present second, and the present second is the brightest.",
+          "match": [
+            ".stc-bars"
+          ]
+        },
+        {
+          "name": "Digits",
+          "does": "Show the hours, minutes and seconds, in 24-hour time.",
+          "match": [
+            ".stc-digits",
+            ".stc-digit-box"
+          ]
+        },
+        {
+          "name": "Zone name",
+          "does": "Shows the time zone. Each touch goes to the next one: local, UTC (Coordinated Universal Time), then cities from Toronto to Sydney. It starts at the zone of this computer.",
+          "match": [
+            ".stc-zone"
+          ]
+        },
+        {
+          "name": "Bottom screw",
+          "does": "Opens the input menu: COMPUTER, CLK-1 MASTER, or an LTC (Linear Timecode) generator that runs. It starts at COMPUTER.",
+          "match": [
+            ".stc-bot-screw"
+          ]
+        }
+      ],
+      "tasks": [
+        {
+          "title": "show the time of another city",
+          "steps": [
+            "Touch the zone name.",
+            "Touch it again until the name of the city shows.",
+            "Read the time on the digits."
+          ],
+          "result": "The clock shows the time of that city, and this browser keeps the zone."
+        },
+        {
+          "title": "show the time of a timecode generator",
+          "steps": [
+            "Go to the TIMECODE view.",
+            "Push RUN on the generator that you want.",
+            "Come back to this clock and push the bottom screw.",
+            "Pick the generator below LTC TIMECODE."
+          ],
+          "result": "The digits follow the generator, and its rate shows in the place of the zone name."
+        }
+      ],
+      "faults": [
+        {
+          "sign": "A touch on the zone name does not change the time.",
+          "cause": "A timecode generator or CLK-1 MASTER is the input.",
+          "remedy": "Push the bottom screw and pick COMPUTER."
+        },
+        {
+          "sign": "The menu says that there are no active LTC generators.",
+          "cause": "No generator runs, or the Audio Tap does not run.",
+          "remedy": "Start the Ward-Beck Audio Tap and push RUN on a generator."
+        },
+        {
+          "sign": "The clock is some seconds wrong.",
+          "cause": "The clock of this computer is wrong.",
+          "remedy": "Set this computer to follow a time server."
+        }
+      ],
+      "notes": [
+        "A zone picked here also changes the M752C-B, M752C-S, M752C-U and M752C-UB."
+      ]
+    },
+    {
+      "model": "M752C-D",
+      "name": "Desk Clock",
+      "purpose": "The M752C-D is an analog clock in a desk case that you can turn and look at from each side. Below its dial it shows the time in five cities. Use it as a desk clock with hands and world times.",
+      "works": "The hands take the time of this computer, or the input that you pick with the bottom screw. One motor moves the hands: when the time changes, they wind through the hours until they are right. The line below the dial tells what the motor does. The clock has the same zone as the analog clock M752C-A. The five small clocks always use this computer and are not part of the input. The case follows the mouse by a small angle, and a drag turns it more.",
+      "controls": [
+        {
+          "name": "Case",
+          "does": "Turns when you drag it, and eases back when you let go. The wheel zooms from 1 to 8 times, and Shift with a drag moves it. A double-click sets it back.",
+          "match": [
+            ".stc-desk-scene"
+          ]
+        },
+        {
+          "name": "Dial and hands",
+          "does": "Show the time in 12 and 24 hours.",
+          "match": [
+            ".stc-desk-front",
+            ".stc-desk-plate"
+          ]
+        },
+        {
+          "name": "Status line",
+          "does": "Says what the hands do, for example WINDING TO TIME... or LOCKED TO TIMECODE.",
+          "match": [
+            ".stc-status",
+            "[data-stc-status]"
+          ]
+        },
+        {
+          "name": "City clocks",
+          "does": "Show the digital time of five cities. The row moves on by one city each 5 s and has 30 cities.",
+          "match": [
+            ".stc-desk-cities"
+          ]
+        },
+        {
+          "name": "Top screw",
+          "does": "Starts a fault on purpose. The first push gives JITTER, the next one JAM, and the next one DEAD ARM. The clock repairs itself after 5 s.",
+          "match": [
+            ".wbs-mod-top > .wbs-screw"
+          ]
+        },
+        {
+          "name": "Bottom screw",
+          "does": "Opens the input menu: COMPUTER, CLK-1 MASTER, or an LTC (Linear Timecode) generator that runs. It starts at COMPUTER.",
+          "match": [
+            ".stc-bot-screw"
+          ]
+        },
+        {
+          "name": "WIND",
+          "where": "In SETTINGS of the module details",
+          "does": "Winds the hands to the time again, as at power-up. Many pushes in a short time jam the clock."
+        },
+        {
+          "name": "MOTOR switch",
+          "where": "In SETTINGS of the module details",
+          "does": "Selects 1 MOTOR or 3 MOTORS. One motor winds all hands together. Three motors move each hand alone. It starts at 1 MOTOR."
+        },
+        {
+          "name": "HANDS switch",
+          "where": "In SETTINGS of the module details",
+          "does": "Selects STEP or SMOOTH for the second hand."
+        }
+      ],
+      "tasks": [
+        {
+          "title": "look at the clock from the side",
+          "steps": [
+            "Drag the case to the left or to the right.",
+            "Turn the wheel to come nearer.",
+            "Double-click the case to set it back."
+          ],
+          "result": "The case stands straight again at its normal size."
+        },
+        {
+          "title": "change how the hands move",
+          "steps": [
+            "Hold the model number at the top right for 0.6 s.",
+            "Go to SETTINGS.",
+            "Set the MOTOR switch to 3 MOTORS.",
+            "Set the HANDS switch to SMOOTH.",
+            "Push WIND."
+          ],
+          "result": "Each hand goes to the time by itself, and the second hand sweeps."
+        },
+        {
+          "title": "make the desk clock follow timecode",
+          "steps": [
+            "Push RUN on a timecode generator.",
+            "Push the bottom screw of the desk clock.",
+            "Pick the generator in the menu.",
+            "Wait until the status line says LOCKED TO TIMECODE."
+          ],
+          "result": "The hands show the time of the generator."
+        }
+      ],
+      "faults": [
+        {
+          "sign": "The hands show a wrong time for some seconds.",
+          "cause": "The motor winds the hands to a new time.",
+          "remedy": "Wait until the status line says LOCKED TO TIMECODE."
+        },
+        {
+          "sign": "A hand shakes, stops or hangs down.",
+          "cause": "A push on the top screw, or too many pushes on WIND, started a fault.",
+          "remedy": "Wait 5 s. The clock blinks red and repairs itself."
+        },
+        {
+          "sign": "The case stands at an angle or is too large.",
+          "cause": "A drag or the wheel moved it.",
+          "remedy": "Double-click the case."
+        }
+      ],
+      "notes": []
+    },
+    {
+      "model": "M752C-A",
+      "name": "Analog Studio Clock",
+      "purpose": "The M752C-A is an analog studio clock with hands and a line of digital time above them. Use it when the studio must see at a glance how much of the hour is left.",
+      "works": "The hands and the LTC SYNC readout take the time of this computer until you give the clock another input. The bottom screw selects that input. LTC (Linear Timecode) from a generator moves the readout at once, and the hands go to the new time. Three motors move the three hands. After a start they go to 12 first, then each one turns to its place. The line below the dial tells what they do. The zone of this clock is also the zone of the desk clock M752C-D.",
+      "controls": [
+        {
+          "name": "LTC SYNC",
+          "does": "Shows the hours, minutes and seconds that the hands go to.",
+          "match": [
+            ".stc-sync",
+            "[data-stc-sync]"
+          ]
+        },
+        {
+          "name": "Sync lamp",
+          "does": "Lights for the first half of each second.",
+          "match": [
+            ".stc-sync-lamp"
+          ]
+        },
+        {
+          "name": "Dial and hands",
+          "does": "Show the time. The black numbers are 1 to 12, and the red ones are 13 to 24.",
+          "match": [
+            "[data-stc-dial]"
+          ]
+        },
+        {
+          "name": "Zone name",
+          "does": "Shows the time zone in red. Each touch goes to the next one. It starts at the zone of this computer.",
+          "match": [
+            ".stc-zone"
+          ]
+        },
+        {
+          "name": "Status line",
+          "does": "Says what the motors do: HOMING TO 12:00 TDC, SLEWING TO TIMECODE or LOCKED TO TIMECODE.",
+          "match": [
+            ".stc-status"
+          ]
+        },
+        {
+          "name": "Top screw",
+          "does": "Starts a fault on purpose: JITTER, then JAM, then DEAD ARM. Each fault ends after 5 s.",
+          "match": [
+            ".wbs-mod-top > .wbs-screw"
+          ]
+        },
+        {
+          "name": "Bottom screw",
+          "does": "Opens the input menu: COMPUTER, CLK-1 MASTER, or an LTC (Linear Timecode) generator that runs. It starts at COMPUTER.",
+          "match": [
+            ".stc-bot-screw"
+          ]
+        },
+        {
+          "name": "WIND",
+          "where": "In SETTINGS of the module details",
+          "does": "Sends the hands to 12 and then to the time again."
+        },
+        {
+          "name": "MOTOR switch",
+          "where": "In SETTINGS of the module details",
+          "does": "Selects 3 MOTORS or 1 MOTOR. With one motor, the hands wind through all the hours between. It starts at 3 MOTORS."
+        },
+        {
+          "name": "HANDS switch",
+          "where": "In SETTINGS of the module details",
+          "does": "Selects STEP or SMOOTH for the second hand. It starts at STEP."
+        }
+      ],
+      "tasks": [
+        {
+          "title": "set the clock to another zone",
+          "steps": [
+            "Touch the red zone name.",
+            "Touch it again until your zone shows.",
+            "Wait until the status line says LOCKED TO TIMECODE."
+          ],
+          "result": "The hands and the LTC SYNC readout show the time of the new zone."
+        },
+        {
+          "title": "lock the clock to house timecode",
+          "steps": [
+            "Push RUN on a timecode generator.",
+            "Push the bottom screw of this clock.",
+            "Pick the generator below LTC TIMECODE.",
+            "Compare LTC SYNC with the screen of the generator."
+          ],
+          "result": "The hands follow the timecode, and the rate of the generator shows in the place of the zone name."
+        },
+        {
+          "title": "make the second hand sweep",
+          "steps": [
+            "Hold the model number at the top right for 0.6 s.",
+            "Go to SETTINGS.",
+            "Set the HANDS switch to SMOOTH."
+          ],
+          "result": "The second hand moves without steps."
+        }
+      ],
+      "faults": [
+        {
+          "sign": "The hands do not agree with LTC SYNC.",
+          "cause": "The motors still turn the hands to the time.",
+          "remedy": "Wait until the status line says LOCKED TO TIMECODE."
+        },
+        {
+          "sign": "A touch on the status line or on the dial does nothing.",
+          "cause": "The motor and hand switches are in SETTINGS.",
+          "remedy": "Hold the model number for 0.6 s and use the switches there."
+        },
+        {
+          "sign": "A hand stops or falls, and the clock blinks red.",
+          "cause": "The top screw started a fault on purpose.",
+          "remedy": "Wait 5 s. The clock repairs itself."
+        }
+      ],
+      "notes": []
+    },
+    {
+      "model": "M752C-B",
+      "name": "Desk-top Digital Clock",
+      "purpose": "The M752C-B is a digital clock in a box for the desk. Use it as a plain time display that you can turn to see each side of its case.",
+      "works": "The red digits show 24-hour time from this computer. The clock has no zone name of its own: it uses the zone of the LED clock M752C-L. The bottom screw can give it another input: the master clock CLK-1 or an LTC (Linear Timecode) generator. The box is drawn in three dimensions. When you turn it, it stays at that angle until you set it back.",
+      "controls": [
+        {
+          "name": "Box",
+          "does": "Turns when you drag it, all round. A double-click sets it back to the front.",
+          "match": [
+            ".stc-box-scene"
+          ]
+        },
+        {
+          "name": "Digits",
+          "does": "Show the hours, minutes and seconds in 24-hour time.",
+          "match": [
+            ".stc-box-digits"
+          ]
+        },
+        {
+          "name": "Bottom screw",
+          "does": "Opens the input menu: COMPUTER, CLK-1 MASTER, or an LTC (Linear Timecode) generator that runs. It starts at COMPUTER.",
+          "match": [
+            ".stc-bot-screw"
+          ]
+        }
+      ],
+      "tasks": [
+        {
+          "title": "set the zone of this clock",
+          "steps": [
+            "Go to the M752C-L clock.",
+            "Touch its zone name until your zone shows.",
+            "Look at the digits of the M752C-B."
+          ],
+          "result": "Both clocks show the time of the same zone."
+        },
+        {
+          "title": "follow a timecode generator",
+          "steps": [
+            "Push RUN on a timecode generator.",
+            "Push the bottom screw of this clock.",
+            "Pick the generator in the menu."
+          ],
+          "result": "The digits show the time of the generator."
+        }
+      ],
+      "faults": [
+        {
+          "sign": "The digits cannot be seen.",
+          "cause": "The box shows its side or its back.",
+          "remedy": "Double-click the box."
+        },
+        {
+          "sign": "The clock shows the time of a different city.",
+          "cause": "The M752C-L has another zone.",
+          "remedy": "Touch the zone name on the M752C-L until the zone is right."
+        }
+      ],
+      "notes": []
+    },
+    {
+      "model": "M752C-S",
+      "name": "Clock System Driver",
+      "purpose": "The M752C-S shows how the clock system runs. Use it to see at a glance if a clock gets its time from outside, and if hands still move to a new time.",
+      "works": "The panel is a display. It watches the other clocks of the bucket and does not send time to them. One lamp tells that a clock has an outside input, and the other tells that hands are on their way to the right time. The digits show the time in the zone of the LED clock M752C-L. With the bottom screw, the digits take the time of the master clock CLK-1 or of an LTC (Linear Timecode) generator.",
+      "controls": [
+        {
+          "name": "EXTERNAL REFERENCE",
+          "does": "Lights while one clock or more has CLK-1 or a timecode generator as its input.",
+          "match": [
+            "[data-stc-sd=\"ref\"]"
+          ]
+        },
+        {
+          "name": "Digits",
+          "does": "Show the hours, minutes and seconds.",
+          "match": [
+            ".stc-sd-digits"
+          ]
+        },
+        {
+          "name": "IMPULSE CLOCK CORRECTION MODE",
+          "does": "Lights while the hands of a clock move to the right time.",
+          "match": [
+            "[data-stc-sd=\"fix\"]"
+          ]
+        },
+        {
+          "name": "Bottom screw",
+          "does": "Opens the input menu: COMPUTER, CLK-1 MASTER, or an LTC (Linear Timecode) generator that runs. It starts at COMPUTER. This input is for the digits of this panel only.",
+          "match": [
+            ".stc-bot-screw"
+          ]
+        }
+      ],
+      "tasks": [
+        {
+          "title": "see if the clocks have an outside reference",
+          "steps": [
+            "Look at EXTERNAL REFERENCE.",
+            "Push the bottom screw of a clock and pick a generator or CLK-1 MASTER.",
+            "Look at the lamp again."
+          ],
+          "result": "The lamp lights while at least one clock has an outside input."
+        }
+      ],
+      "faults": [
+        {
+          "sign": "EXTERNAL REFERENCE is dark.",
+          "cause": "All clocks run on this computer.",
+          "remedy": "Give a clock an input with its bottom screw."
+        },
+        {
+          "sign": "The correction lamp is lit for some seconds.",
+          "cause": "An analog clock got a new time or a new zone, and its hands move.",
+          "remedy": "Wait until the hands are right. The lamp goes out."
+        }
+      ],
+      "notes": []
+    },
+    {
+      "model": "M752G-A",
+      "name": "SPG Phase & Input Status",
+      "purpose": "The M752G-A shows the phase and status panel of an SPG (Sync Pulse Generator). Use it to see if the clocks have an outside reference or run on the internal one.",
+      "works": "The panel is a picture of the instrument with six lamps that work. The lamps watch the inputs of the studio clocks. When a clock has a timecode generator or CLK-1 as its input, the lamps show a reference that is present and locked. When no clock has one, only INT REF lights. The knobs and switches on the panel are drawn. They do not move, and the module makes no video sync.",
+      "controls": [
+        {
+          "name": "INPUT VIDEO PRES",
+          "does": "Lights while a clock has an outside input.",
+          "match": [
+            "[data-spg=\"pres\"]"
+          ]
+        },
+        {
+          "name": "INPUT VIDEO CLR",
+          "does": "Lights together with PRES.",
+          "match": [
+            "[data-spg=\"clr\"]"
+          ]
+        },
+        {
+          "name": "INPUT VIDEO SCH",
+          "does": "Lights together with PRES. SCH is the phase between the colour subcarrier and the horizontal sync.",
+          "match": [
+            "[data-spg=\"sch\"]"
+          ]
+        },
+        {
+          "name": "SCH CORRECT lamp",
+          "does": "Stays dark, because the module does not measure a video signal.",
+          "match": [
+            "[data-spg=\"fix\"]"
+          ]
+        },
+        {
+          "name": "LCKD",
+          "does": "Lights while a clock has an outside input.",
+          "match": [
+            "[data-spg=\"lckd\"]"
+          ]
+        },
+        {
+          "name": "INT REF",
+          "does": "Lights while no clock has an outside input.",
+          "match": [
+            "[data-spg=\"int\"]"
+          ]
+        },
+        {
+          "name": "Phase controls",
+          "does": "Show CHROMA PHASE, HORIZ PHASE, SC FREQ and the switches of the instrument. They are drawn and have no function.",
+          "match": [
+            ".stc-spg-face",
+            "SPG-120N phase and input status"
+          ]
+        }
+      ],
+      "tasks": [
+        {
+          "title": "see the reference lamps change",
+          "steps": [
+            "See that INT REF is lit.",
+            "Push the bottom screw of a studio clock.",
+            "Pick CLK-1 MASTER or a timecode generator.",
+            "Look at PRES and LCKD."
+          ],
+          "result": "PRES, CLR, SCH and LCKD light, and INT REF goes out."
+        }
+      ],
+      "faults": [
+        {
+          "sign": "Only INT REF is lit.",
+          "cause": "No clock has an outside input.",
+          "remedy": "Give a clock an input with its bottom screw."
+        },
+        {
+          "sign": "A switch or a knob does not move.",
+          "cause": "The controls are a drawing.",
+          "remedy": "Read the lamps only."
+        }
+      ],
+      "notes": []
+    },
+    {
+      "model": "M752G-B",
+      "name": "SPG Levels & Color Black",
+      "purpose": "The M752G-B shows the level panel of an SPG (Sync Pulse Generator) with its color black output. Use it to learn where each trimmer of the instrument stands.",
+      "works": "The module is a picture and has no function in the signal path. It shows the trimmers for the subcarrier and pulse levels, the genlock blanking width and the parts of the color black signal. Color black is a black video picture with sync and burst that other video equipment locks to. No trimmer moves, and the module makes no video.",
+      "controls": [
+        {
+          "name": "Trimmer panel",
+          "does": "Shows SC LEVEL, PULSE OUTPUTS LEVEL, GENLOCK V BL WIDTH and DELETE AUTO KILL. Below COLOR BLACK OUTPUT it shows the position, width and level trimmers of burst, sync, blanking and setup.",
+          "match": [
+            ".stc-spg-face",
+            "SPG-120N levels and color black"
+          ]
+        }
+      ],
+      "tasks": [
+        {
+          "title": "find a trimmer on the panel",
+          "steps": [
+            "Look for the group: levels, genlock or COLOR BLACK OUTPUT.",
+            "Read the name below the trimmer."
+          ],
+          "result": "You know where the trimmer stands on the instrument."
+        }
+      ],
+      "faults": [
+        {
+          "sign": "A trimmer does not turn.",
+          "cause": "The panel is a drawing.",
+          "remedy": "Use it to read the names only."
+        },
+        {
+          "sign": "No sync comes from the module.",
+          "cause": "It has no output.",
+          "remedy": "Use the timecode generators in the TIMECODE view when you need a time reference."
+        }
+      ],
+      "notes": []
+    },
+    {
+      "model": "M752G-C",
+      "name": "Sync Pulse Generator",
+      "purpose": "The M752G-C shows the name panel of the SPG-120N sync pulse generator. It is the front that stands beside the phase panel and the level panel.",
+      "works": "The module is a picture. It has no controls, no lamps that change, and no signal. The panel M752G-A beside it has the lamps that show the reference of the clocks. The M752G-B shows the trimmers.",
+      "controls": [
+        {
+          "name": "Name panel",
+          "does": "Shows the name of the instrument, SPG-120N.",
+          "match": [
+            ".stc-spg-face",
+            "SPG-120N sync pulse generator"
+          ]
+        }
+      ],
+      "tasks": [
+        {
+          "title": "read the state of the instrument",
+          "steps": [
+            "Go to the M752G-A panel.",
+            "Look at INT REF and LCKD."
+          ],
+          "result": "INT REF shows that all clocks run on this computer. LCKD shows an outside input."
+        }
+      ],
+      "faults": [
+        {
+          "sign": "Nothing on the panel moves or lights.",
+          "cause": "The panel is a drawing.",
+          "remedy": "Look at the M752G-A for the lamps."
+        },
+        {
+          "sign": "No sync comes from the module.",
+          "cause": "It has no output.",
+          "remedy": "Use a timecode generator in the TIMECODE view for a time reference."
+        }
+      ],
+      "notes": []
+    },
+    {
+      "model": "M752C-U",
+      "name": "12-inch Digital Clock",
+      "purpose": "The M752C-U is a round digital clock with a white front. Use it where people want 12-hour time with AM and PM, and a ring that shows the seconds.",
+      "works": "The digits show 12-hour time from this computer, in the zone of the LED clock M752C-L. Round them, 60 lamps fill up from 0 to the present second and start again each minute. The bottom screw can give the clock another input: the master clock CLK-1 or an LTC (Linear Timecode) generator. The face then shows the time of that input, still in 12 hours.",
+      "controls": [
+        {
+          "name": "Ring of seconds",
+          "does": "Lights from 0 to the present second. The numbers 0 to 55 stand round it.",
+          "match": [
+            ".stc-udc-ring"
+          ]
+        },
+        {
+          "name": "Digits",
+          "does": "Show the hours, minutes and seconds in 12-hour time.",
+          "match": [
+            ".stc-udc-digits"
+          ]
+        },
+        {
+          "name": "AM and PM",
+          "does": "Light for the half of the day: AM before noon, PM after noon.",
+          "match": [
+            "[data-udc-ap=\"am\"]",
+            "[data-udc-ap]",
+            ".stc-udc-ap"
+          ]
+        },
+        {
+          "name": "Bottom screw",
+          "does": "Opens the input menu: COMPUTER, CLK-1 MASTER, or an LTC (Linear Timecode) generator that runs. It starts at COMPUTER.",
+          "match": [
+            ".stc-bot-screw"
+          ]
+        }
+      ],
+      "tasks": [
+        {
+          "title": "put the clock in another zone",
+          "steps": [
+            "Go to the M752C-L clock.",
+            "Touch its zone name until your zone shows.",
+            "Read the time here, with AM or PM."
+          ],
+          "result": "This clock shows the 12-hour time of that zone."
+        },
+        {
+          "title": "time a one-minute item",
+          "steps": [
+            "Wait until the ring is empty and starts at 0.",
+            "Start the item.",
+            "Watch the ring fill."
+          ],
+          "result": "The full ring shows that one minute is over."
+        }
+      ],
+      "faults": [
+        {
+          "sign": "The hour is 12 hours different from another clock.",
+          "cause": "This clock shows 12-hour time.",
+          "remedy": "Read the AM or PM lamp too."
+        },
+        {
+          "sign": "The zone cannot be changed on this face.",
+          "cause": "The clock uses the zone of the M752C-L.",
+          "remedy": "Change the zone on the M752C-L."
+        }
+      ],
+      "notes": []
+    },
+    {
+      "model": "M752C-W",
+      "name": "14-inch Wall Clock",
+      "purpose": "The M752C-W is a wall clock with hands, a tape for the name of the city, and terminals on its back. The bucket has eight of them for eight cities. Use them as a row of world clocks, or connect one to timecode.",
+      "works": "Each clock runs in the zone of its city on the time of this computer, and the FREE RUN lamp is lit. A touch on the case turns the clock round. On the back, the red terminal takes the LTC (Linear Timecode) lead and the black one takes the ground. Both must be connected before the clock follows timecode; then FREE RUN goes dark. The switches on the back change the second hand, the glow and the source. The glow has a colour for the source: green for computer time, blue for UTC, amber for OFFSET and violet for TAI. The clock loses a hand now and then on purpose, and repairs itself after 5 s.",
+      "controls": [
+        {
+          "name": "Case",
+          "does": "A touch turns the clock to its back. A touch on the back turns it to the front again.",
+          "match": [
+            "[data-stc-flip]"
+          ]
+        },
+        {
+          "name": "Dial and hands",
+          "does": "Show the time of the city. The second hand steps at the start.",
+          "match": [
+            ".stc-w14-hands"
+          ]
+        },
+        {
+          "name": "FREE RUN",
+          "does": "Is lit red while the clock runs on its own, and dark while it follows timecode.",
+          "match": [
+            ".stc-w14-led"
+          ]
+        },
+        {
+          "name": "Tapes",
+          "does": "The top tape says what the clock runs on, for example INTERNAL. The bottom tape shows the city.",
+          "match": [
+            ".stc-tape"
+          ]
+        },
+        {
+          "name": "Top screw",
+          "does": "Starts a fault on purpose: JITTER, then JAM, then DEAD ARM.",
+          "match": [
+            ".wbs-mod-top > .wbs-screw"
+          ]
+        },
+        {
+          "name": "Bottom screw",
+          "does": "Opens the input menu: COMPUTER, CLK-1 MASTER, or an LTC (Linear Timecode) generator that runs. It does the same job as the terminals on the back.",
+          "match": [
+            ".stc-bot-screw"
+          ]
+        },
+        {
+          "name": "Red terminal",
+          "where": "On the back: touch the case",
+          "does": "Connects the LTC lead to the next generator that runs. After the last one, a touch takes the lead off."
+        },
+        {
+          "name": "Black terminal",
+          "where": "On the back: touch the case",
+          "does": "Connects or disconnects the ground."
+        },
+        {
+          "name": "GLOW",
+          "where": "On the back: touch the case",
+          "does": "Sets the light of the dial: off, or 1 to 4. It starts at 3."
+        },
+        {
+          "name": "CW and CCW",
+          "where": "On the back: touch the case",
+          "does": "Move the time one minute on or back while MANUAL SET is lit."
+        },
+        {
+          "name": "MANUAL SET",
+          "where": "On the back: touch the case",
+          "does": "Lets CW and CCW set the clock by hand. Its lamp is lit while you set."
+        },
+        {
+          "name": "DIP switches 1 to 6",
+          "where": "On the back: touch the case",
+          "does": "Switches 1 to 3 (EBU, LINE and USE OFFSET) have no function. RUN ON SECONDARY makes the clock ignore timecode. SWEEP SECONDS makes the second hand smooth. WARM GLOW is on at the start."
+        }
+      ],
+      "tasks": [
+        {
+          "title": "connect the clock to timecode",
+          "steps": [
+            "Push RUN on a timecode generator.",
+            "Touch the case of the clock to see its back.",
+            "Touch the red terminal until it has your generator.",
+            "Touch the black terminal to connect the ground.",
+            "Touch the case to turn the clock to its front."
+          ],
+          "result": "FREE RUN is dark, and the top tape shows the generator."
+        },
+        {
+          "title": "set the clock by hand",
+          "steps": [
+            "Touch the case to see the back.",
+            "Touch MANUAL SET until its lamp is lit.",
+            "Touch CW or CCW for each minute.",
+            "Touch MANUAL SET again."
+          ],
+          "result": "The hands stand the number of minutes ahead or behind that you set."
+        },
+        {
+          "title": "make the second hand sweep",
+          "steps": [
+            "Touch the case to see the back.",
+            "Set DIP switch 5, SWEEP SECONDS.",
+            "Touch the case again."
+          ],
+          "result": "The second hand moves without steps."
+        }
+      ],
+      "faults": [
+        {
+          "sign": "A generator is connected, but FREE RUN stays lit.",
+          "cause": "The ground is off, or RUN ON SECONDARY is on.",
+          "remedy": "Connect the black terminal and set DIP switch 4 off."
+        },
+        {
+          "sign": "CW and CCW do nothing.",
+          "cause": "MANUAL SET is not lit.",
+          "remedy": "Touch MANUAL SET first."
+        },
+        {
+          "sign": "A hand falls off or stops.",
+          "cause": "The clock makes a fault on purpose.",
+          "remedy": "Wait 5 s. The clock blinks red and repairs itself."
+        }
+      ],
+      "notes": [
+        "The eight cities are Dubai, Tokyo, Sydney, Toronto, New York, Los Angeles, London and Paris.",
+        "The city of a wall clock cannot be changed on its face."
+      ]
+    },
+    {
+      "model": "M752C-T",
+      "name": "One-Hour Up/Down Timer",
+      "purpose": "The M752C-T counts up or down for as much as one hour. Use it for the length of a program, an interview or a break.",
+      "works": "You set the minutes on the dial, then START runs the hand. DOWN counts from the set time to 0. UP counts from the dial to the hour. The black numbers are for UP and the red ones for DOWN. At the end the lamp at six blinks until you push RESET. The timer uses the clock of this computer. It takes no timecode and makes no sound. This browser keeps the count, so it runs on when you load the page again.",
+      "controls": [
+        {
+          "name": "Dial",
+          "does": "Sets the minutes when you touch it while the timer stands. The minute hand and the red second hand show the count. It starts at 60 minutes.",
+          "match": [
+            "[data-apk-dial]"
+          ]
+        },
+        {
+          "name": "Lamp at six",
+          "does": "Is lit while the timer runs. It blinks at the end, until RESET.",
+          "match": [
+            ".stc-apk-led"
+          ]
+        },
+        {
+          "name": "UP",
+          "does": "Counts up from where the dial is set.",
+          "match": [
+            "[data-apk-key=\"up\"]"
+          ]
+        },
+        {
+          "name": "DOWN",
+          "does": "Counts down from the set time to 0. This is the start position.",
+          "match": [
+            "[data-apk-key=\"down\"]"
+          ]
+        },
+        {
+          "name": "START",
+          "does": "Starts the timer. The same key stops it.",
+          "match": [
+            "[data-apk-key=\"run\"]"
+          ]
+        },
+        {
+          "name": "RESET",
+          "does": "Goes back to 0 with UP, or to the set time with DOWN.",
+          "match": [
+            "[data-apk-key=\"reset\"]"
+          ]
+        },
+        {
+          "name": "LIGHT",
+          "does": "Switches the light of the dial. It is on at the start.",
+          "match": [
+            "[data-apk-key=\"light\"]"
+          ]
+        }
+      ],
+      "tasks": [
+        {
+          "title": "count down 20 minutes",
+          "steps": [
+            "Push DOWN.",
+            "Touch the dial at the red 20.",
+            "Push START.",
+            "Watch the minute hand go to 0.",
+            "Push RESET when the lamp blinks."
+          ],
+          "result": "The lamp blinks after 20 minutes. RESET sets the hand at 20 again."
+        },
+        {
+          "title": "measure how long an item is",
+          "steps": [
+            "Push UP.",
+            "Push RESET, so that the hand stands at 0.",
+            "Push START when the item starts.",
+            "Push the same key when the item ends.",
+            "Read the hands."
+          ],
+          "result": "The hands show the length of the item in minutes and seconds."
+        }
+      ],
+      "faults": [
+        {
+          "sign": "A touch on the dial does nothing.",
+          "cause": "The timer runs.",
+          "remedy": "Stop the timer first, then touch the dial."
+        },
+        {
+          "sign": "The lamp blinks and the hand stands.",
+          "cause": "The time is over.",
+          "remedy": "Push RESET."
+        },
+        {
+          "sign": "No sound comes at the end.",
+          "cause": "The timer has a lamp only.",
+          "remedy": "Watch the lamp at six."
+        }
+      ],
+      "notes": []
+    },
+    {
+      "model": "M752C-P",
+      "name": "Parliamentary Prototype",
+      "purpose": "The M752C-P is a clock for metric time, where a day has 10 metric hours (MH). Use it to see the day as a part of 10, or as a timer of 1, 5 or 10 metric hours.",
+      "works": "With SYNC on, the hands follow the day of this computer: one metric hour is 2.4 normal hours. With SYNC off, the module is a timer, and there one metric hour lasts 3600 s. The dial has 100 parts, and the hands turn against the clock direction. The blue hand shows metric hours, the orange one metric minutes and the red one seconds. The green hand turns once in 20 s as a pace. The speed key makes the timer faster for a demonstration.",
+      "controls": [
+        {
+          "name": "Dial",
+          "does": "Has the numbers 0 to 9 and four hands: blue for hours, orange for minutes, red for seconds and green for the pace.",
+          "match": [
+            "[data-parl-dial]"
+          ]
+        },
+        {
+          "name": "Lamp at six",
+          "does": "Pulses while the clock runs.",
+          "match": [
+            "[data-parl-led]"
+          ]
+        },
+        {
+          "name": "Readout",
+          "does": "Shows the metric hours GONE or LEFT. With SYNC it also shows the hours, minutes and seconds of today.",
+          "match": [
+            "[data-parl-read]"
+          ]
+        },
+        {
+          "name": "PAUSE",
+          "does": "Stops the timer. The same key says START when the timer stands.",
+          "match": [
+            "[data-parl-key=\"run\"]"
+          ]
+        },
+        {
+          "name": "RESET",
+          "does": "Goes back to the full length.",
+          "match": [
+            "[data-parl-key=\"reset\"]"
+          ]
+        },
+        {
+          "name": "Length key",
+          "does": "Steps through 10 MH, 5 MH and 1 MH, and resets the timer. It starts at 10 MH.",
+          "match": [
+            "[data-parl-key=\"len\"]"
+          ]
+        },
+        {
+          "name": "Speed key",
+          "does": "Steps through 1×, 10×, 60× and 600×. It starts at 1×.",
+          "match": [
+            "[data-parl-key=\"speed\"]"
+          ]
+        },
+        {
+          "name": "SYNC",
+          "does": "Follows the time of day of this computer. It is on at the start. A push on PAUSE, RESET, the length key or the speed key leaves it.",
+          "match": [
+            "[data-parl-key=\"sync\"]"
+          ]
+        },
+        {
+          "name": "UP and DOWN",
+          "does": "UP shows what has gone, and DOWN shows what is left. It starts at UP.",
+          "match": [
+            "[data-parl-key=\"direction\"]"
+          ]
+        },
+        {
+          "name": "LIGHT",
+          "does": "Switches the light of the dial. It is on at the start.",
+          "match": [
+            "[data-parl-key=\"light\"]"
+          ]
+        }
+      ],
+      "tasks": [
+        {
+          "title": "read the metric time of today",
+          "steps": [
+            "Push SYNC until its key is lit.",
+            "Set the direction key to UP.",
+            "Read the metric hours on the readout."
+          ],
+          "result": "The readout shows how much of the day has gone, in metric hours."
+        },
+        {
+          "title": "time one metric hour",
+          "steps": [
+            "Push the length key until it shows 1 MH.",
+            "Set the direction key to DOWN.",
+            "Push START if the timer stands.",
+            "Watch the readout go to 0."
+          ],
+          "result": "The timer stops at 0 after 3600 s at 1×."
+        }
+      ],
+      "faults": [
+        {
+          "sign": "The timer goes much too fast.",
+          "cause": "The speed key is at 10×, 60× or 600×.",
+          "remedy": "Push the speed key until it shows 1×."
+        },
+        {
+          "sign": "The dial no longer shows the time of day.",
+          "cause": "A push on another key left SYNC.",
+          "remedy": "Push SYNC again."
+        },
+        {
+          "sign": "The hands turn the wrong way.",
+          "cause": "The hands of this clock turn against the clock direction.",
+          "remedy": "Read the numbers in the direction of the hands."
+        }
+      ],
+      "notes": []
+    },
+    {
+      "model": "M752C-K",
+      "name": "Master Clock CLK-1",
+      "purpose": "The M752C-K is the master clock CLK-1. It moves the studio clocks that take it as their input. Use it to hold the clocks, or to send them ahead, all together.",
+      "works": "The master starts at the time of this computer. HOLD stops its count, and the clocks that follow it fall behind. The 2X key makes it run fast while you hold it. HOLD and 2X together run it at 5 times the speed until Ø. A clock follows only when CLK-1 MASTER is picked at its bottom screw. The line below the dial says if the master is on time, behind or ahead. This browser keeps the setting.",
+      "controls": [
+        {
+          "name": "Dial",
+          "does": "Shows the time of the master. Its second hand steps.",
+          "match": [
+            "[data-clk-dial]"
+          ]
+        },
+        {
+          "name": "AC lamp",
+          "does": "Is lit while the master is on.",
+          "match": [
+            ".stc-clk-ac"
+          ]
+        },
+        {
+          "name": "Ø",
+          "does": "Sets the count to the whole second, and ends the run at 5 times the speed.",
+          "match": [
+            "[data-clk-key=\"phase\"]"
+          ]
+        },
+        {
+          "name": "HOLD",
+          "does": "Stops the master. Its red lamp is lit while the master stands. A second push lets it go.",
+          "match": [
+            "[data-clk-key=\"hold\"]"
+          ]
+        },
+        {
+          "name": "2X",
+          "does": "Runs the master at twice the speed while you hold it. With HOLD in, it runs at 5 times the speed.",
+          "match": [
+            "[data-clk-key=\"twice\"]"
+          ]
+        },
+        {
+          "name": "OFF",
+          "does": "Switches the master off and on.",
+          "match": [
+            "[data-clk-key=\"off\"]"
+          ]
+        },
+        {
+          "name": "Status line",
+          "does": "Shows DRIVES THE LEITCH CLOCKS and ON TIME, or how far the master is BEHIND or AHEAD.",
+          "match": [
+            "[data-clk-slaves]"
+          ]
+        }
+      ],
+      "tasks": [
+        {
+          "title": "make a studio clock follow the master",
+          "steps": [
+            "Push the bottom screw of the studio clock.",
+            "Pick CLK-1 MASTER.",
+            "Compare its seconds with the dial of the master."
+          ],
+          "result": "The clock shows CLK-1 in the place of its zone, and moves with the master."
+        },
+        {
+          "title": "move the clocks ahead",
+          "steps": [
+            "Hold 2X and watch the status line.",
+            "Let 2X go when the line shows the number that you want."
+          ],
+          "result": "The clocks that follow are that far AHEAD."
+        },
+        {
+          "title": "move the clocks back",
+          "steps": [
+            "Push HOLD.",
+            "Wait until the status line shows how far BEHIND you want to be.",
+            "Push HOLD again."
+          ],
+          "result": "The master runs again, and the clocks that follow stay behind by that time."
+        }
+      ],
+      "faults": [
+        {
+          "sign": "A studio clock does not follow the master.",
+          "cause": "Its input is not CLK-1.",
+          "remedy": "Push its bottom screw and pick CLK-1 MASTER."
+        },
+        {
+          "sign": "The master runs away at high speed and its lamp blinks.",
+          "cause": "HOLD and 2X were pushed together.",
+          "remedy": "Push Ø."
+        },
+        {
+          "sign": "The dial stands still.",
+          "cause": "HOLD is in, or the OFF switch is down.",
+          "remedy": "Push HOLD again, or set the switch to on."
+        }
+      ],
+      "notes": []
+    },
+    {
+      "model": "M752C-M",
+      "name": "Metric Day Math",
+      "purpose": "The M752C-M shows how the time of day becomes metric time, with the present numbers. Use it to understand the clock M752C-P beside it.",
+      "works": "The module reads the clock of this computer and works out each row from the one above it. It counts the seconds of the day and divides them by 8 640, because one metric hour (MH) has 8 640 s. The result is the metric time, the part of the day in percent, and the metric hours that are left. The panels below explain the steps and give the factors. The module has no controls and takes no input.",
+      "controls": [
+        {
+          "name": "COMPUTER",
+          "does": "Shows the normal time of day of this computer.",
+          "match": [
+            "[data-math=\"clock\"]"
+          ]
+        },
+        {
+          "name": "SECONDS OF THE DAY",
+          "does": "Shows the seconds since midnight.",
+          "match": [
+            "[data-math=\"sec\"]"
+          ]
+        },
+        {
+          "name": "÷ 8 640 S / MH",
+          "does": "Shows the seconds divided by 8 640, in metric hours.",
+          "match": [
+            "[data-math=\"mh\"]"
+          ]
+        },
+        {
+          "name": "METRIC TIME",
+          "does": "Shows the metric time of day.",
+          "match": [
+            "[data-math=\"metric\"]"
+          ]
+        },
+        {
+          "name": "OF THE DAY",
+          "does": "Shows how much of the day has gone, in percent.",
+          "match": [
+            "[data-math=\"pct\"]"
+          ]
+        },
+        {
+          "name": "LEFT TODAY",
+          "does": "Shows the metric hours until midnight.",
+          "match": [
+            "[data-math=\"left\"]"
+          ]
+        },
+        {
+          "name": "Explanation",
+          "does": "Tells in words how the numbers follow from each other.",
+          "match": [
+            ".stc-math-why"
+          ]
+        },
+        {
+          "name": "Factors",
+          "does": "Give the metric units: 1 DAY is 10 MH, 1 MH is 2.4 H, and 1 MM (metric minute) is 86.4 S.",
+          "match": [
+            ".stc-math-factors"
+          ]
+        }
+      ],
+      "tasks": [
+        {
+          "title": "change a normal time into metric time",
+          "steps": [
+            "Change the time into seconds since midnight.",
+            "Divide the seconds by 8 640.",
+            "Compare your method with the rows of the module."
+          ],
+          "result": "You have the metric hours. Noon, for example, is 43 200 s, which is 5 MH."
+        }
+      ],
+      "faults": [
+        {
+          "sign": "The numbers do not agree with the M752C-P.",
+          "cause": "SYNC is off on the M752C-P, so it runs as a timer.",
+          "remedy": "Push SYNC on the M752C-P."
+        },
+        {
+          "sign": "The time is wrong.",
+          "cause": "The clock or the zone of this computer is wrong.",
+          "remedy": "Correct the clock of this computer."
+        }
+      ],
+      "notes": []
+    },
+    {
+      "model": "M752C-UB",
+      "name": "12-inch Digital Clock, black front",
+      "purpose": "The M752C-UB is the 12-inch digital clock with a black front. It does the same job as the M752C-U. Use it in a dark room, where the white front is too bright.",
+      "works": "Only the front is different from the M752C-U. The clock shows 12-hour time with AM or PM, and a ring of 60 lamps that fills up once a minute. It takes its zone from the LED clock M752C-L. Its input is its own: the bottom screw of this clock does not change the white one. Thus the white clock can show the time of day while this one shows an LTC (Linear Timecode) generator.",
+      "controls": [
+        {
+          "name": "Ring of seconds",
+          "does": "Fills up from 0 to the present second and starts again each minute.",
+          "match": [
+            ".stc-udc-ring"
+          ]
+        },
+        {
+          "name": "Digits",
+          "does": "Show 12-hour time with minutes and seconds.",
+          "match": [
+            ".stc-udc-digits"
+          ]
+        },
+        {
+          "name": "AM and PM",
+          "does": "Show the half of the day.",
+          "match": [
+            "[data-udc-ap=\"am\"]",
+            "[data-udc-ap]",
+            ".stc-udc-ap"
+          ]
+        },
+        {
+          "name": "Bottom screw",
+          "does": "Opens the input menu: COMPUTER, CLK-1 MASTER, or an LTC (Linear Timecode) generator that runs. It starts at COMPUTER.",
+          "match": [
+            ".stc-bot-screw"
+          ]
+        }
+      ],
+      "tasks": [
+        {
+          "title": "show time of day and timecode side by side",
+          "steps": [
+            "Leave the white M752C-U at COMPUTER.",
+            "Push RUN on a timecode generator.",
+            "Push the bottom screw of this black clock.",
+            "Pick the generator."
+          ],
+          "result": "The white clock shows the time of day, and the black clock shows the generator."
+        }
+      ],
+      "faults": [
+        {
+          "sign": "The black and the white clock show different times.",
+          "cause": "Their inputs are different.",
+          "remedy": "Push the bottom screw of each clock and pick the same input."
+        },
+        {
+          "sign": "The generator that you want is not in the menu.",
+          "cause": "It does not run.",
+          "remedy": "Push RUN on the generator, then open the menu again."
+        }
+      ],
+      "notes": []
+    },
+    {
+      "model": "M752C-V",
+      "name": "Digital Time Display",
+      "purpose": "The M752C-V has five digital displays in one module, one for each city. Use it to see the time of your bureaus or stations together.",
+      "works": "Each display has its own time zone and shows 12-hour time with AM or PM. At the start they show Toronto, Hong Kong, Sao Paulo, Johannesburg and Singapore. The tape beside each display shows the city until you write other words on it. All five displays have one common input at the bottom screw. When you pick the master clock CLK-1 or an LTC (Linear Timecode) generator there, all five show the same time.",
+      "controls": [
+        {
+          "name": "Time windows",
+          "does": "Show the hours, minutes and seconds. A touch on a window sets that display to the next zone.",
+          "match": [
+            ".stc-dtd-win"
+          ]
+        },
+        {
+          "name": "AM and PM",
+          "does": "Show the half of the day in the zone of that display.",
+          "match": [
+            ".stc-dtd-ap"
+          ]
+        },
+        {
+          "name": "Tapes",
+          "does": "Show the city. Touch a tape to write your own name on it, with 12 characters at most.",
+          "match": [
+            ".stc-dtd-tape"
+          ]
+        },
+        {
+          "name": "Bottom screw",
+          "does": "Opens the input menu: COMPUTER, CLK-1 MASTER, or an LTC (Linear Timecode) generator that runs. It works on all five displays. It starts at COMPUTER.",
+          "match": [
+            ".stc-bot-screw"
+          ]
+        }
+      ],
+      "tasks": [
+        {
+          "title": "set a display to your city",
+          "steps": [
+            "Touch the time window of the display.",
+            "Touch it again until the tape shows your zone.",
+            "Touch the tape and write the name of your station."
+          ],
+          "result": "The display shows the time of that zone, with your own name beside it."
+        },
+        {
+          "title": "show one timecode on all five displays",
+          "steps": [
+            "Push RUN on a timecode generator.",
+            "Push the bottom screw of this module.",
+            "Pick the generator."
+          ],
+          "result": "All five displays show the time of the generator."
+        }
+      ],
+      "faults": [
+        {
+          "sign": "All five displays show the same time.",
+          "cause": "CLK-1 MASTER or a generator is the input.",
+          "remedy": "Push the bottom screw and pick COMPUTER."
+        },
+        {
+          "sign": "The tape shows one city and the time is of another.",
+          "cause": "Words that you wrote stay when the zone changes.",
+          "remedy": "Touch the tape and write the new name."
+        }
+      ],
+      "notes": []
+    },
+    {
+      "model": "M752C-H",
+      "name": "Vertical Digital Time Display",
+      "purpose": "The M752C-H shows the hours, minutes and seconds one above the other. Use it where the space is narrow, or when you need a time with a fixed offset or the date.",
+      "works": "The display starts from the local time of this computer, or from the input at the bottom screw. The switches on its back then change what it shows. The offset switches add up: 1 HR and 4 HR together give 5 hours. One more switch makes the offset negative. With all switches down, the display shows 24-hour time with no offset. The TIME(DATE) switch shows the date in the three windows. This browser keeps the switches.",
+      "controls": [
+        {
+          "name": "Display",
+          "does": "Shows hours, minutes and seconds from top to bottom. A touch turns the module to its back.",
+          "match": [
+            ".stc-dtdv-digits",
+            "[data-dtdv]"
+          ]
+        },
+        {
+          "name": "Bottom screw",
+          "does": "Opens the input menu: COMPUTER, CLK-1 MASTER, or an LTC (Linear Timecode) generator that runs. It starts at COMPUTER.",
+          "match": [
+            ".stc-bot-screw"
+          ]
+        },
+        {
+          "name": "TIMECODE IN",
+          "where": "On the back: touch the display",
+          "does": "Shows what the display takes its time from."
+        },
+        {
+          "name": "1 HR to 16 HR and 30 MIN",
+          "where": "On the back: touch the display",
+          "does": "Six switches that add their time to the offset: 1, 2, 4, 8 or 16 hours, or 30 minutes."
+        },
+        {
+          "name": "UP=MINUS",
+          "where": "On the back: touch the display",
+          "does": "Up makes the offset negative."
+        },
+        {
+          "name": "12/24",
+          "where": "On the back: touch the display",
+          "does": "Up shows 12-hour time, and down shows 24-hour time. For the date, up puts the day before the month."
+        },
+        {
+          "name": "INTENSITY",
+          "where": "On the back: touch the display",
+          "does": "Up makes the digits dim."
+        },
+        {
+          "name": "TIME(DATE)",
+          "where": "On the back: touch the display",
+          "does": "Up shows the date as month, day and year in place of the time."
+        },
+        {
+          "name": "PARALLEL BCD OUTPUT",
+          "where": "On the back: touch the display",
+          "does": "Shows the digits as BCD (Binary Coded Decimal), as the connector of the instrument would carry them."
+        }
+      ],
+      "tasks": [
+        {
+          "title": "show a time that is 5 hours behind",
+          "steps": [
+            "Touch the display to see the back.",
+            "Set 1 HR and 4 HR up.",
+            "Set UP=MINUS up.",
+            "Touch the back outside the switches to turn it."
+          ],
+          "result": "The display shows the time minus 5 hours."
+        },
+        {
+          "title": "show the date",
+          "steps": [
+            "Touch the display to see the back.",
+            "Set TIME(DATE) up.",
+            "Set 12/24 up if you want the day first.",
+            "Touch the back outside the switches."
+          ],
+          "result": "The three windows show the date."
+        }
+      ],
+      "faults": [
+        {
+          "sign": "The time is some hours wrong.",
+          "cause": "An offset switch is up.",
+          "remedy": "Touch the display and set all offset switches down."
+        },
+        {
+          "sign": "The digits are not a time.",
+          "cause": "TIME(DATE) is up, so they show the date.",
+          "remedy": "Set TIME(DATE) down."
+        },
+        {
+          "sign": "The digits are hard to read.",
+          "cause": "INTENSITY is up.",
+          "remedy": "Set INTENSITY down."
+        }
+      ],
+      "notes": []
+    }
+  ]
+}
