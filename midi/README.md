@@ -15,7 +15,7 @@ Draft, under the development manufacturer identifier 7D. Written by `midi2_profi
 
 ## clocks (bucket CONTROL, 19)
 
-Profile `7D 00 00 13 01`. Resources: ResourceList, DeviceInfo, X-State, X-ParameterList, X-Blocks, X-Blocks.
+Profile `7D 00 00 13 01`. Resources: ResourceList, DeviceInfo, X-State, X-ParameterList, X-Blocks.
 
 Blocks and connections: [BLOCKS.md](../BLOCKS.md).
 
@@ -31,7 +31,7 @@ The device publishes no named parameter.
 
 ## ltc (bucket TIMING, 13)
 
-Profile `7D 00 00 0D 01`. Resources: ResourceList, DeviceInfo, X-State, X-ParameterList, X-Blocks.
+Profile `7D 00 00 0D 01`. Resources: ResourceList, DeviceInfo, X-State, X-ParameterList.
 
 The order is that of every control protocol of the Tap: the inputs, then the named parameters, then bare numbered controls.
 
