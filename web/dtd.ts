@@ -52,7 +52,7 @@ function panel(id: string, fallbackZone: string, panelIndex: number): string {
       </g><g class="stc-dtd-ap"><text x="1268" y="57" data-dtd-ap="am">AM</text><text x="1268" y="123" data-dtd-ap="pm">PM</text></g>
       ${screw(560, 43)}${screw(560, 132)}${screw(1340, 43)}${screw(1340, 132)}
       <g class="stc-dtd-silk"><text x="1765" y="64" font-size="25" font-weight="700" letter-spacing="1.2">DTD-5200</text><text x="1765" y="98" font-size="13.5">DIGITAL</text><text x="1765" y="114" font-size="13.5">TIME DISPLAY</text></g>
-    </svg>${maskingTape(dtdTapes, id, name, { cls: 'stc-dtd-tape' })}</div>`;
+    </svg>${maskingTape(dtdTapes, id, name, { className: 'stc-dtd-tape' })}</div>`;
 }
 
 
