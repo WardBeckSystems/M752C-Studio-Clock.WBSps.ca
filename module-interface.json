@@ -4,16 +4,11 @@
   "path": "SUB MODULE - Studio-Clock.WBSps.ca",
   "shell": {
     "repository": "https://github.com/WardBeckSystems/XTM.WBSps.ca.git",
-    "commit": "d7855b03d3ea590b244603b2b699bb0d1f0e24db"
+    "commit": "b9ffeea9005bfe1d02e7f50dd8909aeb028a77d7"
   },
   "takes": {
     "shell": [
       "SUB",
-      "SUB MODULE - LTC.WBSps.ca/web/CDD",
-      "SUB MODULE - LTC.WBSps.ca/web/TCR",
-      "SUB MODULE - LTC.WBSps.ca/web/ltc",
-      "SUB MODULE - Timer.WBSps.ca/web",
-      "SUB MODULE - Timer.WBSps.ca/web/timer",
       "src/audio/engine/racks",
       "src/core/escape-markup",
       "src/modules/board-parts",
@@ -25,7 +20,13 @@
       "src/views/xtm/lib/dot-name",
       "src/views/xtm/lib/dot-select"
     ],
-    "otherModules": [],
+    "otherModules": [
+      "SUB MODULE - LTC.WBSps.ca/web/CDD",
+      "SUB MODULE - LTC.WBSps.ca/web/TCR",
+      "SUB MODULE - LTC.WBSps.ca/web/ltc",
+      "SUB MODULE - Timer.WBSps.ca/web",
+      "SUB MODULE - Timer.WBSps.ca/web/timer"
+    ],
     "packages": [
       "jsdom",
       "rolldown"
@@ -38,6 +39,8 @@
     ],
     "outside": []
   },
-  "selfContained": true,
-  "notYet": []
+  "selfContained": false,
+  "notYet": [
+    "imports other modules: SUB MODULE - LTC.WBSps.ca, SUB MODULE - Timer.WBSps.ca, SUB MODULE - Timer.WBSps.ca/web"
+  ]
 }
