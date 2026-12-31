@@ -95,7 +95,8 @@ pub(crate) fn take(anchors: &mut [Option<Anchor>; 2], reply: &Value, sample: u64
         };
         let Some(label_frame) = frame_of(&rate, timecode) else { continue };
         // The reader reads a word at its end: its label is one frame old.
-        let day = ((label_frame + 1) as u128 * (SAMPLE_RATE as u64 * rate.den) as u128 / rate.num as u128) as u64 % DAY;
+        // Rounded up to the first whole sample of that frame: at 29.97 the sample before it is in the frame before.
+        let day = ((label_frame + 1) as u128 * (SAMPLE_RATE as u64 * rate.den) as u128).div_ceil(rate.num as u128) as u64 % DAY;
         let frame = SAMPLE_RATE as u64 * rate.den / rate.num;
         match &mut anchors[reader] {
             Some(anchor) if anchor.rate == rate && anchor.day_at(sample).abs_diff(day).min(DAY - anchor.day_at(sample).abs_diff(day)) <= SLIP_FRAMES * frame => anchor.seen = sample,
@@ -126,6 +127,15 @@ mod tests {
         assert_eq!(frame_of(&rate, "00:10:00:00"), Some(17_982));
         assert_eq!(frame_of(&rate, "00:01:00:02"), Some(1_800));
         assert_eq!(wbs_generators::ltc::label(&rate, 1_800).to_string(), "00:01:00:02");
+    }
+
+    /// Checks that the anchor of a 29.97 read names the frame after the one read, from its first sample on.
+    #[test]
+    fn anchor_starts_inside_its_frame() {
+        let mut anchors = [None, None];
+        take(&mut anchors, &json!({"reader": {"locked": true, "tc": "00:01:00:02", "rate": "29.97 DF"}, "reader2": {"locked": false}}), 1_000_000);
+        let anchor = anchors[0].unwrap();
+        assert_eq!(crate::label_at(&anchor.rate, anchor.day_at(1_000_000)).to_string(), "00:01:00:03");
     }
 
     /// Checks that a read makes an anchor that runs on, keeps it while the reads agree, and goes silent after 1 second.
