@@ -368,6 +368,13 @@
 /* a blink stops for a user who asks for less motion (docs/MASTER-GUIDE.md) */
 @media (prefers-reduced-motion: reduce) { .stc-mod.stc-fault-blink::after, .stc-clk.stc-clk-five .stc-clk-lamp { animation: none; } }
 /* the small digital clocks under the desk clock (desk.ts) */
+/* A clock alone in a window of its own is no module: its face takes the whole window (user, 2027-01-02: "why is this in a
+ * module, it should be popped out and huge"). The keys of a timer stay: it needs them. */
+html.xtm-only .rack-alone.stc-mod:not(#wf) { padding: 0; gap: 0; border: 0; box-shadow: none; background: radial-gradient(circle at 50% 45%, #15171a, #000); container-type: size; }
+html.xtm-only .rack-alone.stc-mod > :is(.wbs-mod-top, .wbs-mod-does, .stc-status:not(.stc-parl-read), .stc-sync, .stc-desk-cities, .stc-wind-row, .stc-patch, .stc-bot-screw):not(#wf) { display: none !important; }
+html.xtm-only .rack-alone.stc-mod > :is(.stc-face, .stc-well):not(#wf) { flex: 1 1 0; min-height: 0; width: 100%; max-width: none; height: auto; margin: 0; border: 0; border-radius: 0; box-shadow: none; background: none; }
+/* the desk clock is drawn by the width of its well: no wider than the window is high lets it */
+html.xtm-only .rack-alone.stc-desk > .stc-desk-well:not(#wf) { align-self: center; width: min(100cqw, 165cqh); overflow: visible; }
 .stc-desk-cities { flex: none; margin: 4px 6px; display: flex; flex-direction: column; gap: 3px; font: 700 8px/1.2 ui-monospace, 'SF Mono', Menlo, monospace; letter-spacing: 0.06em; }
 .stc-desk-cities > div { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; column-gap: 4px; padding: 2px 4px; background: #0a0606; border-radius: 2px; }
 .stc-desk-cities dt { color: #c9d1db; }
